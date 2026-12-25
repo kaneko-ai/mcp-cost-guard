@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>MCP Cost Guard: what your MCP tool schemas cost per month</title>
+    <meta
+      name="description"
+      content="Paste an mcpServers config and see, in your browser, how many tokens your MCP tool definitions add to every request, what that costs per month, which servers overlap, and which entries are risky."
+    />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body class="bg-paper text-ink font-sans antialiased">
+    <a href="#main" class="skip-link">Skip to content</a>
+    <header class="border-b border-rule">
+      <div class="wrap flex items-center justify-between gap-4 py-3">
+        <a href="/" class="font-mono text-sm font-semibold tracking-tight text-ink no-underline">mcp-cost-guard</a>
+        <nav class="flex items-center gap-4 text-sm" aria-label="Primary">
+          <a href="#method" class="link">Method</a>
+          <a href="#cli" class="link">CLI</a>
+          <span class="hidden sm:inline font-mono text-xs text-muted">client-side · no upload</span>
+        </nav>
+      </div>
+    </header>
+
+    <main id="main" class="wrap">
+      <section class="hero" aria-labelledby="h1">
+        <div class="hero-intro">
+          <h1 id="h1" class="font-serif text-[1.75rem] leading-[1.12] sm:text-5xl sm:leading-[1.05] font-semibold tracking-tight">
+            Your MCP servers bill you on every request.
+          </h1>
+          <p class="mt-2 sm:mt-4 max-w-[38rem] text-[0.95rem] sm:text-lg text-muted">
+            Tool schemas ride along with every prompt.
+            <span class="hidden sm:inline">Paste a config to see the token tax, the monthly cost, the overlap and the risky entries, computed locally.</span>
+          </p>
+        </div>
+
+        <div class="hero-presets" role="group" aria-label="Example configurations">
+          <span class="eyebrow hidden sm:block">Try an example</span>
+          <div id="presets" class="mt-1 flex flex-wrap gap-2"></div>
+        </div>
+
+        <div class="hero-input">
+          <label for="config" class="eyebrow flex items-baseline justify-between">
+            <span>mcpServers JSON</span>
+            <span class="hidden sm:inline normal-case tracking-normal font-sans text-xs text-muted">claude_desktop_config.json · .cursor/mcp.json · .vscode/mcp.json</span>
+          </label>
+          <textarea
+            id="config"
+            class="config-input"
+            spellcheck="false"
+            autocomplete="off"
+            autocapitalize="off"
+            aria-describedby="parse-status"
+            placeholder='{ "mcpServers": { "filesystem": { "command": "npx", "args": ["..."] } } }'
+          ></textarea>
+          <p id="parse-status" class="mt-1 min-h-[1.25rem] font-mono text-xs text-muted" role="status" aria-live="polite"></p>
+        </div>
+
+        <aside class="hero-readout" aria-labelledby="readout-label">
+          <div class="readout">
+            <p id="readout-label" class="eyebrow">Tool-schema cost / month</p>
+            <p id="monthly-cost" class="readout-number" data-testid="monthly-cost">$0.00</p>
+            <p id="readout-sub" class="font-mono text-xs text-muted"></p>
+            <dl id="readout-stats" class="stats"></dl>
+          </div>
+        </aside>
+
+        <div class="hero-controls">
+          <fieldset class="controls">
+            <legend class="eyebrow">Assumptions</legend>
+            <label class="ctl">
+              <span>Model</span>
+              <select id="model"></select>
+            </label>
+            <label class="ctl">
+              <span>API requests / day <small class="text-muted">(each agent step = 1)</small></span>
+              <span class="flex items-center gap-3">
+                <input id="requests-range" type="range" min="10" max="5000" step="10" value="200" aria-label="API requests per day slider" />
+                <input id="requests" type="number" min="0" max="1000000" step="1" value="200" class="num" aria-label="API requests per day" />
+              </span>
+            </label>
+            <label class="ctl">
+              <span>Prompt-cache hit rate on tool schemas</span>
+              <span class="flex items-center gap-3">
+                <input id="cache" type="range" min="0" max="100" step="5" value="0" aria-label="Cache hit rate percent" />
+                <output id="cache-out" for="cache" class="num-out">0%</output>
+              </span>
+            </label>
+            <label class="ctl">
+              <span>Billing days / month</span>
+              <input id="days" type="number" min="0" max="31" step="1" value="30" class="num" />
+            </label>
+          </fieldset>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="servers-h">
+        <h2 id="servers-h" class="h2">Per-server breakdown</h2>
+        <p class="lede">Where the tokens come from. <em>Exact</em> rows were measured from an attached <code>tools</code> list; the rest are estimates from a size profile.</p>
+        <div class="table-scroll"><table class="data" id="servers-table"></table></div>
+      </section>
+
+      <section class="section" aria-labelledby="findings-h">
+        <h2 id="findings-h" class="h2">Findings</h2>
+        <p class="lede">Static checks only. Nothing is executed, fetched or uploaded. Secrets are redacted before display.</p>
+        <ol id="findings" class="findings"></ol>
+      </section>
+
+      <section class="section" aria-labelledby="redundancy-h">
+        <h2 id="redundancy-h" class="h2">Overlap</h2>
+        <p class="lede">Servers that do the same job. We keep the largest in each group and count the rest, so savings are a lower bound.</p>
+        <div id="redundancy"></div>
+      </section>
+
+      <section class="section" aria-labelledby="compare-h">
+        <h2 id="compare-h" class="h2">Same overhead, other models</h2>
+        <div class="table-scroll"><table class="data" id="compare-table"></table></div>
+      </section>
+
+      <section id="method" class="section" aria-labelledby="method-h">
+        <h2 id="method-h" class="h2">How this is calculated</h2>
+        <ol id="formula" class="formula"></ol>
+        <div class="prose-notes">
+          <h3>What the estimate does and does not include</h3>
+          <ul>
+            <li><strong>Included:</strong> tool names, descriptions and JSON input schemas that the client sends with each model request, plus the provider's documented tool-use system prompt where one is published.</li>
+            <li><strong>Not included:</strong> your own messages, tool <em>results</em>, output tokens, cache-write surcharges, batch or regional pricing modifiers.</li>
+            <li><strong>Token counts</strong> use <code>ceil(characters / 4)</code> on the serialised tool JSON. Provider tokenizers differ; expect roughly ±30%.</li>
+            <li><strong>Estimated rows</strong> use hand-written size profiles (tools × tokens per tool). Attach a real <code>tools/list</code> response under a server's <code>"tools"</code> key for exact numbers.</li>
+            <li><strong>Prices</strong> come from <code>model_pricing.json</code>; each row links to the provider page it was copied from and the date it was read.</li>
+          </ul>
+        </div>
+        <div class="table-scroll"><table class="data" id="pricing-table"></table></div>
+      </section>
+
+      <section id="cli" class="section" aria-labelledby="cli-h">
+        <h2 id="cli-h" class="h2">Same engine on the command line</h2>
+        <pre class="code"><code>npx mcp-cost-guard audit ~/.cursor/mcp.json --model claude-sonnet-5.6 --requests 400
+npx mcp-cost-guard audit claude_desktop_config.json --json --fail-on high
+npx mcp-cost-guard docs find caching
+npx mcp-cost-guard docs cat method</code></pre>
+        <p class="lede">Exit code 1 when a finding at or above <code>--fail-on</code> is present, so it can gate a pre-commit hook.</p>
+      </section>
+
+      <section class="section cta" aria-labelledby="cta-h">
+        <h2 id="cta-h" class="text-base font-semibold">Need automated CI / multi-repo MCP audits on every PR?</h2>
+        <p id="cta-body" class="text-sm text-muted"></p>
+      </section>
+    </main>
+
+    <footer class="border-t border-rule mt-16">
+      <div class="wrap py-6 text-xs text-muted flex flex-wrap gap-x-6 gap-y-2 justify-between">
+        <span>MCP Cost Guard · MIT licensed · Runs entirely in your browser.</span>
+        <span>Estimates, not invoices. Verify prices on the linked provider pages.</span>
+      </div>
+    </footer>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

@@ -1,0 +1,234 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
+  body {
+    overflow-wrap: anywhere;
+  }
+  code {
+    @apply font-mono text-[0.9em];
+  }
+  ::selection {
+    background: #f1d9cf;
+  }
+  :focus-visible {
+    outline: 2px solid #a8321b;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .wrap {
+    @apply mx-auto w-full max-w-[76rem] px-4 sm:px-8;
+  }
+  .skip-link {
+    @apply sr-only;
+  }
+  .skip-link:focus {
+    @apply not-sr-only absolute left-2 top-2 bg-card px-3 py-2 text-ink;
+  }
+  .link {
+    @apply text-ink underline decoration-rule underline-offset-4 hover:decoration-accent;
+  }
+  .eyebrow {
+    @apply font-mono text-[0.7rem] uppercase tracking-[0.12em] text-muted;
+  }
+
+  /* --- hero grid: mobile stacks intro, presets, readout, input, controls --- */
+  .hero {
+    display: grid;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'intro' 'presets' 'readout' 'input' 'controls';
+  }
+  @media (min-width: 900px) {
+    .hero {
+      gap: 1.25rem 2.5rem;
+      padding-top: 2.25rem;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      grid-template-areas:
+        'intro readout'
+        'presets readout'
+        'input controls';
+      align-items: start;
+    }
+  }
+  .hero-intro { grid-area: intro; }
+  .hero-presets { grid-area: presets; }
+  .hero-input { grid-area: input; }
+  .hero-readout { grid-area: readout; }
+  .hero-controls { grid-area: controls; }
+
+  .preset {
+    @apply inline-flex items-center rounded-sm border border-ink bg-card px-3 py-1.5 text-left text-[0.8rem] font-medium leading-tight text-ink sm:text-sm;
+  }
+  .preset:hover {
+    @apply bg-ink text-paper;
+  }
+  .preset[aria-pressed='true'] {
+    @apply bg-ink text-paper;
+  }
+
+  .config-input {
+    @apply mt-1 block w-full resize-y rounded-sm border border-ink bg-card p-3 font-mono text-[0.75rem] leading-[1.45] text-ink;
+    height: 9.5rem;
+    tab-size: 2;
+  }
+  @media (min-width: 900px) {
+    .config-input { height: 19rem; }
+  }
+  .config-input::placeholder {
+    color: #5f5a50;
+  }
+
+  .readout {
+    @apply rounded-sm border border-ink bg-card px-4 py-3 sm:px-6 sm:py-5;
+  }
+  .readout-number {
+    @apply font-mono font-semibold tracking-tight text-ink;
+    font-size: clamp(2.1rem, 9vw, 3.6rem);
+    line-height: 1.05;
+    font-variant-numeric: tabular-nums;
+  }
+  .stats {
+    @apply mt-3 grid grid-cols-2 gap-x-4 gap-y-1 border-t border-rule pt-3 text-sm;
+  }
+  .stats dt {
+    @apply text-muted;
+  }
+  .stats dd {
+    @apply text-right font-mono tabular-nums text-ink;
+  }
+  .stats .accent {
+    @apply text-accent font-semibold;
+  }
+
+  .controls {
+    @apply grid gap-3 rounded-sm border border-rule bg-card p-4;
+  }
+  .ctl {
+    @apply grid gap-1 text-sm text-ink;
+  }
+  .ctl select,
+  .ctl .num {
+    @apply rounded-sm border border-ink bg-paper px-2 py-1 font-mono text-sm text-ink;
+  }
+  .ctl .num {
+    width: 7rem;
+  }
+  .ctl input[type='range'] {
+    @apply min-w-0 flex-1;
+    accent-color: #16150f;
+  }
+  .num-out {
+    @apply w-12 text-right font-mono text-sm tabular-nums;
+  }
+
+  .section {
+    @apply mt-14 border-t border-ink pt-6;
+  }
+  .h2 {
+    @apply font-serif text-2xl font-semibold tracking-tight sm:text-3xl;
+  }
+  .lede {
+    @apply mt-2 max-w-[44rem] text-sm text-muted;
+  }
+
+  .table-scroll {
+    @apply mt-4 w-full overflow-x-auto;
+  }
+  table.data {
+    @apply w-full border-collapse text-sm;
+  }
+  table.data th {
+    @apply border-b border-ink px-2 py-2 text-left font-mono text-[0.7rem] font-normal uppercase tracking-[0.08em] text-muted;
+  }
+  table.data td {
+    @apply border-b border-rule px-2 py-2 align-top;
+  }
+  table.data td.n,
+  table.data th.n {
+    @apply text-right font-mono tabular-nums;
+  }
+  table.data tr.is-selected td {
+    @apply bg-paper font-semibold;
+  }
+  .basis {
+    @apply inline-block rounded-sm border px-1.5 font-mono text-[0.68rem] uppercase tracking-wide;
+  }
+  .basis-exact { @apply border-ink text-ink; }
+  .basis-est { @apply border-rule text-muted; }
+
+  .findings {
+    @apply mt-4 grid gap-0;
+  }
+  .finding {
+    @apply grid gap-1 border-b border-rule py-3 sm:grid-cols-[7rem_minmax(0,1fr)] sm:gap-4;
+  }
+  .sev {
+    @apply font-mono text-xs font-semibold uppercase tracking-wide;
+  }
+  .sev-high { @apply text-sev-high; }
+  .sev-medium { @apply text-sev-medium; }
+  .sev-low { @apply text-sev-low; }
+  .sev-info { @apply text-sev-info; }
+  .finding h3 {
+    @apply text-[0.95rem] font-semibold;
+  }
+  .finding p {
+    @apply text-sm text-muted;
+  }
+  .finding .evidence {
+    @apply mt-1 break-all font-mono text-xs text-ink;
+  }
+  .finding .fix {
+    @apply mt-1 text-sm text-ink;
+  }
+
+  .formula {
+    @apply mt-4 grid gap-0;
+    counter-reset: step;
+  }
+  .formula li {
+    @apply grid gap-1 border-b border-rule py-2 sm:grid-cols-[16rem_minmax(0,1fr)_10rem] sm:gap-4;
+  }
+  .formula .expr {
+    @apply break-words font-mono text-xs text-muted;
+  }
+  .formula .val {
+    @apply font-mono text-sm tabular-nums sm:text-right;
+  }
+
+  .prose-notes {
+    @apply mt-6 max-w-[48rem] text-sm;
+  }
+  .prose-notes h3 {
+    @apply font-semibold;
+  }
+  .prose-notes ul {
+    @apply mt-2 list-disc space-y-1 pl-5 text-muted;
+  }
+  .prose-notes strong {
+    @apply text-ink;
+  }
+
+  .code {
+    @apply mt-4 overflow-x-auto rounded-sm border border-ink bg-ink p-4 text-[0.78rem] leading-relaxed text-paper;
+  }
+  .code code {
+    @apply text-paper;
+  }
+
+  .cta {
+    @apply border-rule;
+  }
+  .cta a {
+    @apply text-ink underline decoration-rule underline-offset-4 hover:decoration-accent;
+  }
+}
