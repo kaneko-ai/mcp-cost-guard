@@ -1,0 +1,101 @@
+#!/usr/bin/env node
+/**
+ * OPSEC / brand-leak gate. Exits 1 if any tracked (or untracked, non-ignored) file
+ * - or any commit author/message - contains personal identifiers, local paths,
+ * cross-brand references, banned license identifiers, CJK text, emails, researcher IDs
+ * or private keys.
+ *
+ * The banned tokens are stored base64-encoded so this script does not match itself.
+ */
+import { execSync } from 'node:child_process';
+import { readFileSync, statSync } from 'node:fs';
+
+const b64 = (s) => Buffer.from(s, 'base64').toString('utf8');
+const esc = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+// Brand, personal and affiliation tokens (case-insensitive, base64 to avoid self-hits).
+const BANNED_TOKENS = [
+  'aGF5YW1paHlv', // brand 1
+  'c29udG9rdQ==', // brand 2
+  'c2lsaWNvbmJlbmNo', // brand 3
+  'YXV0b3Rvb2wgbGFi', // brand 4 (spaced)
+  'YXV0b3Rvb2xsYWI=', // brand 4 (joined)
+  'YWl0b29sbGFi', // brand 4 variant
+  'a2FuZWtv', // personal name
+  'b3JjaWQ=', // researcher id
+  'dW5pdmVyc2l0eQ==', // affiliation
+  'TUlUTkM=', // banned license id
+].map(b64);
+
+const RULES = [
+  ...BANNED_TOKENS.map((t) => ({ id: 'banned-token', re: new RegExp(esc(t), 'i') })),
+  { id: 'banned-model-ref', re: new RegExp(b64('Z2VtbWE=') + '[\\s_-]*4', 'i') },
+  { id: 'local-path', re: new RegExp(esc('/' + 'Users/')) },
+  { id: 'local-path', re: new RegExp(esc('C:\\' + 'Users\\'), 'i') },
+  { id: 'local-path', re: new RegExp(esc('/home/' + 'antigravity')) },
+  { id: 'email', re: /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b/ },
+  { id: 'researcher-id', re: /\b\d{4}-\d{4}-\d{4}-\d{3}[\dX]\b/ },
+  { id: 'cjk-text', re: /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uff66-\uff9f]/ },
+  { id: 'private-key', re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/ },
+];
+
+// Emails that are allowed because they are not personal (none by default).
+const EMAIL_ALLOW = [/@example\.(com|org|net|internal|dev)\b/i];
+
+const SKIP_FILES = new Set(['package-lock.json']);
+const BINARY = /\.(png|jpe?g|gif|webp|ico|woff2?|ttf|zip|gz|bundle|pdf)$/i;
+
+function files() {
+  const out = execSync('git ls-files --cached --others --exclude-standard', { encoding: 'utf8' });
+  return out.split('\n').filter(Boolean);
+}
+
+const hits = [];
+
+for (const f of files()) {
+  if (SKIP_FILES.has(f) || BINARY.test(f)) continue;
+  let text;
+  try {
+    if (statSync(f).size > 5_000_000) continue;
+    text = readFileSync(f, 'utf8');
+  } catch {
+    continue;
+  }
+  const lines = text.split('\n');
+  lines.forEach((line, i) => {
+    for (const r of RULES) {
+      const m = r.re.exec(line);
+      if (!m) continue;
+      if (r.id === 'email' && EMAIL_ALLOW.some((a) => a.test(m[0]))) continue;
+      hits.push(`${f}:${i + 1}  [${r.id}]  ${line.trim().slice(0, 120)}`);
+    }
+  });
+}
+
+// package-lock.json: only check for local paths and banned tokens (it legitimately has many '@').
+try {
+  const lock = readFileSync('package-lock.json', 'utf8');
+  for (const r of RULES.filter((x) => x.id !== 'email' && x.id !== 'researcher-id')) {
+    if (r.re.test(lock)) hits.push(`package-lock.json  [${r.id}]`);
+  }
+} catch {
+  /* no lockfile */
+}
+
+// Commit metadata: author names and messages (emails are GitHub noreply addresses and are not checked).
+try {
+  const log = execSync('git log --format=%an%n%cn%n%B', { encoding: 'utf8' });
+  for (const r of RULES.filter((x) => x.id !== 'email')) {
+    const m = r.re.exec(log);
+    if (m) hits.push(`git log  [${r.id}]  ${m[0]}`);
+  }
+} catch {
+  /* not a git repo */
+}
+
+if (hits.length) {
+  console.error(`OPSEC check FAILED: ${hits.length} hit(s)`);
+  for (const h of hits) console.error('  ' + h);
+  process.exit(1);
+}
+console.log(`OPSEC check passed: 0 hits across ${files().length} files and git history.`);

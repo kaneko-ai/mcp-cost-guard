@@ -59,6 +59,8 @@ interface AuditArgs {
   color: boolean;
 }
 
+export const DEFAULT_MODEL = 'claude-sonnet-5.6';
+
 function parseNumber(flag: string, v: string | undefined): number {
   if (v === undefined) throw new UsageError(`${flag} needs a value`);
   const n = Number(v);
@@ -67,7 +69,7 @@ function parseNumber(flag: string, v: string | undefined): number {
 }
 
 export function parseAuditArgs(argv: string[], isTTY: boolean): AuditArgs {
-  const a: AuditArgs = { file: '', json: false, color: isTTY && !process.env.NO_COLOR };
+  const a: AuditArgs = { file: '', model: DEFAULT_MODEL, json: false, color: isTTY && !process.env.NO_COLOR };
   for (let i = 0; i < argv.length; i++) {
     const t = argv[i];
     const [flag, inline] = t.startsWith('--') && t.includes('=') ? [t.slice(0, t.indexOf('=')), t.slice(t.indexOf('=') + 1)] : [t, undefined];
