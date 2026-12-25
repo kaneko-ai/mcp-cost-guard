@@ -1,0 +1,152 @@
+{
+  "schema_version": 1,
+  "currency": "USD",
+  "unit": "per 1M tokens",
+  "notes": "Standard (non-batch, non-priority, global-region) list prices, transcribed by hand from each provider's official pricing page. cached_input_per_1m_usd is the cache-read/hit price; null means the source page did not state one for this model and the engine falls back to the full input price. tool_system_prompt_tokens is the fixed hidden system prompt the provider documents when any tool is attached (null = not documented). Re-verify before relying on these numbers.",
+  "models": [
+    {
+      "key": "claude-fable-5.2",
+      "model": "Claude Fable 5.2",
+      "provider": "Anthropic",
+      "input_per_1m_usd": 8,
+      "output_per_1m_usd": 40,
+      "cached_input_per_1m_usd": 0.2,
+      "tool_system_prompt_tokens": null,
+      "tier_note": "Standard rate, full context window.",
+      "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "fetched_at": "2026-12-25"
+    },
+    {
+      "key": "claude-opus-5.6",
+      "model": "Claude Opus 5.6",
+      "provider": "Anthropic",
+      "input_per_1m_usd": 4,
+      "output_per_1m_usd": 20,
+      "cached_input_per_1m_usd": 0.2,
+      "tool_system_prompt_tokens": 285,
+      "tier_note": "Standard rate, full context window.",
+      "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "fetched_at": "2026-12-25"
+    },
+    {
+      "key": "claude-sonnet-5.6",
+      "model": "Claude Sonnet 5.6",
+      "provider": "Anthropic",
+      "input_per_1m_usd": 2,
+      "output_per_1m_usd": 10,
+      "cached_input_per_1m_usd": 0.1,
+      "tool_system_prompt_tokens": 285,
+      "tier_note": "Standard rate, full context window.",
+      "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "fetched_at": "2026-12-25"
+    },
+    {
+      "key": "claude-haiku-5.5",
+      "model": "Claude Haiku 5.5",
+      "provider": "Anthropic",
+      "input_per_1m_usd": 0.1,
+      "output_per_1m_usd": 0.5,
+      "cached_input_per_1m_usd": 0.01,
+      "tool_system_prompt_tokens": 286,
+      "tier_note": "Rate for prompts up to 100,000 tokens (higher rate applies above).",
+      "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "fetched_at": "2026-12-25"
+    },
+    {
+      "key": "claude-haiku-4.5",
+      "model": "Claude Haiku 4.5",
+      "provider": "Anthropic",
+      "input_per_1m_usd": 1,
+      "output_per_1m_usd": 5,
+      "cached_input_per_1m_usd": 0.1,
+      "tool_system_prompt_tokens": 496,
+      "tier_note": "Standard rate.",
+      "source_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "fetched_at": "2026-12-25"
+    },
+    {
+      "key": "gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "provider": "OpenAI",
+      "input_per_1m_usd": 8,
+      "output_per_1m_usd": 40,
+      "cached_input_per_1m_usd": 0.4,
+      "tool_system_prompt_tokens": null,
+      "tier_note": "Standard, Short-context rate (requests up to 272,000 input tokens).",
+      "source_url": "https://developers.openai.com/api/docs/pricing",
+      "fetched_at": "2026-12-25"
+    },
+    {
+      "key": "gpt-6.2-sol",
+      "model": "gpt-6.2-sol",
+      "provider": "OpenAI",
+      "input_per_1m_usd": 2,
+      "output_per_1m_usd": 10,
+      "cached_input_per_1m_usd": 0.1,
+      "tool_system_prompt_tokens": null,
+      "tier_note": "Standard, Short-context rate (requests up to 272,000 input tokens).",
+      "source_url": "https://developers.openai.com/api/docs/pricing",
+      "fetched_at": "2026-12-25"
+    },
+    {
+      "key": "gpt-6.1-terra",
+      "model": "gpt-6.1-terra",
+      "provider": "OpenAI",
+      "input_per_1m_usd": 1,
+      "output_per_1m_usd": 5,
+      "cached_input_per_1m_usd": 0.05,
+      "tool_system_prompt_tokens": null,
+      "tier_note": "Standard, Short-context rate (requests up to 272,000 input tokens).",
+      "source_url": "https://developers.openai.com/api/docs/pricing",
+      "fetched_at": "2026-12-25"
+    },
+    {
+      "key": "gpt-6-luna",
+      "model": "gpt-6-luna",
+      "provider": "OpenAI",
+      "input_per_1m_usd": 0.1,
+      "output_per_1m_usd": 0.5,
+      "cached_input_per_1m_usd": 0.01,
+      "tool_system_prompt_tokens": null,
+      "tier_note": "Standard, Short-context rate (requests up to 272,000 input tokens).",
+      "source_url": "https://developers.openai.com/api/docs/pricing",
+      "fetched_at": "2026-12-25"
+    },
+    {
+      "key": "gemini-4-carbon",
+      "model": "gemini-4-carbon",
+      "provider": "Google",
+      "input_per_1m_usd": 4,
+      "output_per_1m_usd": 20,
+      "cached_input_per_1m_usd": 0.2,
+      "tool_system_prompt_tokens": null,
+      "tier_note": "Paid tier, Standard. Implicit caching only.",
+      "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+      "fetched_at": "2026-12-25"
+    },
+    {
+      "key": "gemini-4-neon",
+      "model": "gemini-4-neon",
+      "provider": "Google",
+      "input_per_1m_usd": 3,
+      "output_per_1m_usd": 15,
+      "cached_input_per_1m_usd": 0.15,
+      "tool_system_prompt_tokens": null,
+      "tier_note": "Paid tier, Standard. Implicit caching only.",
+      "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+      "fetched_at": "2026-12-25"
+    },
+    {
+      "key": "gemini-helium",
+      "model": "gemini-helium",
+      "provider": "Google",
+      "input_per_1m_usd": 1.5,
+      "output_per_1m_usd": 7.5,
+      "cached_input_per_1m_usd": null,
+      "tool_system_prompt_tokens": null,
+      "tier_note": "Paid tier, Standard. Cache price not captured; full input price is used.",
+      "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+      "fetched_at": "2026-12-25"
+    }
+  ]
+}

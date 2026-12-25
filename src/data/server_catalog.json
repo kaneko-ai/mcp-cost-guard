@@ -1,0 +1,36 @@
+{
+  "schema_version": 1,
+  "notes": "Heuristic size profiles for commonly used MCP servers. est_tools and est_tokens_per_tool are ROUGH ESTIMATES used only when the config does not include the server's real tool definitions. They are not measurements of any specific server version. For exact numbers, attach a tools/list dump to the server entry (see docs: 'exact').",
+  "default_profile": {
+    "est_tools": 10,
+    "est_tokens_per_tool": 250
+  },
+  "servers": [
+    { "id": "filesystem", "label": "Filesystem (reference)", "match": ["@modelcontextprotocol/server-filesystem", "mcp/filesystem"], "categories": ["filesystem"], "est_tools": 11, "est_tokens_per_tool": 180 },
+    { "id": "desktop-commander", "label": "Desktop Commander", "match": ["@wonderwhy-er/desktop-commander", "desktop-commander"], "categories": ["filesystem", "shell"], "est_tools": 20, "est_tokens_per_tool": 260 },
+    { "id": "github", "label": "GitHub", "match": ["@modelcontextprotocol/server-github", "github-mcp-server", "ghcr.io/github/github-mcp-server", "api.githubcopilot.com/mcp", "mcp/github"], "categories": ["git-hosting"], "est_tools": 40, "est_tokens_per_tool": 320 },
+    { "id": "gitlab", "label": "GitLab", "match": ["@modelcontextprotocol/server-gitlab", "mcp/gitlab"], "categories": ["git-hosting"], "est_tools": 9, "est_tokens_per_tool": 300 },
+    { "id": "git", "label": "Git (local)", "match": ["mcp-server-git", "mcp/git"], "categories": ["vcs-local"], "est_tools": 12, "est_tokens_per_tool": 150 },
+    { "id": "puppeteer", "label": "Puppeteer", "match": ["@modelcontextprotocol/server-puppeteer", "mcp/puppeteer"], "categories": ["browser-automation"], "est_tools": 7, "est_tokens_per_tool": 180 },
+    { "id": "playwright", "label": "Playwright", "match": ["@playwright/mcp", "@executeautomation/playwright-mcp-server", "mcp/playwright"], "categories": ["browser-automation"], "est_tools": 25, "est_tokens_per_tool": 220 },
+    { "id": "brave-search", "label": "Brave Search", "match": ["@modelcontextprotocol/server-brave-search", "@brave/brave-search-mcp-server", "mcp/brave-search"], "categories": ["web-search"], "est_tools": 2, "est_tokens_per_tool": 260 },
+    { "id": "tavily", "label": "Tavily", "match": ["tavily-mcp", "mcp.tavily.com"], "categories": ["web-search"], "est_tools": 4, "est_tokens_per_tool": 420 },
+    { "id": "exa", "label": "Exa", "match": ["exa-mcp-server", "mcp.exa.ai"], "categories": ["web-search"], "est_tools": 6, "est_tokens_per_tool": 300 },
+    { "id": "fetch", "label": "Fetch", "match": ["mcp-server-fetch", "@modelcontextprotocol/server-fetch", "mcp/fetch"], "categories": ["web-fetch"], "est_tools": 1, "est_tokens_per_tool": 320 },
+    { "id": "firecrawl", "label": "Firecrawl", "match": ["firecrawl-mcp", "mcp.firecrawl.dev"], "categories": ["web-fetch"], "est_tools": 8, "est_tokens_per_tool": 450 },
+    { "id": "memory", "label": "Memory (knowledge graph)", "match": ["@modelcontextprotocol/server-memory", "mcp/memory"], "categories": ["memory"], "est_tools": 9, "est_tokens_per_tool": 200 },
+    { "id": "sequential-thinking", "label": "Sequential Thinking", "match": ["@modelcontextprotocol/server-sequential-thinking", "mcp/sequentialthinking"], "categories": ["reasoning"], "est_tools": 1, "est_tokens_per_tool": 900 },
+    { "id": "postgres", "label": "PostgreSQL", "match": ["@modelcontextprotocol/server-postgres", "mcp/postgres"], "categories": ["database-sql"], "est_tools": 1, "est_tokens_per_tool": 120 },
+    { "id": "sqlite", "label": "SQLite", "match": ["mcp-server-sqlite", "mcp/sqlite"], "categories": ["database-sql"], "est_tools": 6, "est_tokens_per_tool": 150 },
+    { "id": "supabase", "label": "Supabase", "match": ["@supabase/mcp-server-supabase", "mcp.supabase.com"], "categories": ["database-sql", "cloud"], "est_tools": 20, "est_tokens_per_tool": 260 },
+    { "id": "slack", "label": "Slack", "match": ["@modelcontextprotocol/server-slack", "mcp/slack"], "categories": ["messaging"], "est_tools": 8, "est_tokens_per_tool": 200 },
+    { "id": "google-maps", "label": "Google Maps", "match": ["@modelcontextprotocol/server-google-maps", "mcp/google-maps"], "categories": ["maps"], "est_tools": 7, "est_tokens_per_tool": 180 },
+    { "id": "notion", "label": "Notion", "match": ["@notionhq/notion-mcp-server", "mcp.notion.com"], "categories": ["docs-workspace"], "est_tools": 19, "est_tokens_per_tool": 350 },
+    { "id": "linear", "label": "Linear", "match": ["mcp.linear.app", "linear-mcp-server"], "categories": ["issue-tracking"], "est_tools": 20, "est_tokens_per_tool": 250 },
+    { "id": "sentry", "label": "Sentry", "match": ["@sentry/mcp-server", "mcp.sentry.dev"], "categories": ["error-monitoring"], "est_tools": 15, "est_tokens_per_tool": 300 },
+    { "id": "context7", "label": "Context7", "match": ["@upstash/context7-mcp", "mcp.context7.com"], "categories": ["library-docs"], "est_tools": 2, "est_tokens_per_tool": 450 },
+    { "id": "time", "label": "Time", "match": ["mcp-server-time", "mcp/time"], "categories": ["utility"], "est_tools": 2, "est_tokens_per_tool": 150 },
+    { "id": "everything", "label": "Everything (test fixture)", "match": ["@modelcontextprotocol/server-everything", "mcp/everything"], "categories": ["test-fixture"], "est_tools": 8, "est_tokens_per_tool": 200 }
+  ],
+  "overlap_categories": ["filesystem", "browser-automation", "web-search", "web-fetch", "memory", "git-hosting"]
+}
