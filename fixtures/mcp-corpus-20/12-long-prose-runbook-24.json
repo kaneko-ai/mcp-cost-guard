@@ -1,0 +1,964 @@
+{
+  "tools": [
+    {
+      "name": "runbook_inspect_01",
+      "description": "Operational runbook procedure 01 for inspecting service health, diagnosing latency regressions, verifying SLO error budgets, and capturing structured remediation notes without mutating production traffic. Preconditions: confirm the target service alias exists in the workspace inventory, validate that your requested time window does not exceed 30 contiguous UTC days, and check that read-only credentials are supplied through environment substitution rather than literal values. Execution semantics: this tool evaluates filters server-side before pagination, truncates oversized diagnostic blobs to deterministic byte limits, attaches correlation identifiers to every returned record, and reports partial backend timeouts inside the warnings array instead of silently discarding incomplete shards. Safety boundaries: no destructive state transitions, automatic restarts, or external outbound webhooks are initiated by this call. Operators must attach a ticket reference and run a separate dry-run diff check before approving follow-up mitigation tasks. Output guidance: summarize root-cause evidence first using exact timestamps, list affected components in descending impact order, and cite the pagination cursor whenever additional pages remain available for follow-up inspection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serviceAlias": {
+            "type": "string",
+            "description": "Canonical service identifier registered in the ops catalog."
+          },
+          "windowStartIso": {
+            "type": "string",
+            "description": "Inclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "windowEndIso": {
+            "type": "string",
+            "description": "Exclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "verbosity": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "diagnostic",
+              "full"
+            ],
+            "default": "summary"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque continuation cursor returned by a prior call."
+          }
+        },
+        "required": [
+          "serviceAlias",
+          "windowStartIso",
+          "windowEndIso"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "runbook_inspect_02",
+      "description": "Operational runbook procedure 02 for inspecting service health, diagnosing latency regressions, verifying SLO error budgets, and capturing structured remediation notes without mutating production traffic. Preconditions: confirm the target service alias exists in the workspace inventory, validate that your requested time window does not exceed 30 contiguous UTC days, and check that read-only credentials are supplied through environment substitution rather than literal values. Execution semantics: this tool evaluates filters server-side before pagination, truncates oversized diagnostic blobs to deterministic byte limits, attaches correlation identifiers to every returned record, and reports partial backend timeouts inside the warnings array instead of silently discarding incomplete shards. Safety boundaries: no destructive state transitions, automatic restarts, or external outbound webhooks are initiated by this call. Operators must attach a ticket reference and run a separate dry-run diff check before approving follow-up mitigation tasks. Output guidance: summarize root-cause evidence first using exact timestamps, list affected components in descending impact order, and cite the pagination cursor whenever additional pages remain available for follow-up inspection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serviceAlias": {
+            "type": "string",
+            "description": "Canonical service identifier registered in the ops catalog."
+          },
+          "windowStartIso": {
+            "type": "string",
+            "description": "Inclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "windowEndIso": {
+            "type": "string",
+            "description": "Exclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "verbosity": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "diagnostic",
+              "full"
+            ],
+            "default": "summary"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque continuation cursor returned by a prior call."
+          }
+        },
+        "required": [
+          "serviceAlias",
+          "windowStartIso",
+          "windowEndIso"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "runbook_inspect_03",
+      "description": "Operational runbook procedure 03 for inspecting service health, diagnosing latency regressions, verifying SLO error budgets, and capturing structured remediation notes without mutating production traffic. Preconditions: confirm the target service alias exists in the workspace inventory, validate that your requested time window does not exceed 30 contiguous UTC days, and check that read-only credentials are supplied through environment substitution rather than literal values. Execution semantics: this tool evaluates filters server-side before pagination, truncates oversized diagnostic blobs to deterministic byte limits, attaches correlation identifiers to every returned record, and reports partial backend timeouts inside the warnings array instead of silently discarding incomplete shards. Safety boundaries: no destructive state transitions, automatic restarts, or external outbound webhooks are initiated by this call. Operators must attach a ticket reference and run a separate dry-run diff check before approving follow-up mitigation tasks. Output guidance: summarize root-cause evidence first using exact timestamps, list affected components in descending impact order, and cite the pagination cursor whenever additional pages remain available for follow-up inspection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serviceAlias": {
+            "type": "string",
+            "description": "Canonical service identifier registered in the ops catalog."
+          },
+          "windowStartIso": {
+            "type": "string",
+            "description": "Inclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "windowEndIso": {
+            "type": "string",
+            "description": "Exclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "verbosity": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "diagnostic",
+              "full"
+            ],
+            "default": "summary"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque continuation cursor returned by a prior call."
+          }
+        },
+        "required": [
+          "serviceAlias",
+          "windowStartIso",
+          "windowEndIso"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "runbook_inspect_04",
+      "description": "Operational runbook procedure 04 for inspecting service health, diagnosing latency regressions, verifying SLO error budgets, and capturing structured remediation notes without mutating production traffic. Preconditions: confirm the target service alias exists in the workspace inventory, validate that your requested time window does not exceed 30 contiguous UTC days, and check that read-only credentials are supplied through environment substitution rather than literal values. Execution semantics: this tool evaluates filters server-side before pagination, truncates oversized diagnostic blobs to deterministic byte limits, attaches correlation identifiers to every returned record, and reports partial backend timeouts inside the warnings array instead of silently discarding incomplete shards. Safety boundaries: no destructive state transitions, automatic restarts, or external outbound webhooks are initiated by this call. Operators must attach a ticket reference and run a separate dry-run diff check before approving follow-up mitigation tasks. Output guidance: summarize root-cause evidence first using exact timestamps, list affected components in descending impact order, and cite the pagination cursor whenever additional pages remain available for follow-up inspection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serviceAlias": {
+            "type": "string",
+            "description": "Canonical service identifier registered in the ops catalog."
+          },
+          "windowStartIso": {
+            "type": "string",
+            "description": "Inclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "windowEndIso": {
+            "type": "string",
+            "description": "Exclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "verbosity": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "diagnostic",
+              "full"
+            ],
+            "default": "summary"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque continuation cursor returned by a prior call."
+          }
+        },
+        "required": [
+          "serviceAlias",
+          "windowStartIso",
+          "windowEndIso"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "runbook_inspect_05",
+      "description": "Operational runbook procedure 05 for inspecting service health, diagnosing latency regressions, verifying SLO error budgets, and capturing structured remediation notes without mutating production traffic. Preconditions: confirm the target service alias exists in the workspace inventory, validate that your requested time window does not exceed 30 contiguous UTC days, and check that read-only credentials are supplied through environment substitution rather than literal values. Execution semantics: this tool evaluates filters server-side before pagination, truncates oversized diagnostic blobs to deterministic byte limits, attaches correlation identifiers to every returned record, and reports partial backend timeouts inside the warnings array instead of silently discarding incomplete shards. Safety boundaries: no destructive state transitions, automatic restarts, or external outbound webhooks are initiated by this call. Operators must attach a ticket reference and run a separate dry-run diff check before approving follow-up mitigation tasks. Output guidance: summarize root-cause evidence first using exact timestamps, list affected components in descending impact order, and cite the pagination cursor whenever additional pages remain available for follow-up inspection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serviceAlias": {
+            "type": "string",
+            "description": "Canonical service identifier registered in the ops catalog."
+          },
+          "windowStartIso": {
+            "type": "string",
+            "description": "Inclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "windowEndIso": {
+            "type": "string",
+            "description": "Exclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "verbosity": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "diagnostic",
+              "full"
+            ],
+            "default": "summary"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque continuation cursor returned by a prior call."
+          }
+        },
+        "required": [
+          "serviceAlias",
+          "windowStartIso",
+          "windowEndIso"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "runbook_inspect_06",
+      "description": "Operational runbook procedure 06 for inspecting service health, diagnosing latency regressions, verifying SLO error budgets, and capturing structured remediation notes without mutating production traffic. Preconditions: confirm the target service alias exists in the workspace inventory, validate that your requested time window does not exceed 30 contiguous UTC days, and check that read-only credentials are supplied through environment substitution rather than literal values. Execution semantics: this tool evaluates filters server-side before pagination, truncates oversized diagnostic blobs to deterministic byte limits, attaches correlation identifiers to every returned record, and reports partial backend timeouts inside the warnings array instead of silently discarding incomplete shards. Safety boundaries: no destructive state transitions, automatic restarts, or external outbound webhooks are initiated by this call. Operators must attach a ticket reference and run a separate dry-run diff check before approving follow-up mitigation tasks. Output guidance: summarize root-cause evidence first using exact timestamps, list affected components in descending impact order, and cite the pagination cursor whenever additional pages remain available for follow-up inspection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serviceAlias": {
+            "type": "string",
+            "description": "Canonical service identifier registered in the ops catalog."
+          },
+          "windowStartIso": {
+            "type": "string",
+            "description": "Inclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "windowEndIso": {
+            "type": "string",
+            "description": "Exclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "verbosity": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "diagnostic",
+              "full"
+            ],
+            "default": "summary"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque continuation cursor returned by a prior call."
+          }
+        },
+        "required": [
+          "serviceAlias",
+          "windowStartIso",
+          "windowEndIso"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "runbook_inspect_07",
+      "description": "Operational runbook procedure 07 for inspecting service health, diagnosing latency regressions, verifying SLO error budgets, and capturing structured remediation notes without mutating production traffic. Preconditions: confirm the target service alias exists in the workspace inventory, validate that your requested time window does not exceed 30 contiguous UTC days, and check that read-only credentials are supplied through environment substitution rather than literal values. Execution semantics: this tool evaluates filters server-side before pagination, truncates oversized diagnostic blobs to deterministic byte limits, attaches correlation identifiers to every returned record, and reports partial backend timeouts inside the warnings array instead of silently discarding incomplete shards. Safety boundaries: no destructive state transitions, automatic restarts, or external outbound webhooks are initiated by this call. Operators must attach a ticket reference and run a separate dry-run diff check before approving follow-up mitigation tasks. Output guidance: summarize root-cause evidence first using exact timestamps, list affected components in descending impact order, and cite the pagination cursor whenever additional pages remain available for follow-up inspection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serviceAlias": {
+            "type": "string",
+            "description": "Canonical service identifier registered in the ops catalog."
+          },
+          "windowStartIso": {
+            "type": "string",
+            "description": "Inclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "windowEndIso": {
+            "type": "string",
+            "description": "Exclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "verbosity": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "diagnostic",
+              "full"
+            ],
+            "default": "summary"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque continuation cursor returned by a prior call."
+          }
+        },
+        "required": [
+          "serviceAlias",
+          "windowStartIso",
+          "windowEndIso"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "runbook_inspect_08",
+      "description": "Operational runbook procedure 08 for inspecting service health, diagnosing latency regressions, verifying SLO error budgets, and capturing structured remediation notes without mutating production traffic. Preconditions: confirm the target service alias exists in the workspace inventory, validate that your requested time window does not exceed 30 contiguous UTC days, and check that read-only credentials are supplied through environment substitution rather than literal values. Execution semantics: this tool evaluates filters server-side before pagination, truncates oversized diagnostic blobs to deterministic byte limits, attaches correlation identifiers to every returned record, and reports partial backend timeouts inside the warnings array instead of silently discarding incomplete shards. Safety boundaries: no destructive state transitions, automatic restarts, or external outbound webhooks are initiated by this call. Operators must attach a ticket reference and run a separate dry-run diff check before approving follow-up mitigation tasks. Output guidance: summarize root-cause evidence first using exact timestamps, list affected components in descending impact order, and cite the pagination cursor whenever additional pages remain available for follow-up inspection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serviceAlias": {
+            "type": "string",
+            "description": "Canonical service identifier registered in the ops catalog."
+          },
+          "windowStartIso": {
+            "type": "string",
+            "description": "Inclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "windowEndIso": {
+            "type": "string",
+            "description": "Exclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "verbosity": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "diagnostic",
+              "full"
+            ],
+            "default": "summary"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque continuation cursor returned by a prior call."
+          }
+        },
+        "required": [
+          "serviceAlias",
+          "windowStartIso",
+          "windowEndIso"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "runbook_inspect_09",
+      "description": "Operational runbook procedure 09 for inspecting service health, diagnosing latency regressions, verifying SLO error budgets, and capturing structured remediation notes without mutating production traffic. Preconditions: confirm the target service alias exists in the workspace inventory, validate that your requested time window does not exceed 30 contiguous UTC days, and check that read-only credentials are supplied through environment substitution rather than literal values. Execution semantics: this tool evaluates filters server-side before pagination, truncates oversized diagnostic blobs to deterministic byte limits, attaches correlation identifiers to every returned record, and reports partial backend timeouts inside the warnings array instead of silently discarding incomplete shards. Safety boundaries: no destructive state transitions, automatic restarts, or external outbound webhooks are initiated by this call. Operators must attach a ticket reference and run a separate dry-run diff check before approving follow-up mitigation tasks. Output guidance: summarize root-cause evidence first using exact timestamps, list affected components in descending impact order, and cite the pagination cursor whenever additional pages remain available for follow-up inspection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serviceAlias": {
+            "type": "string",
+            "description": "Canonical service identifier registered in the ops catalog."
+          },
+          "windowStartIso": {
+            "type": "string",
+            "description": "Inclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "windowEndIso": {
+            "type": "string",
+            "description": "Exclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "verbosity": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "diagnostic",
+              "full"
+            ],
+            "default": "summary"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque continuation cursor returned by a prior call."
+          }
+        },
+        "required": [
+          "serviceAlias",
+          "windowStartIso",
+          "windowEndIso"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "runbook_inspect_10",
+      "description": "Operational runbook procedure 10 for inspecting service health, diagnosing latency regressions, verifying SLO error budgets, and capturing structured remediation notes without mutating production traffic. Preconditions: confirm the target service alias exists in the workspace inventory, validate that your requested time window does not exceed 30 contiguous UTC days, and check that read-only credentials are supplied through environment substitution rather than literal values. Execution semantics: this tool evaluates filters server-side before pagination, truncates oversized diagnostic blobs to deterministic byte limits, attaches correlation identifiers to every returned record, and reports partial backend timeouts inside the warnings array instead of silently discarding incomplete shards. Safety boundaries: no destructive state transitions, automatic restarts, or external outbound webhooks are initiated by this call. Operators must attach a ticket reference and run a separate dry-run diff check before approving follow-up mitigation tasks. Output guidance: summarize root-cause evidence first using exact timestamps, list affected components in descending impact order, and cite the pagination cursor whenever additional pages remain available for follow-up inspection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serviceAlias": {
+            "type": "string",
+            "description": "Canonical service identifier registered in the ops catalog."
+          },
+          "windowStartIso": {
+            "type": "string",
+            "description": "Inclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "windowEndIso": {
+            "type": "string",
+            "description": "Exclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "verbosity": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "diagnostic",
+              "full"
+            ],
+            "default": "summary"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque continuation cursor returned by a prior call."
+          }
+        },
+        "required": [
+          "serviceAlias",
+          "windowStartIso",
+          "windowEndIso"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "runbook_inspect_11",
+      "description": "Operational runbook procedure 11 for inspecting service health, diagnosing latency regressions, verifying SLO error budgets, and capturing structured remediation notes without mutating production traffic. Preconditions: confirm the target service alias exists in the workspace inventory, validate that your requested time window does not exceed 30 contiguous UTC days, and check that read-only credentials are supplied through environment substitution rather than literal values. Execution semantics: this tool evaluates filters server-side before pagination, truncates oversized diagnostic blobs to deterministic byte limits, attaches correlation identifiers to every returned record, and reports partial backend timeouts inside the warnings array instead of silently discarding incomplete shards. Safety boundaries: no destructive state transitions, automatic restarts, or external outbound webhooks are initiated by this call. Operators must attach a ticket reference and run a separate dry-run diff check before approving follow-up mitigation tasks. Output guidance: summarize root-cause evidence first using exact timestamps, list affected components in descending impact order, and cite the pagination cursor whenever additional pages remain available for follow-up inspection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serviceAlias": {
+            "type": "string",
+            "description": "Canonical service identifier registered in the ops catalog."
+          },
+          "windowStartIso": {
+            "type": "string",
+            "description": "Inclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "windowEndIso": {
+            "type": "string",
+            "description": "Exclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "verbosity": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "diagnostic",
+              "full"
+            ],
+            "default": "summary"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque continuation cursor returned by a prior call."
+          }
+        },
+        "required": [
+          "serviceAlias",
+          "windowStartIso",
+          "windowEndIso"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "runbook_inspect_12",
+      "description": "Operational runbook procedure 12 for inspecting service health, diagnosing latency regressions, verifying SLO error budgets, and capturing structured remediation notes without mutating production traffic. Preconditions: confirm the target service alias exists in the workspace inventory, validate that your requested time window does not exceed 30 contiguous UTC days, and check that read-only credentials are supplied through environment substitution rather than literal values. Execution semantics: this tool evaluates filters server-side before pagination, truncates oversized diagnostic blobs to deterministic byte limits, attaches correlation identifiers to every returned record, and reports partial backend timeouts inside the warnings array instead of silently discarding incomplete shards. Safety boundaries: no destructive state transitions, automatic restarts, or external outbound webhooks are initiated by this call. Operators must attach a ticket reference and run a separate dry-run diff check before approving follow-up mitigation tasks. Output guidance: summarize root-cause evidence first using exact timestamps, list affected components in descending impact order, and cite the pagination cursor whenever additional pages remain available for follow-up inspection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serviceAlias": {
+            "type": "string",
+            "description": "Canonical service identifier registered in the ops catalog."
+          },
+          "windowStartIso": {
+            "type": "string",
+            "description": "Inclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "windowEndIso": {
+            "type": "string",
+            "description": "Exclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "verbosity": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "diagnostic",
+              "full"
+            ],
+            "default": "summary"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque continuation cursor returned by a prior call."
+          }
+        },
+        "required": [
+          "serviceAlias",
+          "windowStartIso",
+          "windowEndIso"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "runbook_inspect_13",
+      "description": "Operational runbook procedure 13 for inspecting service health, diagnosing latency regressions, verifying SLO error budgets, and capturing structured remediation notes without mutating production traffic. Preconditions: confirm the target service alias exists in the workspace inventory, validate that your requested time window does not exceed 30 contiguous UTC days, and check that read-only credentials are supplied through environment substitution rather than literal values. Execution semantics: this tool evaluates filters server-side before pagination, truncates oversized diagnostic blobs to deterministic byte limits, attaches correlation identifiers to every returned record, and reports partial backend timeouts inside the warnings array instead of silently discarding incomplete shards. Safety boundaries: no destructive state transitions, automatic restarts, or external outbound webhooks are initiated by this call. Operators must attach a ticket reference and run a separate dry-run diff check before approving follow-up mitigation tasks. Output guidance: summarize root-cause evidence first using exact timestamps, list affected components in descending impact order, and cite the pagination cursor whenever additional pages remain available for follow-up inspection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serviceAlias": {
+            "type": "string",
+            "description": "Canonical service identifier registered in the ops catalog."
+          },
+          "windowStartIso": {
+            "type": "string",
+            "description": "Inclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "windowEndIso": {
+            "type": "string",
+            "description": "Exclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "verbosity": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "diagnostic",
+              "full"
+            ],
+            "default": "summary"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque continuation cursor returned by a prior call."
+          }
+        },
+        "required": [
+          "serviceAlias",
+          "windowStartIso",
+          "windowEndIso"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "runbook_inspect_14",
+      "description": "Operational runbook procedure 14 for inspecting service health, diagnosing latency regressions, verifying SLO error budgets, and capturing structured remediation notes without mutating production traffic. Preconditions: confirm the target service alias exists in the workspace inventory, validate that your requested time window does not exceed 30 contiguous UTC days, and check that read-only credentials are supplied through environment substitution rather than literal values. Execution semantics: this tool evaluates filters server-side before pagination, truncates oversized diagnostic blobs to deterministic byte limits, attaches correlation identifiers to every returned record, and reports partial backend timeouts inside the warnings array instead of silently discarding incomplete shards. Safety boundaries: no destructive state transitions, automatic restarts, or external outbound webhooks are initiated by this call. Operators must attach a ticket reference and run a separate dry-run diff check before approving follow-up mitigation tasks. Output guidance: summarize root-cause evidence first using exact timestamps, list affected components in descending impact order, and cite the pagination cursor whenever additional pages remain available for follow-up inspection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serviceAlias": {
+            "type": "string",
+            "description": "Canonical service identifier registered in the ops catalog."
+          },
+          "windowStartIso": {
+            "type": "string",
+            "description": "Inclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "windowEndIso": {
+            "type": "string",
+            "description": "Exclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "verbosity": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "diagnostic",
+              "full"
+            ],
+            "default": "summary"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque continuation cursor returned by a prior call."
+          }
+        },
+        "required": [
+          "serviceAlias",
+          "windowStartIso",
+          "windowEndIso"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "runbook_inspect_15",
+      "description": "Operational runbook procedure 15 for inspecting service health, diagnosing latency regressions, verifying SLO error budgets, and capturing structured remediation notes without mutating production traffic. Preconditions: confirm the target service alias exists in the workspace inventory, validate that your requested time window does not exceed 30 contiguous UTC days, and check that read-only credentials are supplied through environment substitution rather than literal values. Execution semantics: this tool evaluates filters server-side before pagination, truncates oversized diagnostic blobs to deterministic byte limits, attaches correlation identifiers to every returned record, and reports partial backend timeouts inside the warnings array instead of silently discarding incomplete shards. Safety boundaries: no destructive state transitions, automatic restarts, or external outbound webhooks are initiated by this call. Operators must attach a ticket reference and run a separate dry-run diff check before approving follow-up mitigation tasks. Output guidance: summarize root-cause evidence first using exact timestamps, list affected components in descending impact order, and cite the pagination cursor whenever additional pages remain available for follow-up inspection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serviceAlias": {
+            "type": "string",
+            "description": "Canonical service identifier registered in the ops catalog."
+          },
+          "windowStartIso": {
+            "type": "string",
+            "description": "Inclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "windowEndIso": {
+            "type": "string",
+            "description": "Exclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "verbosity": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "diagnostic",
+              "full"
+            ],
+            "default": "summary"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque continuation cursor returned by a prior call."
+          }
+        },
+        "required": [
+          "serviceAlias",
+          "windowStartIso",
+          "windowEndIso"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "runbook_inspect_16",
+      "description": "Operational runbook procedure 16 for inspecting service health, diagnosing latency regressions, verifying SLO error budgets, and capturing structured remediation notes without mutating production traffic. Preconditions: confirm the target service alias exists in the workspace inventory, validate that your requested time window does not exceed 30 contiguous UTC days, and check that read-only credentials are supplied through environment substitution rather than literal values. Execution semantics: this tool evaluates filters server-side before pagination, truncates oversized diagnostic blobs to deterministic byte limits, attaches correlation identifiers to every returned record, and reports partial backend timeouts inside the warnings array instead of silently discarding incomplete shards. Safety boundaries: no destructive state transitions, automatic restarts, or external outbound webhooks are initiated by this call. Operators must attach a ticket reference and run a separate dry-run diff check before approving follow-up mitigation tasks. Output guidance: summarize root-cause evidence first using exact timestamps, list affected components in descending impact order, and cite the pagination cursor whenever additional pages remain available for follow-up inspection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serviceAlias": {
+            "type": "string",
+            "description": "Canonical service identifier registered in the ops catalog."
+          },
+          "windowStartIso": {
+            "type": "string",
+            "description": "Inclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "windowEndIso": {
+            "type": "string",
+            "description": "Exclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "verbosity": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "diagnostic",
+              "full"
+            ],
+            "default": "summary"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque continuation cursor returned by a prior call."
+          }
+        },
+        "required": [
+          "serviceAlias",
+          "windowStartIso",
+          "windowEndIso"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "runbook_inspect_17",
+      "description": "Operational runbook procedure 17 for inspecting service health, diagnosing latency regressions, verifying SLO error budgets, and capturing structured remediation notes without mutating production traffic. Preconditions: confirm the target service alias exists in the workspace inventory, validate that your requested time window does not exceed 30 contiguous UTC days, and check that read-only credentials are supplied through environment substitution rather than literal values. Execution semantics: this tool evaluates filters server-side before pagination, truncates oversized diagnostic blobs to deterministic byte limits, attaches correlation identifiers to every returned record, and reports partial backend timeouts inside the warnings array instead of silently discarding incomplete shards. Safety boundaries: no destructive state transitions, automatic restarts, or external outbound webhooks are initiated by this call. Operators must attach a ticket reference and run a separate dry-run diff check before approving follow-up mitigation tasks. Output guidance: summarize root-cause evidence first using exact timestamps, list affected components in descending impact order, and cite the pagination cursor whenever additional pages remain available for follow-up inspection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serviceAlias": {
+            "type": "string",
+            "description": "Canonical service identifier registered in the ops catalog."
+          },
+          "windowStartIso": {
+            "type": "string",
+            "description": "Inclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "windowEndIso": {
+            "type": "string",
+            "description": "Exclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "verbosity": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "diagnostic",
+              "full"
+            ],
+            "default": "summary"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque continuation cursor returned by a prior call."
+          }
+        },
+        "required": [
+          "serviceAlias",
+          "windowStartIso",
+          "windowEndIso"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "runbook_inspect_18",
+      "description": "Operational runbook procedure 18 for inspecting service health, diagnosing latency regressions, verifying SLO error budgets, and capturing structured remediation notes without mutating production traffic. Preconditions: confirm the target service alias exists in the workspace inventory, validate that your requested time window does not exceed 30 contiguous UTC days, and check that read-only credentials are supplied through environment substitution rather than literal values. Execution semantics: this tool evaluates filters server-side before pagination, truncates oversized diagnostic blobs to deterministic byte limits, attaches correlation identifiers to every returned record, and reports partial backend timeouts inside the warnings array instead of silently discarding incomplete shards. Safety boundaries: no destructive state transitions, automatic restarts, or external outbound webhooks are initiated by this call. Operators must attach a ticket reference and run a separate dry-run diff check before approving follow-up mitigation tasks. Output guidance: summarize root-cause evidence first using exact timestamps, list affected components in descending impact order, and cite the pagination cursor whenever additional pages remain available for follow-up inspection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serviceAlias": {
+            "type": "string",
+            "description": "Canonical service identifier registered in the ops catalog."
+          },
+          "windowStartIso": {
+            "type": "string",
+            "description": "Inclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "windowEndIso": {
+            "type": "string",
+            "description": "Exclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "verbosity": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "diagnostic",
+              "full"
+            ],
+            "default": "summary"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque continuation cursor returned by a prior call."
+          }
+        },
+        "required": [
+          "serviceAlias",
+          "windowStartIso",
+          "windowEndIso"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "runbook_inspect_19",
+      "description": "Operational runbook procedure 19 for inspecting service health, diagnosing latency regressions, verifying SLO error budgets, and capturing structured remediation notes without mutating production traffic. Preconditions: confirm the target service alias exists in the workspace inventory, validate that your requested time window does not exceed 30 contiguous UTC days, and check that read-only credentials are supplied through environment substitution rather than literal values. Execution semantics: this tool evaluates filters server-side before pagination, truncates oversized diagnostic blobs to deterministic byte limits, attaches correlation identifiers to every returned record, and reports partial backend timeouts inside the warnings array instead of silently discarding incomplete shards. Safety boundaries: no destructive state transitions, automatic restarts, or external outbound webhooks are initiated by this call. Operators must attach a ticket reference and run a separate dry-run diff check before approving follow-up mitigation tasks. Output guidance: summarize root-cause evidence first using exact timestamps, list affected components in descending impact order, and cite the pagination cursor whenever additional pages remain available for follow-up inspection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serviceAlias": {
+            "type": "string",
+            "description": "Canonical service identifier registered in the ops catalog."
+          },
+          "windowStartIso": {
+            "type": "string",
+            "description": "Inclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "windowEndIso": {
+            "type": "string",
+            "description": "Exclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "verbosity": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "diagnostic",
+              "full"
+            ],
+            "default": "summary"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque continuation cursor returned by a prior call."
+          }
+        },
+        "required": [
+          "serviceAlias",
+          "windowStartIso",
+          "windowEndIso"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "runbook_inspect_20",
+      "description": "Operational runbook procedure 20 for inspecting service health, diagnosing latency regressions, verifying SLO error budgets, and capturing structured remediation notes without mutating production traffic. Preconditions: confirm the target service alias exists in the workspace inventory, validate that your requested time window does not exceed 30 contiguous UTC days, and check that read-only credentials are supplied through environment substitution rather than literal values. Execution semantics: this tool evaluates filters server-side before pagination, truncates oversized diagnostic blobs to deterministic byte limits, attaches correlation identifiers to every returned record, and reports partial backend timeouts inside the warnings array instead of silently discarding incomplete shards. Safety boundaries: no destructive state transitions, automatic restarts, or external outbound webhooks are initiated by this call. Operators must attach a ticket reference and run a separate dry-run diff check before approving follow-up mitigation tasks. Output guidance: summarize root-cause evidence first using exact timestamps, list affected components in descending impact order, and cite the pagination cursor whenever additional pages remain available for follow-up inspection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serviceAlias": {
+            "type": "string",
+            "description": "Canonical service identifier registered in the ops catalog."
+          },
+          "windowStartIso": {
+            "type": "string",
+            "description": "Inclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "windowEndIso": {
+            "type": "string",
+            "description": "Exclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "verbosity": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "diagnostic",
+              "full"
+            ],
+            "default": "summary"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque continuation cursor returned by a prior call."
+          }
+        },
+        "required": [
+          "serviceAlias",
+          "windowStartIso",
+          "windowEndIso"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "runbook_inspect_21",
+      "description": "Operational runbook procedure 21 for inspecting service health, diagnosing latency regressions, verifying SLO error budgets, and capturing structured remediation notes without mutating production traffic. Preconditions: confirm the target service alias exists in the workspace inventory, validate that your requested time window does not exceed 30 contiguous UTC days, and check that read-only credentials are supplied through environment substitution rather than literal values. Execution semantics: this tool evaluates filters server-side before pagination, truncates oversized diagnostic blobs to deterministic byte limits, attaches correlation identifiers to every returned record, and reports partial backend timeouts inside the warnings array instead of silently discarding incomplete shards. Safety boundaries: no destructive state transitions, automatic restarts, or external outbound webhooks are initiated by this call. Operators must attach a ticket reference and run a separate dry-run diff check before approving follow-up mitigation tasks. Output guidance: summarize root-cause evidence first using exact timestamps, list affected components in descending impact order, and cite the pagination cursor whenever additional pages remain available for follow-up inspection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serviceAlias": {
+            "type": "string",
+            "description": "Canonical service identifier registered in the ops catalog."
+          },
+          "windowStartIso": {
+            "type": "string",
+            "description": "Inclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "windowEndIso": {
+            "type": "string",
+            "description": "Exclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "verbosity": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "diagnostic",
+              "full"
+            ],
+            "default": "summary"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque continuation cursor returned by a prior call."
+          }
+        },
+        "required": [
+          "serviceAlias",
+          "windowStartIso",
+          "windowEndIso"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "runbook_inspect_22",
+      "description": "Operational runbook procedure 22 for inspecting service health, diagnosing latency regressions, verifying SLO error budgets, and capturing structured remediation notes without mutating production traffic. Preconditions: confirm the target service alias exists in the workspace inventory, validate that your requested time window does not exceed 30 contiguous UTC days, and check that read-only credentials are supplied through environment substitution rather than literal values. Execution semantics: this tool evaluates filters server-side before pagination, truncates oversized diagnostic blobs to deterministic byte limits, attaches correlation identifiers to every returned record, and reports partial backend timeouts inside the warnings array instead of silently discarding incomplete shards. Safety boundaries: no destructive state transitions, automatic restarts, or external outbound webhooks are initiated by this call. Operators must attach a ticket reference and run a separate dry-run diff check before approving follow-up mitigation tasks. Output guidance: summarize root-cause evidence first using exact timestamps, list affected components in descending impact order, and cite the pagination cursor whenever additional pages remain available for follow-up inspection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serviceAlias": {
+            "type": "string",
+            "description": "Canonical service identifier registered in the ops catalog."
+          },
+          "windowStartIso": {
+            "type": "string",
+            "description": "Inclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "windowEndIso": {
+            "type": "string",
+            "description": "Exclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "verbosity": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "diagnostic",
+              "full"
+            ],
+            "default": "summary"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque continuation cursor returned by a prior call."
+          }
+        },
+        "required": [
+          "serviceAlias",
+          "windowStartIso",
+          "windowEndIso"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "runbook_inspect_23",
+      "description": "Operational runbook procedure 23 for inspecting service health, diagnosing latency regressions, verifying SLO error budgets, and capturing structured remediation notes without mutating production traffic. Preconditions: confirm the target service alias exists in the workspace inventory, validate that your requested time window does not exceed 30 contiguous UTC days, and check that read-only credentials are supplied through environment substitution rather than literal values. Execution semantics: this tool evaluates filters server-side before pagination, truncates oversized diagnostic blobs to deterministic byte limits, attaches correlation identifiers to every returned record, and reports partial backend timeouts inside the warnings array instead of silently discarding incomplete shards. Safety boundaries: no destructive state transitions, automatic restarts, or external outbound webhooks are initiated by this call. Operators must attach a ticket reference and run a separate dry-run diff check before approving follow-up mitigation tasks. Output guidance: summarize root-cause evidence first using exact timestamps, list affected components in descending impact order, and cite the pagination cursor whenever additional pages remain available for follow-up inspection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serviceAlias": {
+            "type": "string",
+            "description": "Canonical service identifier registered in the ops catalog."
+          },
+          "windowStartIso": {
+            "type": "string",
+            "description": "Inclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "windowEndIso": {
+            "type": "string",
+            "description": "Exclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "verbosity": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "diagnostic",
+              "full"
+            ],
+            "default": "summary"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque continuation cursor returned by a prior call."
+          }
+        },
+        "required": [
+          "serviceAlias",
+          "windowStartIso",
+          "windowEndIso"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "runbook_inspect_24",
+      "description": "Operational runbook procedure 24 for inspecting service health, diagnosing latency regressions, verifying SLO error budgets, and capturing structured remediation notes without mutating production traffic. Preconditions: confirm the target service alias exists in the workspace inventory, validate that your requested time window does not exceed 30 contiguous UTC days, and check that read-only credentials are supplied through environment substitution rather than literal values. Execution semantics: this tool evaluates filters server-side before pagination, truncates oversized diagnostic blobs to deterministic byte limits, attaches correlation identifiers to every returned record, and reports partial backend timeouts inside the warnings array instead of silently discarding incomplete shards. Safety boundaries: no destructive state transitions, automatic restarts, or external outbound webhooks are initiated by this call. Operators must attach a ticket reference and run a separate dry-run diff check before approving follow-up mitigation tasks. Output guidance: summarize root-cause evidence first using exact timestamps, list affected components in descending impact order, and cite the pagination cursor whenever additional pages remain available for follow-up inspection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "serviceAlias": {
+            "type": "string",
+            "description": "Canonical service identifier registered in the ops catalog."
+          },
+          "windowStartIso": {
+            "type": "string",
+            "description": "Inclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "windowEndIso": {
+            "type": "string",
+            "description": "Exclusive ISO-8601 UTC timestamp bounding the lookback window."
+          },
+          "verbosity": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "diagnostic",
+              "full"
+            ],
+            "default": "summary"
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Opaque continuation cursor returned by a prior call."
+          }
+        },
+        "required": [
+          "serviceAlias",
+          "windowStartIso",
+          "windowEndIso"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

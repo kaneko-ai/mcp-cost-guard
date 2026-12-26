@@ -1,0 +1,4004 @@
+{
+  "tools": [
+    {
+      "name": "dw_list_datasets",
+      "description": "Data warehouse orchestrator command to list datasets with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for datasets."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_list_tables",
+      "description": "Data warehouse orchestrator command to list tables with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for tables."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_list_partitions",
+      "description": "Data warehouse orchestrator command to list partitions with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for partitions."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_list_models",
+      "description": "Data warehouse orchestrator command to list models with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for models."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_list_pipelines",
+      "description": "Data warehouse orchestrator command to list pipelines with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for pipelines."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_list_schedules",
+      "description": "Data warehouse orchestrator command to list schedules with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for schedules."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_list_snapshots",
+      "description": "Data warehouse orchestrator command to list snapshots with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for snapshots."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_list_quality_checks",
+      "description": "Data warehouse orchestrator command to list quality_checks with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for quality_checks."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_inspect_datasets",
+      "description": "Data warehouse orchestrator command to inspect datasets with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for datasets."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_inspect_tables",
+      "description": "Data warehouse orchestrator command to inspect tables with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for tables."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_inspect_partitions",
+      "description": "Data warehouse orchestrator command to inspect partitions with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for partitions."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_inspect_models",
+      "description": "Data warehouse orchestrator command to inspect models with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for models."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_inspect_pipelines",
+      "description": "Data warehouse orchestrator command to inspect pipelines with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for pipelines."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_inspect_schedules",
+      "description": "Data warehouse orchestrator command to inspect schedules with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for schedules."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_inspect_snapshots",
+      "description": "Data warehouse orchestrator command to inspect snapshots with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for snapshots."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_inspect_quality_checks",
+      "description": "Data warehouse orchestrator command to inspect quality_checks with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for quality_checks."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_create_datasets",
+      "description": "Data warehouse orchestrator command to create datasets with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for datasets."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_create_tables",
+      "description": "Data warehouse orchestrator command to create tables with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for tables."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_create_partitions",
+      "description": "Data warehouse orchestrator command to create partitions with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for partitions."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_create_models",
+      "description": "Data warehouse orchestrator command to create models with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for models."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_create_pipelines",
+      "description": "Data warehouse orchestrator command to create pipelines with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for pipelines."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_create_schedules",
+      "description": "Data warehouse orchestrator command to create schedules with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for schedules."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_create_snapshots",
+      "description": "Data warehouse orchestrator command to create snapshots with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for snapshots."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_create_quality_checks",
+      "description": "Data warehouse orchestrator command to create quality_checks with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for quality_checks."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_update_datasets",
+      "description": "Data warehouse orchestrator command to update datasets with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for datasets."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_update_tables",
+      "description": "Data warehouse orchestrator command to update tables with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for tables."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_update_partitions",
+      "description": "Data warehouse orchestrator command to update partitions with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for partitions."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_update_models",
+      "description": "Data warehouse orchestrator command to update models with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for models."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_update_pipelines",
+      "description": "Data warehouse orchestrator command to update pipelines with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for pipelines."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_update_schedules",
+      "description": "Data warehouse orchestrator command to update schedules with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for schedules."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_update_snapshots",
+      "description": "Data warehouse orchestrator command to update snapshots with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for snapshots."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_update_quality_checks",
+      "description": "Data warehouse orchestrator command to update quality_checks with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for quality_checks."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_pause_datasets",
+      "description": "Data warehouse orchestrator command to pause datasets with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for datasets."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_pause_tables",
+      "description": "Data warehouse orchestrator command to pause tables with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for tables."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_pause_partitions",
+      "description": "Data warehouse orchestrator command to pause partitions with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for partitions."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_pause_models",
+      "description": "Data warehouse orchestrator command to pause models with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for models."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_pause_pipelines",
+      "description": "Data warehouse orchestrator command to pause pipelines with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for pipelines."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_pause_schedules",
+      "description": "Data warehouse orchestrator command to pause schedules with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for schedules."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_pause_snapshots",
+      "description": "Data warehouse orchestrator command to pause snapshots with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for snapshots."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_pause_quality_checks",
+      "description": "Data warehouse orchestrator command to pause quality_checks with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for quality_checks."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_resume_datasets",
+      "description": "Data warehouse orchestrator command to resume datasets with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for datasets."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_resume_tables",
+      "description": "Data warehouse orchestrator command to resume tables with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for tables."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_resume_partitions",
+      "description": "Data warehouse orchestrator command to resume partitions with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for partitions."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_resume_models",
+      "description": "Data warehouse orchestrator command to resume models with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for models."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_resume_pipelines",
+      "description": "Data warehouse orchestrator command to resume pipelines with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for pipelines."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_resume_schedules",
+      "description": "Data warehouse orchestrator command to resume schedules with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for schedules."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_resume_snapshots",
+      "description": "Data warehouse orchestrator command to resume snapshots with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for snapshots."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_resume_quality_checks",
+      "description": "Data warehouse orchestrator command to resume quality_checks with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for quality_checks."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_backfill_datasets",
+      "description": "Data warehouse orchestrator command to backfill datasets with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for datasets."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_backfill_tables",
+      "description": "Data warehouse orchestrator command to backfill tables with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for tables."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_backfill_partitions",
+      "description": "Data warehouse orchestrator command to backfill partitions with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for partitions."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_backfill_models",
+      "description": "Data warehouse orchestrator command to backfill models with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for models."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_backfill_pipelines",
+      "description": "Data warehouse orchestrator command to backfill pipelines with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for pipelines."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_backfill_schedules",
+      "description": "Data warehouse orchestrator command to backfill schedules with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for schedules."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_backfill_snapshots",
+      "description": "Data warehouse orchestrator command to backfill snapshots with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for snapshots."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_backfill_quality_checks",
+      "description": "Data warehouse orchestrator command to backfill quality_checks with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for quality_checks."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_validate_datasets",
+      "description": "Data warehouse orchestrator command to validate datasets with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for datasets."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_validate_tables",
+      "description": "Data warehouse orchestrator command to validate tables with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for tables."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_validate_partitions",
+      "description": "Data warehouse orchestrator command to validate partitions with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for partitions."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_validate_models",
+      "description": "Data warehouse orchestrator command to validate models with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for models."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_validate_pipelines",
+      "description": "Data warehouse orchestrator command to validate pipelines with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for pipelines."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_validate_schedules",
+      "description": "Data warehouse orchestrator command to validate schedules with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for schedules."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_validate_snapshots",
+      "description": "Data warehouse orchestrator command to validate snapshots with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for snapshots."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_validate_quality_checks",
+      "description": "Data warehouse orchestrator command to validate quality_checks with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for quality_checks."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_lineage_datasets",
+      "description": "Data warehouse orchestrator command to lineage datasets with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for datasets."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_lineage_tables",
+      "description": "Data warehouse orchestrator command to lineage tables with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for tables."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_lineage_partitions",
+      "description": "Data warehouse orchestrator command to lineage partitions with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for partitions."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_lineage_models",
+      "description": "Data warehouse orchestrator command to lineage models with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for models."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_lineage_pipelines",
+      "description": "Data warehouse orchestrator command to lineage pipelines with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for pipelines."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_lineage_schedules",
+      "description": "Data warehouse orchestrator command to lineage schedules with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for schedules."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_lineage_snapshots",
+      "description": "Data warehouse orchestrator command to lineage snapshots with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for snapshots."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_lineage_quality_checks",
+      "description": "Data warehouse orchestrator command to lineage quality_checks with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for quality_checks."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_metrics_datasets",
+      "description": "Data warehouse orchestrator command to metrics datasets with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for datasets."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_metrics_tables",
+      "description": "Data warehouse orchestrator command to metrics tables with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for tables."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_metrics_partitions",
+      "description": "Data warehouse orchestrator command to metrics partitions with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for partitions."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_metrics_models",
+      "description": "Data warehouse orchestrator command to metrics models with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for models."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_metrics_pipelines",
+      "description": "Data warehouse orchestrator command to metrics pipelines with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for pipelines."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_metrics_schedules",
+      "description": "Data warehouse orchestrator command to metrics schedules with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for schedules."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_metrics_snapshots",
+      "description": "Data warehouse orchestrator command to metrics snapshots with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for snapshots."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "dw_metrics_quality_checks",
+      "description": "Data warehouse orchestrator command to metrics quality_checks with partition bounds and lineage metadata.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Qualified asset identifier for quality_checks."
+          },
+          "warehouse": {
+            "type": "string",
+            "enum": [
+              "analytics_sm",
+              "analytics_md",
+              "etl_batch"
+            ],
+            "default": "analytics_sm"
+          },
+          "partitionRange": {
+            "type": "object",
+            "properties": {
+              "startDate": {
+                "type": "string"
+              },
+              "endDate": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 50
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

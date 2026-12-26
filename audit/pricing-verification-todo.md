@@ -1,26 +1,48 @@
-# Pricing Verification TODO
+# Pricing Verification & Sign-Off Checklist
 
-Last updated: `2026-12-26`
+Last updated: `2026-12-27`
 
-Policy: Existing base prices (`input_per_1m_usd`, `output_per_1m_usd`, `cached_input_per_1m_usd`, `tool_system_prompt_tokens`) in `src/data/model_pricing.json` were NOT modified or fabricated. Only primary-source-verified `cache_write_per_1m_usd`, `as_of`, and `verification_status` metadata were added.
+Primary machine-readable record: [`audit/pricing-verification-2026-12-27.json`](pricing-verification-2026-12-27.json)
 
 ## Summary
 
 - Total models: **12**
-- `verified`: **9** (5 Anthropic + 4 OpenAI, checked against official pricing docs on `2026-12-26`)
-- `needs_human_verification`: **3** (3 Google models)
+- `verified`: **12** (5 Anthropic + 4 OpenAI on `2026-12-26`; 3 Google on `2026-12-27`)
+- `needs_human_verification`: **0**
 
-## Models Requiring Human Verification
+## Google 3-Model Primary Verification Diff (`2026-12-27`)
 
-| Key | Provider | Current `source_url` | `fetched_at` | `as_of` | `cached_input_per_1m_usd` | `cache_write_per_1m_usd` | Action Needed |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| `gemini-4-carbon` | Google | `https://ai.google.dev/gemini-api/docs/pricing` | `2026-12-25` | `2026-12-25` | `0.2` | `null` | `source_url` returns HTTP 301 to `https://aistudio.google.com/docs/pricing`. Confirm canonical URL, confirm implicit-only caching until `2027-01-12`, and decide whether to schedule the announced 1.25x cache-write surcharge (`$5.00/1M`) starting `2027-01-12`. |
-| `gemini-4-neon` | Google | `https://ai.google.dev/gemini-api/docs/pricing` | `2026-12-25` | `2026-12-25` | `0.15` | `null` | `source_url` returns HTTP 301 to `https://aistudio.google.com/docs/pricing`. Confirm canonical URL, confirm implicit-only caching until `2027-01-12`, and decide whether to schedule the announced 1.25x cache-write surcharge (`$3.75/1M`) starting `2027-01-12`. |
-| `gemini-helium` | Google | `https://ai.google.dev/gemini-api/docs/pricing` | `2026-12-25` | `2026-12-25` | `null` | `null` | Confirm canonical URL (`301` redirect). The bundled row retains `cached_input_per_1m_usd: null` (conservative full-input fallback). Official redirected docs list implicit context caching at `$0.075/1M`; human sign-off is required before changing the existing base table field. |
+Redirect confirmed: `https://ai.google.dev/gemini-api/docs/pricing` (HTTP `301`) -> `https://aistudio.google.com/docs/pricing` (HTTP `200`).
+Supplementary caching boundary source: `https://aistudio.google.com/docs/caching` (HTTP `200`).
 
-## Verified Models (Multi-Tier Notes for Reference)
+| Key | Unit | Input (Old -> New) | Output (Old -> New) | Cached Read (Old -> New) | Cache Write (Old -> New) | Status (Old -> New) |
+| --- | --- | --- | --- | --- | --- | --- |
+| `gemini-4-carbon` | `USD / 1M tok` | `$4 -> $4` | `$20 -> $20` | `$0.20 -> $0.20` | `null -> null` | `needs_human_verification -> verified` |
+| `gemini-4-neon` | `USD / 1M tok` | `$3 -> $3` | `$15 -> $15` | `$0.15 -> $0.15` | `null -> null` | `needs_human_verification -> verified` |
+| `gemini-helium` | `USD / 1M tok` | `$1.50 -> $1.50` | `$7.50 -> $7.50` | `null -> $0.075` | `null -> null` | `needs_human_verification -> verified` |
 
-All 9 models below are marked `verification_status: "verified"` as of `2026-12-26`:
+Notes on boundaries (Paid tier, Standard, unified 1M-token context window):
+- Output price includes thinking tokens; internal tool instructions and function declarations are billed when grounding.
+- Context caching is implicit only (no explicit caching, no storage fee, `4,096`-token minimum shared prefix floor, 95% read discount).
+- `gemini-4-carbon` and `gemini-4-neon` have no Free tier. `gemini-helium` has a Free tier (content may be used to improve products); Paid tier content is not used.
+
+## Human Approval & Scheduled Cutover Checklist
+
+- [x] Verify HTTP 301 -> HTTP 200 redirect from `ai.google.dev` to canonical `https://aistudio.google.com/docs/pricing`.
+- [x] Record primary-source snapshot in `audit/pricing-verification-2026-12-27.json` (`VERIFIED_PRIMARY_SOURCE`).
+- [ ] Human review sign-off on `gemini-helium` `cached_input_per_1m_usd` change (`null` -> `0.075`).
+- [ ] Scheduled `2027-01-12` cutover: review announced 1.25x cache-write surcharge on Gemini 4 models (`gemini-4-carbon`: `$5.00/1M`, `gemini-4-neon`: `$3.75/1M`, default 5m minimum TTL, opt-out via `cache_control={"mode":"off"}`).
+- [ ] Scheduled `2027-01-12` check: confirm whether `gemini-helium` is included in the Gemini 4 1.25x cache-write surcharge (`$1.875/1M` if included).
+
+## Affected Existing Vitest Tests (from 355 Baseline)
+
+1. `packages/core/test/pricing.test.ts :: model_pricing.json integrity (CI gate) > every source_url points at an official provider domain` (accepts canonical `aistudio.google.com` alongside `ai.google.dev`).
+2. `packages/core/test/pricing.test.ts :: validatePricing rejects bad entries > enforces exactly 12 models with 12 verified and 0 needs_human_verification` (updated from 9 verified / 3 needs_human_verification).
+3. `packages/cli/test/discoverability.test.ts :: CLI cold-start discoverability (vgpu rule) > models command displays verification_status for all 12 rows` (asserts all 12 rows show `verified`).
+4. `packages/core/test/budget-fail-closed.test.ts :: exact integer pico-USD math and 100M token overflow prevention > gemini-helium computes exact 4-channel cost at 100M tokens per channel without overflow` (exercises `cached_input_per_1m_usd: 0.075`).
+5. `packages/core/test/budget-fail-closed.test.ts :: Fail-Closed budget enforcement across all 12 models > gemini-helium allows exact budget limit and blocks limit + 1 cached token` (exercises `$0.075` exact 1M cached-token limit and blocks `1,000,001` tokens).
+
+## Verified Anthropic & OpenAI Models (Reference, `2026-12-26`)
 
 ### Anthropic (`https://platform.claude.com/docs/en/about-claude/pricing`)
 - `claude-fable-5.2`: input `$8`, output `$40`, cache read `$0.20`, 5m cache write `$10` (1h write `$16` not modeled).

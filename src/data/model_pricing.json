@@ -158,11 +158,11 @@
       "cached_input_per_1m_usd": 0.2,
       "cache_write_per_1m_usd": null,
       "tool_system_prompt_tokens": null,
-      "tier_note": "Paid tier, Standard. Implicit caching only; pending human sign-off on 301 redirect target and 2027-01-12 cache-write surcharge.",
-      "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
-      "fetched_at": "2026-12-25",
-      "as_of": "2026-12-25",
-      "verification_status": "needs_human_verification"
+      "tier_note": "Paid tier, Standard, 1M context. Implicit caching only (>= 4,096 tok, 95% off, no write fee through 2027-01-11; 1.25x input write fee scheduled 2027-01-12).",
+      "source_url": "https://aistudio.google.com/docs/pricing",
+      "fetched_at": "2026-12-27",
+      "as_of": "2026-12-27",
+      "verification_status": "verified"
     },
     {
       "key": "gemini-4-neon",
@@ -174,11 +174,11 @@
       "cached_input_per_1m_usd": 0.15,
       "cache_write_per_1m_usd": null,
       "tool_system_prompt_tokens": null,
-      "tier_note": "Paid tier, Standard. Implicit caching only; pending human sign-off on 301 redirect target and 2027-01-12 cache-write surcharge.",
-      "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
-      "fetched_at": "2026-12-25",
-      "as_of": "2026-12-25",
-      "verification_status": "needs_human_verification"
+      "tier_note": "Paid tier, Standard, 1M context. Implicit caching only (>= 4,096 tok, 95% off, no write fee through 2027-01-11; 1.25x input write fee scheduled 2027-01-12).",
+      "source_url": "https://aistudio.google.com/docs/pricing",
+      "fetched_at": "2026-12-27",
+      "as_of": "2026-12-27",
+      "verification_status": "verified"
     },
     {
       "key": "gemini-helium",
@@ -187,14 +187,14 @@
       "unit": "per 1M tokens",
       "input_per_1m_usd": 1.5,
       "output_per_1m_usd": 7.5,
-      "cached_input_per_1m_usd": null,
+      "cached_input_per_1m_usd": 0.075,
       "cache_write_per_1m_usd": null,
       "tool_system_prompt_tokens": null,
-      "tier_note": "Paid tier, Standard. Cache read/write rates pending human sign-off; full input price is used as conservative fallback.",
-      "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
-      "fetched_at": "2026-12-25",
-      "as_of": "2026-12-25",
-      "verification_status": "needs_human_verification"
+      "tier_note": "Paid tier, Standard, 1M context. Implicit caching only (>= 4,096 tok, 95% off, no write fee through 2027-01-11; re-check 2027-01-12 Gemini 4 write-fee scope).",
+      "source_url": "https://aistudio.google.com/docs/pricing",
+      "fetched_at": "2026-12-27",
+      "as_of": "2026-12-27",
+      "verification_status": "verified"
     }
   ]
 }

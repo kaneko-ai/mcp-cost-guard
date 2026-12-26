@@ -1,9 +1,12 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import pricing from '../../../src/data/model_pricing.json';
 import { validatePricing } from '../src/pricing';
 import type { PricingTable } from '../src/types';
 
 const table = pricing as PricingTable;
+const VERIFICATION_JSON = resolve(__dirname, '../../../audit/pricing-verification-2026-12-27.json');
 
 describe('model_pricing.json integrity (CI gate)', () => {
   it('passes the validator with zero issues', () => {
@@ -18,7 +21,7 @@ describe('model_pricing.json integrity (CI gate)', () => {
   });
 
   it('every source_url points at an official provider domain', () => {
-    const official = ['platform.claude.com', 'developers.openai.com', 'ai.google.dev'];
+    const official = ['platform.claude.com', 'developers.openai.com', 'ai.google.dev', 'aistudio.google.com'];
     for (const m of table.models) {
       expect(official).toContain(new URL(m.source_url).hostname);
     }
@@ -30,13 +33,14 @@ describe('model_pricing.json integrity (CI gate)', () => {
     }
   });
 
-  it('spot-checks transcribed values against the official pages (2026-12-25)', () => {
+  it('spot-checks transcribed values against the official pages (2026-12-27)', () => {
     const byKey = Object.fromEntries(table.models.map((m) => [m.key, m]));
     expect([byKey['claude-sonnet-5.6'].input_per_1m_usd, byKey['claude-sonnet-5.6'].output_per_1m_usd]).toEqual([2, 10]);
     expect(byKey['claude-opus-5.6'].cached_input_per_1m_usd).toBe(0.2);
     expect(byKey['claude-opus-5.6'].tool_system_prompt_tokens).toBe(285);
     expect([byKey['gpt-6.2-sol'].input_per_1m_usd, byKey['gpt-6.2-sol'].cached_input_per_1m_usd]).toEqual([2, 0.1]);
     expect([byKey['gemini-4-carbon'].input_per_1m_usd, byKey['gemini-4-carbon'].output_per_1m_usd]).toEqual([4, 20]);
+    expect(byKey['gemini-helium'].cached_input_per_1m_usd).toBe(0.075);
   });
 });
 
@@ -97,14 +101,44 @@ describe('validatePricing rejects bad entries', () => {
     expect(validatePricing({ ...table, schema_version: 0 }).map((i) => i.problem)).toContain('schema_version must be a positive integer');
   });
 
-  it('enforces exactly 12 models with 9 verified and 3 needs_human_verification', () => {
+  it('enforces exactly 12 models with 12 verified and 0 needs_human_verification', () => {
     expect(table.models).toHaveLength(12);
-    expect(table.models.filter((m) => m.verification_status === 'verified')).toHaveLength(9);
-    expect(table.models.filter((m) => m.verification_status === 'needs_human_verification').map((m) => m.key)).toEqual([
-      'gemini-4-carbon',
-      'gemini-4-neon',
-      'gemini-helium',
-    ]);
+    expect(table.models.filter((m) => m.verification_status === 'verified')).toHaveLength(12);
+    expect(table.models.filter((m) => m.verification_status === 'needs_human_verification')).toHaveLength(0);
+  });
+
+  it('verifies audit/pricing-verification-2026-12-27.json matches bundled Google rows', () => {
+    const rec = JSON.parse(readFileSync(VERIFICATION_JSON, 'utf8')) as {
+      status: string;
+      verification_date: string;
+      unit: string;
+      models: Array<{
+        model_id: string;
+        official_url: string;
+        fetched_at: string;
+        unit: string;
+        input_per_1m_usd: number;
+        output_per_1m_usd: number;
+        cached_input_per_1m_usd: number | null;
+        cache_write_per_1m_usd: number | null;
+      }>;
+    };
+    expect(rec.status).toBe('VERIFIED_PRIMARY_SOURCE');
+    expect(rec.verification_date).toBe('2026-12-27');
+    expect(rec.unit).toBe('USD / 1M tok');
+    expect(rec.models.map((m) => m.model_id)).toEqual(['gemini-4-carbon', 'gemini-4-neon', 'gemini-helium']);
+    const byKey = Object.fromEntries(table.models.map((m) => [m.key, m]));
+    for (const row of rec.models) {
+      const m = byKey[row.model_id];
+      expect(m).toBeDefined();
+      expect(row.official_url).toBe(m.source_url);
+      expect(row.fetched_at).toBe(m.fetched_at);
+      expect(row.unit).toBe('USD / 1M tok');
+      expect(row.input_per_1m_usd).toBe(m.input_per_1m_usd);
+      expect(row.output_per_1m_usd).toBe(m.output_per_1m_usd);
+      expect(row.cached_input_per_1m_usd).toBe(m.cached_input_per_1m_usd);
+      expect(row.cache_write_per_1m_usd).toBe(m.cache_write_per_1m_usd);
+    }
   });
 
   it('verifies every model has explicit unit, cache_write_per_1m_usd, as_of, and verification_status', () => {

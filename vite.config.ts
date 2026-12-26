@@ -1,7 +1,9 @@
 import { defineConfig } from 'vite';
+import { seoAssetsPlugin } from './scripts/seo-assets.mjs';
 
 export default defineConfig({
   base: '/',
+  plugins: [seoAssetsPlugin()],
   build: {
     outDir: 'dist',
     sourcemap: false,

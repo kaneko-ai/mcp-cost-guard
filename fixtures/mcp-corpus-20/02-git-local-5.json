@@ -1,0 +1,92 @@
+{
+  "mcpServers": {
+    "local-git": {
+      "command": "uvx",
+      "args": [
+        "mcp-server-git==1.2.0",
+        "--repository",
+        "/workspace/app"
+      ],
+      "tools": [
+        {
+          "name": "git_status",
+          "description": "Show branch status and working tree changes.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "short": {
+                "type": "boolean",
+                "default": true
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "git_diff",
+          "description": "Return unified diff for staged or unstaged edits.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "staged": {
+                "type": "boolean",
+                "default": false
+              },
+              "path": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "git_log",
+          "description": "List recent commits with SHA and summary.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 20
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "git_show",
+          "description": "Inspect commit metadata and patch contents.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "rev": {
+                "type": "string",
+                "description": "Commit SHA or branch ref."
+              }
+            },
+            "required": [
+              "rev"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "git_branch_list",
+          "description": "Enumerate local branches with tracking state.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "includeAll": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      ]
+    }
+  }
+}

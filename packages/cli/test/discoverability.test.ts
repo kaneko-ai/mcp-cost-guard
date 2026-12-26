@@ -93,8 +93,12 @@ describe('CLI cold-start discoverability (vgpu rule)', () => {
   it('models command displays verification_status for all 12 rows', () => {
     const r = runCli(['models']);
     expect(r.code).toBe(0);
-    expect(r.out).toContain('verified');
-    expect(r.out).toContain('needs_human_verification');
+    const dataRows = r.out.trim().split('\n').slice(1);
+    expect(dataRows).toHaveLength(12);
+    for (const row of dataRows) {
+      expect(row).toContain('verified');
+      expect(row).not.toContain('needs_human_verification');
+    }
   });
 
   it('docs find reaches fail-closed topic from natural queries', () => {

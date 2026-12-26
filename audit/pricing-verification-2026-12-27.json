@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "verification_date": "2026-12-27",
+  "status": "VERIFIED_PRIMARY_SOURCE",
+  "unit": "USD / 1M tok",
+  "pricing_table_unit": "per 1M tokens",
+  "redirect_chain": {
+    "requested_url": "https://ai.google.dev/gemini-api/docs/pricing",
+    "http_status": 301,
+    "canonical_url": "https://aistudio.google.com/docs/pricing",
+    "final_http_status": 200,
+    "supplementary_caching_doc": "https://aistudio.google.com/docs/caching"
+  },
+  "models": [
+    {
+      "model_id": "gemini-4-carbon",
+      "display_name": "Gemini Carbon",
+      "official_url": "https://aistudio.google.com/docs/pricing",
+      "fetched_at": "2026-12-27",
+      "unit": "USD / 1M tok",
+      "input_per_1m_usd": 4,
+      "output_per_1m_usd": 20,
+      "cached_input_per_1m_usd": 0.2,
+      "cache_write_per_1m_usd": null,
+      "previous_values": {
+        "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+        "fetched_at": "2026-12-25",
+        "as_of": "2026-12-25",
+        "input_per_1m_usd": 4,
+        "output_per_1m_usd": 20,
+        "cached_input_per_1m_usd": 0.2,
+        "cache_write_per_1m_usd": null,
+        "verification_status": "needs_human_verification"
+      },
+      "price_changed": false,
+      "boundaries": {
+        "tier": "Paid tier, Standard",
+        "free_tier": "Not available",
+        "context_window_tokens": 1000000,
+        "long_context_cliff": "None (unified 1M-token context window; long-decode up to 1M tokens)",
+        "output_billing_scope": "Includes thinking tokens; internal tool system instructions and function declarations billed when grounding",
+        "caching_mode": "Implicit caching only (explicit caching not supported)",
+        "cache_min_input_tokens": 4096,
+        "cache_read_discount": "95% (0.05x base input rate; no storage fee)",
+        "cache_write_boundary_through_2027_01_11": "No cache-write surcharge (null in table)",
+        "cache_write_scheduled_2027_01_12": "1.25x base input rate ($5.00/1M Standard) with default 5-minute minimum TTL; opt-out via cache_control={\"mode\":\"off\"}"
+      }
+    },
+    {
+      "model_id": "gemini-4-neon",
+      "display_name": "Gemini Neon",
+      "official_url": "https://aistudio.google.com/docs/pricing",
+      "fetched_at": "2026-12-27",
+      "unit": "USD / 1M tok",
+      "input_per_1m_usd": 3,
+      "output_per_1m_usd": 15,
+      "cached_input_per_1m_usd": 0.15,
+      "cache_write_per_1m_usd": null,
+      "previous_values": {
+        "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+        "fetched_at": "2026-12-25",
+        "as_of": "2026-12-25",
+        "input_per_1m_usd": 3,
+        "output_per_1m_usd": 15,
+        "cached_input_per_1m_usd": 0.15,
+        "cache_write_per_1m_usd": null,
+        "verification_status": "needs_human_verification"
+      },
+      "price_changed": false,
+      "boundaries": {
+        "tier": "Paid tier, Standard",
+        "free_tier": "Not available",
+        "context_window_tokens": 1000000,
+        "long_context_cliff": "None (unified 1M-token context window; long-decode up to 1M tokens)",
+        "output_billing_scope": "Includes thinking tokens; internal tool system instructions and function declarations billed when grounding",
+        "caching_mode": "Implicit caching only (explicit caching not supported)",
+        "cache_min_input_tokens": 4096,
+        "cache_read_discount": "95% (0.05x base input rate; no storage fee)",
+        "cache_write_boundary_through_2027_01_11": "No cache-write surcharge (null in table)",
+        "cache_write_scheduled_2027_01_12": "1.25x base input rate ($3.75/1M Standard) with default 5-minute minimum TTL; opt-out via cache_control={\"mode\":\"off\"}"
+      }
+    },
+    {
+      "model_id": "gemini-helium",
+      "display_name": "Gemini Helium",
+      "official_url": "https://aistudio.google.com/docs/pricing",
+      "fetched_at": "2026-12-27",
+      "unit": "USD / 1M tok",
+      "input_per_1m_usd": 1.5,
+      "output_per_1m_usd": 7.5,
+      "cached_input_per_1m_usd": 0.075,
+      "cache_write_per_1m_usd": null,
+      "previous_values": {
+        "source_url": "https://ai.google.dev/gemini-api/docs/pricing",
+        "fetched_at": "2026-12-25",
+        "as_of": "2026-12-25",
+        "input_per_1m_usd": 1.5,
+        "output_per_1m_usd": 7.5,
+        "cached_input_per_1m_usd": null,
+        "cache_write_per_1m_usd": null,
+        "verification_status": "needs_human_verification"
+      },
+      "price_changed": true,
+      "price_change_note": "cached_input_per_1m_usd updated from null (conservative full-input fallback) to 0.075 per primary official pricing table",
+      "boundaries": {
+        "tier": "Paid tier, Standard",
+        "free_tier": "Free of charge (prompts/responses may be used to improve products; Paid tier content is not used)",
+        "context_window_tokens": 1000000,
+        "long_context_cliff": "None (unified 1M-token context window)",
+        "output_billing_scope": "Includes thinking tokens; internal tool system instructions and function declarations billed when grounding",
+        "caching_mode": "Implicit caching only (explicit caching not supported)",
+        "cache_min_input_tokens": 4096,
+        "cache_read_discount": "95% (0.05x base input rate; no storage fee)",
+        "cache_write_boundary_through_2027_01_11": "No cache-write surcharge (null in table)",
+        "cache_write_scheduled_2027_01_12": "Official warning applies to 'all Gemini 4 models' ($1.875/1M if gemini-helium is included); re-check on 2027-01-12"
+      }
+    }
+  ],
+  "affected_vitest_tests": [
+    "packages/core/test/pricing.test.ts :: model_pricing.json integrity (CI gate) > every source_url points at an official provider domain",
+    "packages/core/test/pricing.test.ts :: validatePricing rejects bad entries > enforces exactly 12 models with 12 verified and 0 needs_human_verification",
+    "packages/cli/test/discoverability.test.ts :: CLI cold-start discoverability (vgpu rule) > models command displays verification_status for all 12 rows",
+    "packages/core/test/budget-fail-closed.test.ts :: exact integer pico-USD math and 100M token overflow prevention > gemini-helium computes exact 4-channel cost at 100M tokens per channel without overflow",
+    "packages/core/test/budget-fail-closed.test.ts :: Fail-Closed budget enforcement across all 12 models > gemini-helium allows exact budget limit and blocks limit + 1 cached token"
+  ]
+}

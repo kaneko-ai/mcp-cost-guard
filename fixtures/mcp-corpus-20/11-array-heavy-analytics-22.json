@@ -1,0 +1,1698 @@
+{
+  "tools": [
+    {
+      "name": "analytics_batch_01",
+      "description": "Aggregate multi-series telemetry windows for cohort pipeline 01.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true,
+            "description": "Metric keys to compute."
+          },
+          "dimensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "description": "Group-by dimensions."
+          },
+          "timeRanges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startIso": {
+                  "type": "string"
+                },
+                "endIso": {
+                  "type": "string"
+                },
+                "buckets": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "required": [
+                "startIso",
+                "endIso"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "description": "Windows evaluated in parallel."
+          },
+          "seriesMatrix": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "2D numeric feature matrix."
+          },
+          "excludeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Record identifiers excluded from rollups."
+          }
+        },
+        "required": [
+          "metrics",
+          "timeRanges"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "analytics_batch_02",
+      "description": "Aggregate multi-series telemetry windows for cohort pipeline 02.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true,
+            "description": "Metric keys to compute."
+          },
+          "dimensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "description": "Group-by dimensions."
+          },
+          "timeRanges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startIso": {
+                  "type": "string"
+                },
+                "endIso": {
+                  "type": "string"
+                },
+                "buckets": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "required": [
+                "startIso",
+                "endIso"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "description": "Windows evaluated in parallel."
+          },
+          "seriesMatrix": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "2D numeric feature matrix."
+          },
+          "excludeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Record identifiers excluded from rollups."
+          }
+        },
+        "required": [
+          "metrics",
+          "timeRanges"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "analytics_batch_03",
+      "description": "Aggregate multi-series telemetry windows for cohort pipeline 03.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true,
+            "description": "Metric keys to compute."
+          },
+          "dimensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "description": "Group-by dimensions."
+          },
+          "timeRanges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startIso": {
+                  "type": "string"
+                },
+                "endIso": {
+                  "type": "string"
+                },
+                "buckets": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "required": [
+                "startIso",
+                "endIso"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "description": "Windows evaluated in parallel."
+          },
+          "seriesMatrix": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "2D numeric feature matrix."
+          },
+          "excludeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Record identifiers excluded from rollups."
+          }
+        },
+        "required": [
+          "metrics",
+          "timeRanges"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "analytics_batch_04",
+      "description": "Aggregate multi-series telemetry windows for cohort pipeline 04.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true,
+            "description": "Metric keys to compute."
+          },
+          "dimensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "description": "Group-by dimensions."
+          },
+          "timeRanges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startIso": {
+                  "type": "string"
+                },
+                "endIso": {
+                  "type": "string"
+                },
+                "buckets": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "required": [
+                "startIso",
+                "endIso"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "description": "Windows evaluated in parallel."
+          },
+          "seriesMatrix": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "2D numeric feature matrix."
+          },
+          "excludeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Record identifiers excluded from rollups."
+          }
+        },
+        "required": [
+          "metrics",
+          "timeRanges"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "analytics_batch_05",
+      "description": "Aggregate multi-series telemetry windows for cohort pipeline 05.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true,
+            "description": "Metric keys to compute."
+          },
+          "dimensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "description": "Group-by dimensions."
+          },
+          "timeRanges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startIso": {
+                  "type": "string"
+                },
+                "endIso": {
+                  "type": "string"
+                },
+                "buckets": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "required": [
+                "startIso",
+                "endIso"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "description": "Windows evaluated in parallel."
+          },
+          "seriesMatrix": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "2D numeric feature matrix."
+          },
+          "excludeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Record identifiers excluded from rollups."
+          }
+        },
+        "required": [
+          "metrics",
+          "timeRanges"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "analytics_batch_06",
+      "description": "Aggregate multi-series telemetry windows for cohort pipeline 06.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true,
+            "description": "Metric keys to compute."
+          },
+          "dimensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "description": "Group-by dimensions."
+          },
+          "timeRanges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startIso": {
+                  "type": "string"
+                },
+                "endIso": {
+                  "type": "string"
+                },
+                "buckets": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "required": [
+                "startIso",
+                "endIso"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "description": "Windows evaluated in parallel."
+          },
+          "seriesMatrix": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "2D numeric feature matrix."
+          },
+          "excludeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Record identifiers excluded from rollups."
+          }
+        },
+        "required": [
+          "metrics",
+          "timeRanges"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "analytics_batch_07",
+      "description": "Aggregate multi-series telemetry windows for cohort pipeline 07.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true,
+            "description": "Metric keys to compute."
+          },
+          "dimensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "description": "Group-by dimensions."
+          },
+          "timeRanges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startIso": {
+                  "type": "string"
+                },
+                "endIso": {
+                  "type": "string"
+                },
+                "buckets": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "required": [
+                "startIso",
+                "endIso"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "description": "Windows evaluated in parallel."
+          },
+          "seriesMatrix": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "2D numeric feature matrix."
+          },
+          "excludeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Record identifiers excluded from rollups."
+          }
+        },
+        "required": [
+          "metrics",
+          "timeRanges"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "analytics_batch_08",
+      "description": "Aggregate multi-series telemetry windows for cohort pipeline 08.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true,
+            "description": "Metric keys to compute."
+          },
+          "dimensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "description": "Group-by dimensions."
+          },
+          "timeRanges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startIso": {
+                  "type": "string"
+                },
+                "endIso": {
+                  "type": "string"
+                },
+                "buckets": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "required": [
+                "startIso",
+                "endIso"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "description": "Windows evaluated in parallel."
+          },
+          "seriesMatrix": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "2D numeric feature matrix."
+          },
+          "excludeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Record identifiers excluded from rollups."
+          }
+        },
+        "required": [
+          "metrics",
+          "timeRanges"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "analytics_batch_09",
+      "description": "Aggregate multi-series telemetry windows for cohort pipeline 09.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true,
+            "description": "Metric keys to compute."
+          },
+          "dimensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "description": "Group-by dimensions."
+          },
+          "timeRanges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startIso": {
+                  "type": "string"
+                },
+                "endIso": {
+                  "type": "string"
+                },
+                "buckets": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "required": [
+                "startIso",
+                "endIso"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "description": "Windows evaluated in parallel."
+          },
+          "seriesMatrix": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "2D numeric feature matrix."
+          },
+          "excludeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Record identifiers excluded from rollups."
+          }
+        },
+        "required": [
+          "metrics",
+          "timeRanges"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "analytics_batch_10",
+      "description": "Aggregate multi-series telemetry windows for cohort pipeline 10.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true,
+            "description": "Metric keys to compute."
+          },
+          "dimensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "description": "Group-by dimensions."
+          },
+          "timeRanges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startIso": {
+                  "type": "string"
+                },
+                "endIso": {
+                  "type": "string"
+                },
+                "buckets": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "required": [
+                "startIso",
+                "endIso"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "description": "Windows evaluated in parallel."
+          },
+          "seriesMatrix": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "2D numeric feature matrix."
+          },
+          "excludeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Record identifiers excluded from rollups."
+          }
+        },
+        "required": [
+          "metrics",
+          "timeRanges"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "analytics_batch_11",
+      "description": "Aggregate multi-series telemetry windows for cohort pipeline 11.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true,
+            "description": "Metric keys to compute."
+          },
+          "dimensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "description": "Group-by dimensions."
+          },
+          "timeRanges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startIso": {
+                  "type": "string"
+                },
+                "endIso": {
+                  "type": "string"
+                },
+                "buckets": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "required": [
+                "startIso",
+                "endIso"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "description": "Windows evaluated in parallel."
+          },
+          "seriesMatrix": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "2D numeric feature matrix."
+          },
+          "excludeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Record identifiers excluded from rollups."
+          }
+        },
+        "required": [
+          "metrics",
+          "timeRanges"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "analytics_batch_12",
+      "description": "Aggregate multi-series telemetry windows for cohort pipeline 12.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true,
+            "description": "Metric keys to compute."
+          },
+          "dimensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "description": "Group-by dimensions."
+          },
+          "timeRanges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startIso": {
+                  "type": "string"
+                },
+                "endIso": {
+                  "type": "string"
+                },
+                "buckets": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "required": [
+                "startIso",
+                "endIso"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "description": "Windows evaluated in parallel."
+          },
+          "seriesMatrix": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "2D numeric feature matrix."
+          },
+          "excludeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Record identifiers excluded from rollups."
+          }
+        },
+        "required": [
+          "metrics",
+          "timeRanges"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "analytics_batch_13",
+      "description": "Aggregate multi-series telemetry windows for cohort pipeline 13.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true,
+            "description": "Metric keys to compute."
+          },
+          "dimensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "description": "Group-by dimensions."
+          },
+          "timeRanges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startIso": {
+                  "type": "string"
+                },
+                "endIso": {
+                  "type": "string"
+                },
+                "buckets": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "required": [
+                "startIso",
+                "endIso"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "description": "Windows evaluated in parallel."
+          },
+          "seriesMatrix": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "2D numeric feature matrix."
+          },
+          "excludeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Record identifiers excluded from rollups."
+          }
+        },
+        "required": [
+          "metrics",
+          "timeRanges"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "analytics_batch_14",
+      "description": "Aggregate multi-series telemetry windows for cohort pipeline 14.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true,
+            "description": "Metric keys to compute."
+          },
+          "dimensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "description": "Group-by dimensions."
+          },
+          "timeRanges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startIso": {
+                  "type": "string"
+                },
+                "endIso": {
+                  "type": "string"
+                },
+                "buckets": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "required": [
+                "startIso",
+                "endIso"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "description": "Windows evaluated in parallel."
+          },
+          "seriesMatrix": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "2D numeric feature matrix."
+          },
+          "excludeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Record identifiers excluded from rollups."
+          }
+        },
+        "required": [
+          "metrics",
+          "timeRanges"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "analytics_batch_15",
+      "description": "Aggregate multi-series telemetry windows for cohort pipeline 15.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true,
+            "description": "Metric keys to compute."
+          },
+          "dimensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "description": "Group-by dimensions."
+          },
+          "timeRanges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startIso": {
+                  "type": "string"
+                },
+                "endIso": {
+                  "type": "string"
+                },
+                "buckets": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "required": [
+                "startIso",
+                "endIso"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "description": "Windows evaluated in parallel."
+          },
+          "seriesMatrix": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "2D numeric feature matrix."
+          },
+          "excludeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Record identifiers excluded from rollups."
+          }
+        },
+        "required": [
+          "metrics",
+          "timeRanges"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "analytics_batch_16",
+      "description": "Aggregate multi-series telemetry windows for cohort pipeline 16.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true,
+            "description": "Metric keys to compute."
+          },
+          "dimensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "description": "Group-by dimensions."
+          },
+          "timeRanges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startIso": {
+                  "type": "string"
+                },
+                "endIso": {
+                  "type": "string"
+                },
+                "buckets": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "required": [
+                "startIso",
+                "endIso"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "description": "Windows evaluated in parallel."
+          },
+          "seriesMatrix": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "2D numeric feature matrix."
+          },
+          "excludeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Record identifiers excluded from rollups."
+          }
+        },
+        "required": [
+          "metrics",
+          "timeRanges"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "analytics_batch_17",
+      "description": "Aggregate multi-series telemetry windows for cohort pipeline 17.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true,
+            "description": "Metric keys to compute."
+          },
+          "dimensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "description": "Group-by dimensions."
+          },
+          "timeRanges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startIso": {
+                  "type": "string"
+                },
+                "endIso": {
+                  "type": "string"
+                },
+                "buckets": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "required": [
+                "startIso",
+                "endIso"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "description": "Windows evaluated in parallel."
+          },
+          "seriesMatrix": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "2D numeric feature matrix."
+          },
+          "excludeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Record identifiers excluded from rollups."
+          }
+        },
+        "required": [
+          "metrics",
+          "timeRanges"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "analytics_batch_18",
+      "description": "Aggregate multi-series telemetry windows for cohort pipeline 18.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true,
+            "description": "Metric keys to compute."
+          },
+          "dimensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "description": "Group-by dimensions."
+          },
+          "timeRanges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startIso": {
+                  "type": "string"
+                },
+                "endIso": {
+                  "type": "string"
+                },
+                "buckets": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "required": [
+                "startIso",
+                "endIso"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "description": "Windows evaluated in parallel."
+          },
+          "seriesMatrix": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "2D numeric feature matrix."
+          },
+          "excludeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Record identifiers excluded from rollups."
+          }
+        },
+        "required": [
+          "metrics",
+          "timeRanges"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "analytics_batch_19",
+      "description": "Aggregate multi-series telemetry windows for cohort pipeline 19.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true,
+            "description": "Metric keys to compute."
+          },
+          "dimensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "description": "Group-by dimensions."
+          },
+          "timeRanges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startIso": {
+                  "type": "string"
+                },
+                "endIso": {
+                  "type": "string"
+                },
+                "buckets": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "required": [
+                "startIso",
+                "endIso"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "description": "Windows evaluated in parallel."
+          },
+          "seriesMatrix": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "2D numeric feature matrix."
+          },
+          "excludeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Record identifiers excluded from rollups."
+          }
+        },
+        "required": [
+          "metrics",
+          "timeRanges"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "analytics_batch_20",
+      "description": "Aggregate multi-series telemetry windows for cohort pipeline 20.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true,
+            "description": "Metric keys to compute."
+          },
+          "dimensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "description": "Group-by dimensions."
+          },
+          "timeRanges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startIso": {
+                  "type": "string"
+                },
+                "endIso": {
+                  "type": "string"
+                },
+                "buckets": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "required": [
+                "startIso",
+                "endIso"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "description": "Windows evaluated in parallel."
+          },
+          "seriesMatrix": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "2D numeric feature matrix."
+          },
+          "excludeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Record identifiers excluded from rollups."
+          }
+        },
+        "required": [
+          "metrics",
+          "timeRanges"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "analytics_batch_21",
+      "description": "Aggregate multi-series telemetry windows for cohort pipeline 21.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true,
+            "description": "Metric keys to compute."
+          },
+          "dimensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "description": "Group-by dimensions."
+          },
+          "timeRanges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startIso": {
+                  "type": "string"
+                },
+                "endIso": {
+                  "type": "string"
+                },
+                "buckets": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "required": [
+                "startIso",
+                "endIso"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "description": "Windows evaluated in parallel."
+          },
+          "seriesMatrix": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "2D numeric feature matrix."
+          },
+          "excludeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Record identifiers excluded from rollups."
+          }
+        },
+        "required": [
+          "metrics",
+          "timeRanges"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "analytics_batch_22",
+      "description": "Aggregate multi-series telemetry windows for cohort pipeline 22.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "metrics": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "minItems": 1,
+            "maxItems": 64,
+            "uniqueItems": true,
+            "description": "Metric keys to compute."
+          },
+          "dimensions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 16,
+            "description": "Group-by dimensions."
+          },
+          "timeRanges": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "startIso": {
+                  "type": "string"
+                },
+                "endIso": {
+                  "type": "string"
+                },
+                "buckets": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              "required": [
+                "startIso",
+                "endIso"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "description": "Windows evaluated in parallel."
+          },
+          "seriesMatrix": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "description": "2D numeric feature matrix."
+          },
+          "excludeIds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Record identifiers excluded from rollups."
+          }
+        },
+        "required": [
+          "metrics",
+          "timeRanges"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

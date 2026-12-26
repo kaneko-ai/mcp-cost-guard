@@ -71,8 +71,27 @@ function setupModels() {
   els.model.value = DEFAULT_MODEL;
 }
 
+const ICON_CHECK =
+  '<svg class="state-icon" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg>';
+const ICON_STATUS_OK =
+  '<svg class="status-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M5.2 8.2l1.8 1.8 3.8-3.8"/></svg>';
+const ICON_STATUS_LOADING =
+  '<svg class="status-icon status-spinner" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke-opacity="0.3"/><path d="M8 2a6 6 0 0 1 6 6"/></svg>';
+const ICON_STATUS_ERROR =
+  '<svg class="status-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M5.5 5.5l5 5M10.5 5.5l-5 5"/></svg>';
+const ICON_STATUS_WARN =
+  '<svg class="status-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M8 2.2l6.2 11.1H1.8z"/><path d="M8 6.4v3.4M8 11.6v.2"/></svg>';
+const ICON_STATUS_INFO =
+  '<svg class="status-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M8 7.2v3.6M8 4.8v.2"/></svg>';
+
+function severityIcon(sev: string): string {
+  if (sev === 'high') return ICON_STATUS_ERROR;
+  if (sev === 'medium') return ICON_STATUS_WARN;
+  return ICON_STATUS_INFO;
+}
+
 function renderPresetButton(p: Preset): string {
-  return `<button type="button" class="preset" data-preset="${esc(p.id)}" aria-pressed="false" title="${esc(p.blurb)}">${esc(p.label)}</button>`;
+  return `<button type="button" class="preset" data-preset="${esc(p.id)}" aria-pressed="false" title="${esc(p.blurb)}"><span>${esc(p.label)}</span></button>`;
 }
 
 function setupPresets() {
@@ -101,7 +120,12 @@ function loadPreset(id: string) {
 function markPreset(id: string | null) {
   activePresetId = id;
   els.presets.querySelectorAll<HTMLButtonElement>('button[data-preset]').forEach((b) => {
-    b.setAttribute('aria-pressed', String(b.dataset.preset === id));
+    const pressed = b.dataset.preset === id;
+    const p = PRESETS.find((x) => x.id === b.dataset.preset);
+    b.setAttribute('aria-pressed', String(pressed));
+    if (p) {
+      b.innerHTML = pressed ? `${ICON_CHECK}<span>${esc(p.label)}</span>` : `<span>${esc(p.label)}</span>`;
+    }
   });
 }
 
@@ -128,6 +152,12 @@ function options() {
   };
 }
 
+function setLoadingStatus() {
+  els.status.dataset.state = 'loading';
+  els.status.className = 'status-slot font-mono text-xs text-ink';
+  els.status.innerHTML = `${ICON_STATUS_LOADING}<span class="status-text"><strong>Loading:</strong> auditing JSON configuration…</span>`;
+}
+
 function renderReadout(r: AuditReport) {
   const c = r.cost!;
   els.monthly.textContent = formatUsd(c.monthlyUsd);
@@ -144,7 +174,7 @@ function renderReadout(r: AuditReport) {
     ['High-risk findings', String(sev.high), sev.high > 0 ? 'accent' : undefined],
   ];
   els.stats.innerHTML = rows
-    .map(([k, v, cls]) => `<dt>${esc(k)}</dt><dd${cls ? ` class="${cls}"` : ''}>${esc(v)}</dd>`)
+    .map(([k, v, cls]) => `<dt>${esc(k)}</dt><dd${cls ? ` class="${cls}"` : ''}>${cls === 'accent' ? `${ICON_STATUS_WARN}<span>${esc(v)}</span>` : esc(v)}</dd>`)
     .join('');
 }
 
@@ -152,28 +182,34 @@ function renderStatus(r: AuditReport) {
   const p = r.parse;
   if (!p.ok) {
     const e = p.errors[0];
-    els.status.textContent = `Error: ${trunc(e.message)}${e.line ? ` (line ${e.line}, col ${e.column})` : ''}`;
-    els.status.className = 'mt-1 min-h-[1.25rem] font-mono text-xs text-sev-high';
+    els.status.dataset.state = 'error';
+    els.status.className = 'status-slot font-mono text-xs text-sev-high';
+    els.status.innerHTML = `${ICON_STATUS_ERROR}<span class="status-text"><strong>Error:</strong> ${esc(trunc(e.message, 110))}${e.line ? ` (line ${e.line}, col ${e.column})` : ''}</span>`;
     return;
   }
   const fmt = p.format === 'empty' ? 'empty' : p.format;
-  const warn = p.warnings.length
-    ? ` · ${p.warnings.length} warning${p.warnings.length > 1 ? 's' : ''}: ${trunc(p.warnings[0].message)}`
+  const hasWarn = p.warnings.length > 0;
+  const warn = hasWarn
+    ? ` · ${p.warnings.length} warning${p.warnings.length > 1 ? 's' : ''}: ${trunc(p.warnings[0].message, 80)}`
     : '';
-  els.status.textContent = `parsed as ${fmt} · ${p.servers.length} server${p.servers.length === 1 ? '' : 's'}${warn}`;
-  els.status.className = 'mt-1 min-h-[1.25rem] font-mono text-xs text-muted';
+  els.status.dataset.state = 'success';
+  els.status.className = 'status-slot font-mono text-xs text-muted';
+  els.status.innerHTML = `${hasWarn ? ICON_STATUS_WARN : ICON_STATUS_OK}<span class="status-text"><strong>${hasWarn ? 'Valid (warning):' : 'Valid:'}</strong> parsed as ${esc(fmt)} · ${p.servers.length} server${p.servers.length === 1 ? '' : 's'}${esc(warn)}</span>`;
 }
 
 function renderServers(r: AuditReport) {
+  const head =
+    '<thead><tr><th>Server</th><th>Profile</th><th>Basis</th><th class="n">Tools</th><th class="n">Tokens</th><th class="n">Share</th></tr></thead>';
   if (r.sizes.length === 0) {
-    els.servers.innerHTML = '<tbody><tr><td class="text-muted">No servers parsed yet.</td></tr></tbody>';
+    els.servers.innerHTML = `${head}<tbody><tr><td colspan="6" class="text-muted">No valid servers parsed. Fix the configuration error above to see the breakdown.</td></tr></tbody>`;
     return;
   }
   const total = Math.max(1, r.totals.schemaTokens);
   const removable = new Set(r.redundancy.groups.flatMap((g) => g.removable));
   const sorted = [...r.sizes].sort((a, b) => b.tokens - a.tokens || a.name.localeCompare(b.name));
   els.servers.innerHTML =
-    '<thead><tr><th>Server</th><th>Profile</th><th>Basis</th><th class="n">Tools</th><th class="n">Tokens</th><th class="n">Share</th></tr></thead><tbody>' +
+    head +
+    '<tbody>' +
     sorted
       .map((z) => {
         const share = z.disabled ? '–' : `${((z.tokens / total) * 100).toFixed(1)}%`;
@@ -190,7 +226,7 @@ function renderServers(r: AuditReport) {
 }
 
 function renderFinding(f: Finding): string {
-  return `<li class="finding"><div><span class="sev sev-${esc(f.severity)}">${esc(f.severity)}</span><div class="font-mono text-xs text-muted">${esc(
+  return `<li class="finding"><div><span class="sev sev-${esc(f.severity)}">${severityIcon(f.severity)}<span>${esc(f.severity)}</span></span><div class="font-mono text-xs text-muted">${esc(
     f.ruleId,
   )}</div></div><div><h3>${esc(trunc(f.title))} <span class="font-mono text-xs font-normal text-muted">· ${esc(
     trunc(f.server),
@@ -202,7 +238,7 @@ function renderFinding(f: Finding): string {
 function renderFindings(r: AuditReport) {
   els.findings.innerHTML = r.findings.length
     ? r.findings.map(renderFinding).join('')
-    : '<li class="finding"><div><span class="sev sev-info">none</span></div><div><p>No static findings for this configuration.</p></div></li>';
+    : `<li class="finding"><div><span class="sev sev-info">${ICON_STATUS_INFO}<span>none</span></span></div><div><p>No static findings for this configuration.</p></div></li>`;
 }
 
 function renderRedundancy(r: AuditReport) {
@@ -230,12 +266,13 @@ function renderCompare(r: AuditReport) {
   els.compare.innerHTML =
     '<thead><tr><th>Model</th><th>Provider</th><th class="n">Tokens / req</th><th class="n">$ / request</th><th class="n">$ / month</th></tr></thead><tbody>' +
     rows
-      .map(
-        (c) =>
-          `<tr class="${c.modelKey === r.options.modelKey ? 'is-selected' : ''}"><td>${esc(c.model)}</td><td>${esc(c.provider)}</td><td class="n">${formatInt(
-            c.overheadTokens,
-          )}</td><td class="n">$${c.perRequestUsd.toFixed(4)}</td><td class="n">${formatUsd(c.monthlyUsd)}</td></tr>`,
-      )
+      .map((c) => {
+        const isSel = c.modelKey === r.options.modelKey;
+        const badge = isSel ? '<span class="sr-only"> (selected)</span><span aria-hidden="true" class="ml-1 font-mono text-xs">[active]</span>' : '';
+        return `<tr class="${isSel ? 'is-selected' : ''}"><td>${esc(c.model)}${badge}</td><td>${esc(c.provider)}</td><td class="n">${formatInt(
+          c.overheadTokens,
+        )}</td><td class="n">$${c.perRequestUsd.toFixed(4)}</td><td class="n">${formatUsd(c.monthlyUsd)}</td></tr>`;
+      })
       .join('') +
     '</tbody>';
 }
@@ -274,9 +311,10 @@ function renderPresetCompare(r: AuditReport) {
     const pricingEntry = defaultData.pricing.models.find((m) => m.key === opts.modelKey) ?? defaultData.pricing.models[0];
     const monthlyUsd = computeCost(modelRow.overheadTokens, 0, pricingEntry, opts).monthlyUsd;
     const active = activePresetId === preset.id;
+    const labelHtml = active ? `${ICON_CHECK}<span>${esc(preset.shortLabel)}</span>` : `<span>${esc(preset.shortLabel)}</span>`;
     return `<tr class="${active ? 'is-active' : ''}"><td><button type="button" class="compare-pick" data-preset="${esc(
       preset.id,
-    )}" aria-pressed="${String(active)}">${esc(preset.shortLabel)}</button></td><td class="n">${formatInt(
+    )}" aria-pressed="${String(active)}">${labelHtml}</button></td><td class="n">${formatInt(
       modelRow.overheadTokens,
     )}</td><td class="n">${formatUsd(monthlyUsd)}</td></tr>`;
   });
@@ -287,6 +325,7 @@ function renderPresetCompare(r: AuditReport) {
 }
 
 function run() {
+  window.clearTimeout(timer);
   const r = audit(els.config.value, options(), defaultData);
   renderStatus(r);
   renderReadout(r);
@@ -301,6 +340,7 @@ function run() {
 // ------------------------------------------------------------------ events
 let timer: number | undefined;
 function scheduleRun() {
+  setLoadingStatus();
   window.clearTimeout(timer);
   timer = window.setTimeout(run, 120);
 }

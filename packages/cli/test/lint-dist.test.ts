@@ -85,10 +85,11 @@ describe('lint:dist quarantine gate', () => {
     expect(runLint(makeFixture({ extra: String.fromCharCode(0x65e5, 0x672c) })).code).toBe(1);
   });
 
-  it('rejects missing pinned TOP 3 header, oversized title, and oversized X post', () => {
+  it('rejects missing pinned TOP 3 header, oversized title, and X post exceeding 250 weight', () => {
     expect(runLint(makeFixture({ heading: 'Overview' })).code).toBe(1);
     expect(runLint(makeFixture({ title: 'Show HN: ' + 'a'.repeat(80) })).code).toBe(1);
-    expect(runLint(makeFixture({ x1: 'x'.repeat(281) })).code).toBe(1);
+    expect(runLint(makeFixture({ x1: 'x'.repeat(250) })).code).toBe(0);
+    expect(runLint(makeFixture({ x1: 'x'.repeat(251) })).code).toBe(1);
   });
 
   it('enforces Show HN authorship, repro command, zero hype, zero emoji, zero exclamation marks', () => {
