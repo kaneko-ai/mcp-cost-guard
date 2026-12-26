@@ -18,7 +18,9 @@ export const LIMITS = {
 };
 
 function clamp(n: number, lo: number, hi: number): number {
-  if (!Number.isFinite(n)) return lo;
+  if (Number.isNaN(n)) return lo;
+  if (n === Number.POSITIVE_INFINITY) return hi;
+  if (n === Number.NEGATIVE_INFINITY) return lo;
   return Math.min(hi, Math.max(lo, n));
 }
 

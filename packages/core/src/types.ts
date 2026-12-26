@@ -33,6 +33,7 @@ export type ConfigFormat =
   | 'vscode-servers'
   | 'vscode-settings'
   | 'bare-map'
+  | 'tools-list'
   | 'empty';
 
 export interface ParseIssue {

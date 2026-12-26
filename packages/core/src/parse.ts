@@ -75,6 +75,51 @@ export function utf8ByteLength(s: string): number {
   return bytes;
 }
 
+function sanitizeSchemaNonFinite(v: unknown, depth: number, server: string, warnings: ParseIssue[], seenWarn: { done: boolean }): unknown {
+  if (depth > MAX_DEPTH) return null;
+  if (typeof v === 'number' && !Number.isFinite(v)) {
+    if (!seenWarn.done) {
+      seenWarn.done = true;
+      warnings.push({ message: `Server "${server}": non-finite number in tool schema was normalized to null.` });
+    }
+    return null;
+  }
+  if (Array.isArray(v)) {
+    let changed = false;
+    const out = v.map((item) => {
+      const next = sanitizeSchemaNonFinite(item, depth + 1, server, warnings, seenWarn);
+      if (next !== item) changed = true;
+      return next;
+    });
+    return changed ? out : v;
+  }
+  if (isObject(v)) {
+    let changed = false;
+    const out: Record<string, unknown> = {};
+    for (const [k, item] of Object.entries(v)) {
+      const next = sanitizeSchemaNonFinite(item, depth + 1, server, warnings, seenWarn);
+      if (next !== item) changed = true;
+      Object.defineProperty(out, k, {
+        value: next,
+        enumerable: true,
+        configurable: true,
+        writable: true,
+      });
+    }
+    return changed ? out : v;
+  }
+  return v;
+}
+
+function stringifyJsonScalar(val: unknown, where: string, warnings: ParseIssue[]): string {
+  if (typeof val === 'string') return val;
+  if (typeof val === 'number' && !Number.isFinite(val)) {
+    warnings.push({ message: `Non-finite number in ${where} was converted to literal string "${String(val)}".` });
+    return String(val);
+  }
+  return JSON.stringify(val);
+}
+
 function toStringRecord(v: unknown, field: string, server: string, warnings: ParseIssue[]): Record<string, string> {
   const out: Record<string, string> = {};
   if (v === undefined || v === null) return out;
@@ -83,7 +128,7 @@ function toStringRecord(v: unknown, field: string, server: string, warnings: Par
     return out;
   }
   for (const [k, val] of Object.entries(v)) {
-    const strVal = typeof val === 'string' ? val : JSON.stringify(val);
+    const strVal = stringifyJsonScalar(val, `server "${server}" ${field}.${k}`, warnings);
     // Define as enumerable own property so "__proto__" neither mutates Object.prototype
     // nor gets silently swallowed by Object.prototype.__proto__ setter (bypassing MCG002/004/005).
     Object.defineProperty(out, k, {
@@ -104,16 +149,18 @@ function toTools(v: unknown, server: string, warnings: ParseIssue[]): ToolDef[] 
     warnings.push({ message: `Server "${server}": "tools" should be an array of tool definitions; ignored.` });
     return undefined;
   }
+  const seenWarn = { done: false };
   const tools: ToolDef[] = [];
   for (const t of arr.slice(0, MAX_TOOLS_PER_SERVER)) {
     if (!isObject(t) || typeof t.name !== 'string') {
       warnings.push({ message: `Server "${server}": skipped a tool without a string "name".` });
       continue;
     }
+    const rawSchema = t.inputSchema ?? t.input_schema ?? t.parameters;
     tools.push({
       name: t.name,
       description: typeof t.description === 'string' ? t.description : undefined,
-      inputSchema: t.inputSchema ?? t.input_schema ?? t.parameters,
+      inputSchema: sanitizeSchemaNonFinite(rawSchema, 0, server, warnings, seenWarn),
     });
   }
   if (arr.length > MAX_TOOLS_PER_SERVER) {
@@ -127,7 +174,7 @@ function normalizeServer(name: string, raw: Record<string, Json>, warnings: Pars
   const command = typeof raw.command === 'string' ? raw.command : undefined;
   let args: string[] = [];
   if (Array.isArray(raw.args)) {
-    args = raw.args.map((a) => (typeof a === 'string' ? a : JSON.stringify(a)));
+    args = raw.args.map((a, i) => stringifyJsonScalar(a, `server "${name}" args[${i}]`, warnings));
   } else if (typeof raw.args === 'string') {
     args = raw.args.split(/\s+/).filter(Boolean);
     warnings.push({ message: `Server "${name}": "args" should be an array; split the string on whitespace.` });
@@ -139,7 +186,8 @@ function normalizeServer(name: string, raw: Record<string, Json>, warnings: Pars
   if (type === 'stdio' || (!type && command)) transport = 'stdio';
   else if (type === 'sse') transport = 'sse';
   else if (type === 'http' || type === 'streamable-http' || type === 'streamablehttp' || (!type && url)) transport = 'http';
-  if (!command && !url) {
+  const tools = toTools(raw.tools, name, warnings);
+  if (!command && !url && !tools) {
     warnings.push({ message: `Server "${name}": has neither "command" nor "url".` });
   }
   return {
@@ -150,7 +198,7 @@ function normalizeServer(name: string, raw: Record<string, Json>, warnings: Pars
     env: toStringRecord(raw.env, 'env', name, warnings),
     url,
     headers: toStringRecord(raw.headers, 'headers', name, warnings),
-    tools: toTools(raw.tools, name, warnings),
+    tools,
     disabled: raw.disabled === true || raw.enabled === false,
   };
 }
@@ -161,6 +209,7 @@ function normalizeServer(name: string, raw: Record<string, Json>, warnings: Pars
  *  - { "servers": {...} }               VS Code .vscode/mcp.json
  *  - { "mcp": { "servers": {...} } }    VS Code settings.json
  *  - { "<name>": { "command": ... } }   bare server map
+ *  - { "tools": [...] }                 raw MCP tools/list payload (or JSON-RPC result.tools)
  * Never throws; malformed input yields ok=false with positioned errors.
  */
 export function parseConfig(input: string): ParseResult {
@@ -216,6 +265,44 @@ export function parseConfig(input: string): ParseResult {
   } else if (isObject(data.mcp) && isObject(data.mcp.servers)) {
     map = data.mcp.servers;
     format = 'vscode-settings';
+  } else if (Array.isArray(data.tools)) {
+    const tools = toTools(data.tools, 'tools-list', warnings);
+    return {
+      ok: true,
+      format: 'tools-list',
+      servers: [
+        {
+          name: 'tools-list',
+          transport: 'unknown',
+          args: [],
+          env: {},
+          headers: {},
+          tools,
+          disabled: false,
+        },
+      ],
+      errors,
+      warnings,
+    };
+  } else if (data.jsonrpc === '2.0' && isObject(data.result) && Array.isArray(data.result.tools)) {
+    const tools = toTools(data.result.tools, 'tools-list', warnings);
+    return {
+      ok: true,
+      format: 'tools-list',
+      servers: [
+        {
+          name: 'tools-list',
+          transport: 'unknown',
+          args: [],
+          env: {},
+          headers: {},
+          tools,
+          disabled: false,
+        },
+      ],
+      errors,
+      warnings,
+    };
   } else if (Object.values(data).some(looksLikeServer)) {
     map = data;
     format = 'bare-map';
@@ -224,7 +311,7 @@ export function parseConfig(input: string): ParseResult {
     return { ok: false, servers: [], errors, warnings };
   } else {
     errors.push({
-      message: 'No MCP servers found. Expected "mcpServers", "servers", "mcp.servers", or a map of server objects.',
+      message: 'No MCP servers found. Expected "mcpServers", "servers", "mcp.servers", "tools", or a map of server objects.',
     });
     return { ok: false, servers: [], errors, warnings };
   }

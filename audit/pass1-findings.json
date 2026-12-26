@@ -1,10 +1,12 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "pass": "pass1-finder",
   "audit_date": "2026-12-26",
   "findings": [
     {
+      "finding_id": "ADV-001",
       "id": "ADV-001",
+      "stage": "wave1",
       "category": "proto_pollution_injection",
       "severity": "high",
       "file": "packages/core/src/parse.ts",
@@ -13,7 +15,9 @@
       "hypothesis": "Assigning out[k] when k is '__proto__' invokes the inherited setter instead of creating an enumerable own property, so secrets or injection strings inside env.__proto__ or headers.__proto__ never appear in Object.entries()."
     },
     {
+      "finding_id": "ADV-002",
       "id": "ADV-002",
+      "stage": "wave1",
       "category": "jsonrpc_giant_payload",
       "severity": "medium",
       "file": "packages/core/src/parse.ts",
@@ -22,7 +26,9 @@
       "hypothesis": "A string containing 900,000 three-byte CJK or symbol characters has length 900,000 <= 2,000,000 while encoding to 2,700,000 UTF-8 bytes."
     },
     {
+      "finding_id": "ADV-003",
       "id": "ADV-003",
+      "stage": "wave1",
       "category": "proto_pollution_injection",
       "severity": "high",
       "file": "packages/core/src/security.ts",
@@ -31,7 +37,9 @@
       "hypothesis": "Splitting after http:// on [/:?#] treats localhost in URL userinfo before a remote host as loopback (bypassing MCG006), and turns [::1]:8080 into host '[' (false positive)."
     },
     {
+      "finding_id": "ADV-004",
       "id": "ADV-004",
+      "stage": "wave1",
       "category": "proto_pollution_injection",
       "severity": "high",
       "file": "packages/core/src/security.ts",
@@ -40,7 +48,9 @@
       "hypothesis": "MCG002 inspects query-string keys and known token prefixes, leaving arbitrary username:password userinfo credentials in http/https URLs undetected."
     },
     {
+      "finding_id": "ADV-005",
       "id": "ADV-005",
+      "stage": "wave1",
       "category": "config_pricing_tampering",
       "severity": "medium",
       "file": "packages/core/src/pricing.ts",
@@ -49,7 +59,9 @@
       "hypothesis": "V8 rolls invalid calendar dates like 2026-02-29 forward to 2026-03-01 instead of returning NaN, allowing forged dates past validatePricing."
     },
     {
+      "finding_id": "ADV-006",
       "id": "ADV-006",
+      "stage": "wave1",
       "category": "config_pricing_tampering",
       "severity": "high",
       "file": "packages/core/src/pricing.ts",
@@ -58,7 +70,9 @@
       "hypothesis": "Corrupted tables with wrong currency/unit, missing cache_write_per_1m_usd, missing verification_status, or embedded URL credentials could pass v1 validation."
     },
     {
+      "finding_id": "ADV-007",
       "id": "ADV-007",
+      "stage": "wave1",
       "category": "config_pricing_tampering",
       "severity": "medium",
       "file": "packages/core/src/data.ts",
@@ -67,7 +81,9 @@
       "hypothesis": "In-process code could mutate defaultPricing.models[0].input_per_1m_usd to 0, silently disabling budget enforcement."
     },
     {
+      "finding_id": "ADV-008",
       "id": "ADV-008",
+      "stage": "wave1",
       "category": "negative_tokens",
       "severity": "medium",
       "file": "packages/cli/src/cli.ts",
@@ -76,7 +92,9 @@
       "hypothesis": "Number('') coerces to 0, Object.is(-0, -0) passes n < 0, and raw IEEE 754 float comparison can mis-evaluate exact budget boundaries."
     },
     {
+      "finding_id": "ADV-009",
       "id": "ADV-009",
+      "stage": "wave1",
       "category": "concurrency_race",
       "severity": "high",
       "file": "packages/core/src/budget.ts",
@@ -85,7 +103,9 @@
       "hypothesis": "Checking remaining budget before an await and deducting after completion allows N parallel calls to collectively exceed the configured budget."
     },
     {
+      "finding_id": "ADV-010",
       "id": "ADV-010",
+      "stage": "wave1",
       "category": "config_pricing_tampering",
       "severity": "low",
       "file": "src/data/model_pricing.json",
@@ -94,7 +114,9 @@
       "hypothesis": "Without human verification status tracking, automated consumers might assume unverified redirect/implicit-cache rows are fully verified."
     },
     {
+      "finding_id": "ADV-011",
       "id": "ADV-011",
+      "stage": "wave1",
       "category": "negative_tokens",
       "severity": "low",
       "file": "packages/core/src/cost.ts",
@@ -103,7 +125,9 @@
       "hypothesis": "Requests exceeding 100K (Haiku 5.5) or 272K (OpenAI short-context cap) may cost more than the standard short-context tier."
     },
     {
+      "finding_id": "ADV-012",
       "id": "ADV-012",
+      "stage": "wave1",
       "category": "concurrency_race",
       "severity": "low",
       "file": "packages/core/src/budget.ts",
@@ -112,7 +136,9 @@
       "hypothesis": "Horizontal replicas each instantiate their own spentPicoUsd counter unless backed by shared atomic storage."
     },
     {
+      "finding_id": "ADV-013",
       "id": "ADV-013",
+      "stage": "wave1",
       "category": "model_spoofing",
       "severity": "high",
       "file": "packages/core/src/pricing.ts",
@@ -121,7 +147,9 @@
       "hypothesis": "If model lookup used plain-object bracket access, prototype keys could bypass unknown-model rejection."
     },
     {
+      "finding_id": "ADV-014",
       "id": "ADV-014",
+      "stage": "wave1",
       "category": "jsonrpc_giant_payload",
       "severity": "medium",
       "file": "packages/core/src/jsonc.ts",
@@ -130,7 +158,9 @@
       "hypothesis": "Pathological repeated hyphens or unterminated block comments could stall event-loop processing."
     },
     {
+      "finding_id": "ADV-015",
       "id": "ADV-015",
+      "stage": "wave1",
       "category": "proto_pollution_injection",
       "severity": "high",
       "file": "src/main.ts",
@@ -139,13 +169,114 @@
       "hypothesis": "Pasting an MCP config containing script/img tags into the browser tool could execute arbitrary JavaScript via innerHTML."
     },
     {
+      "finding_id": "ADV-016",
       "id": "ADV-016",
+      "stage": "wave1",
       "category": "negative_tokens",
       "severity": "medium",
       "file": "packages/core/src/cost.ts",
       "symbol": "computeCost / computeTokenUsageCost",
       "title": "Extreme token counts (100M tokens per channel) might overflow or lose integer precision",
       "hypothesis": "Multiplying 100,000,000 tokens by micro-dollar rates and monthly multipliers in IEEE 754 floats could lose precision or exceed MAX_SAFE_INTEGER."
+    },
+    {
+      "finding_id": "W2-001",
+      "id": "W2-001",
+      "stage": "wave2",
+      "category": "proto_pollution_injection",
+      "severity": "high",
+      "file": "packages/core/src/security.ts",
+      "symbol": "fsBreadth",
+      "title": "MCG003 bypassed via double slashes, dot/dotdot path traversal, or CLI flag-prefixed roots",
+      "hypothesis": "Repeated trailing slashes like '//' collapsed to empty string, '/.' and '/tmp/..' were not normalized to '/', and '--root=/' bypassed the equality check."
+    },
+    {
+      "finding_id": "W2-002",
+      "id": "W2-002",
+      "stage": "wave2",
+      "category": "proto_pollution_injection",
+      "severity": "high",
+      "file": "packages/core/src/security.ts",
+      "symbol": "scanServer (MCG006)",
+      "title": "MCG006 bypassed via leading whitespace before http:// or cleartext remote ws:// URLs",
+      "hypothesis": "Checking /^http:\\/\\//i without trim() skipped leading-space URLs, and unencrypted ws:// remote MCP endpoints were not flagged."
+    },
+    {
+      "finding_id": "W2-003",
+      "id": "W2-003",
+      "stage": "wave2",
+      "category": "config_pricing_tampering",
+      "severity": "high",
+      "file": "packages/core/src/security.ts",
+      "symbol": "npxPackages / scanServer (MCG001)",
+      "title": "MCG001 bypassed via npm exec/x, pre-subcommand runner flags, or a second unpinned -p package",
+      "hypothesis": "Only the first -p/--package spec was checked, npm exec/x was ignored, and pnpm/yarn/bun flags before dlx bypassed subcommand detection."
+    },
+    {
+      "finding_id": "W2-004",
+      "id": "W2-004",
+      "stage": "wave2",
+      "category": "proto_pollution_injection",
+      "severity": "high",
+      "file": "packages/core/src/security.ts",
+      "symbol": "HIDDEN_RE / scanServer (MCG002)",
+      "title": "MCG004 missed Variation Selectors Supplement / U+061C / U+206A-U+206F and MCG002 missed URL fragment secrets",
+      "hypothesis": "Invisible variation selectors in U+E0100..U+E01EF and credentials placed after '#' in URLs (e.g. #access_token=...) evaded static scanning."
+    },
+    {
+      "finding_id": "W2-005",
+      "id": "W2-005",
+      "stage": "wave2",
+      "category": "negative_tokens",
+      "severity": "medium",
+      "file": "packages/core/src/parse.ts",
+      "symbol": "stringifyJsonScalar / sanitizeSchemaNonFinite / clamp",
+      "title": "Non-finite JSON numbers (1e500/-1e500) silently coerced to null or $0.00, and raw tools/list payloads rejected",
+      "hypothesis": "JSON.stringify(Infinity) turns overflowed numbers into 'null' without warning, and clamp(+Infinity, lo, hi) returned lo instead of hi."
+    },
+    {
+      "finding_id": "W2-006",
+      "id": "W2-006",
+      "stage": "wave2",
+      "category": "proto_pollution_injection",
+      "severity": "medium",
+      "file": "src/main.ts",
+      "symbol": "ctaHref / trunc / safeHostname / renderFinding",
+      "title": "Unbounded attacker strings can amplify DOM size, severity class was unescaped, and ctaHref lacked URL() validation",
+      "hypothesis": "A 1.9 MB server key could bloat repeated DOM nodes; regex-only ctaHref allowed userinfo or malformed https:// strings."
+    },
+    {
+      "finding_id": "W2-007",
+      "id": "W2-007",
+      "stage": "wave2",
+      "category": "proto_pollution_injection",
+      "severity": "high",
+      "file": "src/main.ts",
+      "symbol": "esc / renderServers / renderFindings",
+      "title": "Multi-vector XSS (<script>, <svg onload>, attribute breakout, javascript: URL) in pasted tools/list",
+      "hypothesis": "Unescaped tool names, descriptions, or inputSchema strings might execute scripts when pasted into the browser tool."
+    },
+    {
+      "finding_id": "W2-008",
+      "id": "W2-008",
+      "stage": "wave2",
+      "category": "proto_pollution_injection",
+      "severity": "medium",
+      "file": "packages/core/src/parse.ts",
+      "symbol": "parseConfig (tools-list)",
+      "title": "Prototype keys inside raw tools/list inputSchema might pollute Object.prototype",
+      "hypothesis": "Recursive schema sanitization could trigger Object.prototype.__proto__ setter if assigning properties with bracket syntax."
+    },
+    {
+      "finding_id": "W2-009",
+      "id": "W2-009",
+      "stage": "wave2",
+      "category": "jsonrpc_giant_payload",
+      "severity": "low",
+      "file": "packages/core/src/budget.ts",
+      "symbol": "McpBudgetGuard.interceptJsonRpc",
+      "title": "Nesting depth guard short-circuited on payload length check",
+      "hypothesis": "Skipping nestingDepth() when rawPayload.length <= MAX_DEPTH could hide future depth limit reductions or edge cases."
     }
   ]
 }

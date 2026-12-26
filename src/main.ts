@@ -1,8 +1,10 @@
 import './styles.css';
 import { audit, defaultData, formatInt, formatUsd } from '../packages/core/src/index';
 import type { AuditReport, Finding } from '../packages/core/src/index';
-import { ctaHref } from './config';
+import { ctaHref, trunc } from './config';
 import { PRESETS } from './data/presets';
+
+export { trunc };
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -14,6 +16,15 @@ export function esc(s: unknown): string {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function safeHostname(url: string): string {
+  try {
+    return new URL(url).hostname || 'source';
+  } catch (err) {
+    if (err instanceof TypeError) return 'source';
+    throw err;
+  }
 }
 
 const els = {
@@ -91,12 +102,18 @@ function setupCta() {
 }
 
 // ------------------------------------------------------------------ render
+function parseControlNumber(raw: string, fallback: number): number {
+  if (raw.trim() === '') return fallback;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : fallback;
+}
+
 function options() {
   return {
     modelKey: els.model.value || DEFAULT_MODEL,
-    requestsPerDay: Number(els.requests.value),
-    daysPerMonth: Number(els.days.value),
-    cacheHitRate: Number(els.cache.value) / 100,
+    requestsPerDay: parseControlNumber(els.requests.value, 0),
+    daysPerMonth: parseControlNumber(els.days.value, 0),
+    cacheHitRate: parseControlNumber(els.cache.value, 0) / 100,
   };
 }
 
@@ -124,12 +141,14 @@ function renderStatus(r: AuditReport) {
   const p = r.parse;
   if (!p.ok) {
     const e = p.errors[0];
-    els.status.textContent = `⚠ ${e.message}${e.line ? ` (line ${e.line}, col ${e.column})` : ''}`;
+    els.status.textContent = `Error: ${trunc(e.message)}${e.line ? ` (line ${e.line}, col ${e.column})` : ''}`;
     els.status.className = 'mt-1 min-h-[1.25rem] font-mono text-xs text-sev-high';
     return;
   }
   const fmt = p.format === 'empty' ? 'empty' : p.format;
-  const warn = p.warnings.length ? ` · ${p.warnings.length} warning${p.warnings.length > 1 ? 's' : ''}: ${p.warnings[0].message}` : '';
+  const warn = p.warnings.length
+    ? ` · ${p.warnings.length} warning${p.warnings.length > 1 ? 's' : ''}: ${trunc(p.warnings[0].message)}`
+    : '';
   els.status.textContent = `parsed as ${fmt} · ${p.servers.length} server${p.servers.length === 1 ? '' : 's'}${warn}`;
   els.status.className = 'mt-1 min-h-[1.25rem] font-mono text-xs text-muted';
 }
@@ -149,7 +168,7 @@ function renderServers(r: AuditReport) {
         const share = z.disabled ? '–' : `${((z.tokens / total) * 100).toFixed(1)}%`;
         const basis = z.basis === 'exact-tools' ? '<span class="basis basis-exact">exact</span>' : '<span class="basis basis-est">est.</span>';
         const tags = [z.disabled ? 'disabled' : '', removable.has(z.name) ? 'overlaps' : ''].filter(Boolean);
-        return `<tr><td class="font-mono text-xs break-all">${esc(z.name)}${
+        return `<tr><td class="font-mono text-xs break-all">${esc(trunc(z.name))}${
           tags.length ? ` <span class="text-muted">(${esc(tags.join(', '))})</span>` : ''
         }</td><td>${esc(z.label)}</td><td>${basis}</td><td class="n">${formatInt(z.tools)}</td><td class="n">${formatInt(
           z.tokens,
@@ -160,11 +179,13 @@ function renderServers(r: AuditReport) {
 }
 
 function renderFinding(f: Finding): string {
-  return `<li class="finding"><div><span class="sev sev-${f.severity}">${esc(f.severity)}</span><div class="font-mono text-xs text-muted">${esc(
+  return `<li class="finding"><div><span class="sev sev-${esc(f.severity)}">${esc(f.severity)}</span><div class="font-mono text-xs text-muted">${esc(
     f.ruleId,
-  )}</div></div><div><h3>${esc(f.title)} <span class="font-mono text-xs font-normal text-muted">· ${esc(f.server)}</span></h3><p>${esc(
-    f.detail,
-  )}</p>${f.evidence ? `<div class="evidence">${esc(f.evidence)}</div>` : ''}<div class="fix">Fix: ${esc(f.fix)}</div></div></li>`;
+  )}</div></div><div><h3>${esc(trunc(f.title))} <span class="font-mono text-xs font-normal text-muted">· ${esc(
+    trunc(f.server),
+  )}</span></h3><p>${esc(trunc(f.detail, 400))}</p>${
+    f.evidence ? `<div class="evidence">${esc(trunc(f.evidence))}</div>` : ''
+  }<div class="fix">Fix: ${esc(trunc(f.fix, 300))}</div></div></li>`;
 }
 
 function renderFindings(r: AuditReport) {
@@ -185,9 +206,9 @@ function renderRedundancy(r: AuditReport) {
     groups
       .map(
         (g) =>
-          `<tr><td>${esc(kind[g.kind])}</td><td class="font-mono text-xs">${esc(g.key)}</td><td class="font-mono text-xs break-all">${esc(
-            g.servers.join(', '),
-          )}</td><td class="font-mono text-xs break-all">${esc(g.removable.join(', ') || '–')}</td><td class="n">${formatInt(g.redundantTokens)}</td></tr>`,
+          `<tr><td>${esc(kind[g.kind])}</td><td class="font-mono text-xs">${esc(trunc(g.key))}</td><td class="font-mono text-xs break-all">${esc(
+            trunc(g.servers.join(', ')),
+          )}</td><td class="font-mono text-xs break-all">${esc(trunc(g.removable.join(', ') || '–'))}</td><td class="n">${formatInt(g.redundantTokens)}</td></tr>`,
       )
       .join('') +
     '</tbody></table></div>';
@@ -223,7 +244,7 @@ function renderPricing() {
           `<tr><td>${esc(m.model)}<div class="text-xs text-muted">${esc(m.tier_note ?? '')}</div></td><td class="n">$${m.input_per_1m_usd}</td><td class="n">${
             m.cached_input_per_1m_usd === null ? '–' : `$${m.cached_input_per_1m_usd}`
           }</td><td class="n">$${m.output_per_1m_usd}</td><td><a class="link text-xs break-all" href="${esc(m.source_url)}" target="_blank" rel="noopener noreferrer">${esc(
-            new URL(m.source_url).hostname,
+            safeHostname(m.source_url),
           )}</a></td><td class="font-mono text-xs">${esc(m.fetched_at)}</td></tr>`,
       )
       .join('') +

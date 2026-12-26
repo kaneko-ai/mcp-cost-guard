@@ -258,7 +258,7 @@ export class McpBudgetGuard {
     if (rawPayload.length > this.maxPayloadBytes || (rawPayload.length * 3 > this.maxPayloadBytes && utf8ByteLength(rawPayload) > this.maxPayloadBytes)) {
       return this.deny('payload_too_large', `payload exceeds ${this.maxPayloadBytes} bytes`);
     }
-    if (rawPayload.length > MAX_DEPTH && nestingDepth(rawPayload) > MAX_DEPTH) {
+    if (nestingDepth(rawPayload) > MAX_DEPTH) {
       return this.deny('nesting_too_deep', `JSON nesting depth exceeds ${MAX_DEPTH}`);
     }
     let parsed: unknown;
