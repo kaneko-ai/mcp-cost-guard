@@ -74,24 +74,27 @@ Attached tool descriptions are also scanned for hidden characters and injection 
 part. --cache sets the fraction of tool-schema tokens billed at the provider's cache-read
 price instead of the full input price.
 
-Not modelled: cache-write surcharges (for example Anthropic bills 1.25x or 2x input on
-writes), cache TTL expiry between sessions, and minimum cacheable prompt sizes. With a
-high hit rate the true cost is slightly ABOVE the estimate because of writes.
+cache_write_per_1m_usd is recorded in src/data/model_pricing.json (shortest standard TTL:
+5m Anthropic, 30m OpenAI; null where implicit-only or unverified) and billed explicitly
+by computeTokenUsageCost / McpBudgetGuard. In steady-state monthly estimates, cache-write
+surcharges, TTL expiry and minimum cacheable sizes are excluded; true cost at high hit
+rates can sit slightly above the steady-state estimate.
 
 If a provider page lists no cache price for a model, the full input price is used.`,
   },
   {
     id: 'pricing',
     title: 'Where prices come from',
-    body: `Prices live in src/data/model_pricing.json. Each row records model, provider,
-input/output/cached USD per 1M tokens, source_url (the official provider pricing page)
-and fetched_at (the date the numbers were read). CI fails if any row lacks a source_url
-or fetched_at, or if a cached price exceeds the input price.
+    body: `Prices live in src/data/model_pricing.json (schema_version 2, unit: "per 1M tokens").
+Each row records model, provider, unit, input/output/cached/cache_write USD per 1M tokens,
+source_url (credential-free official https URL), fetched_at, as_of (strict calendar-valid
+YYYY-MM-DD), and verification_status ("verified" or "needs_human_verification").
 
-Only standard-tier, global-region, non-batch list prices are used. Long-context tiers,
-batch discounts, regional uplifts and negotiated discounts are out of scope.
+CI and Fail-Closed budget guards reject tables missing any required field, carrying
+calendar-invalid dates (e.g. 2026-02-29), non-finite/negative rates, cached > input,
+or cache_write < cached. Only standard-tier, global-region, non-batch list prices are used.
 
-List bundled models:  mcp-cost-guard models`,
+List bundled models and verification status:  mcp-cost-guard models`,
   },
   {
     id: 'rules',
@@ -99,13 +102,14 @@ List bundled models:  mcp-cost-guard models`,
     body: `MCG001  Unpinned package       npx/bunx/pnpm dlx without an exact version (high with -y),
                                 uvx/pipx without ==x.y.z, docker images without tag/digest
 MCG002  Plaintext secret       known key formats (GitHub, OpenAI, Anthropic, Slack, AWS,
-                                Google, Stripe, DB URLs, Bearer) in env/args/headers/url, and
-                                credential-named env vars holding literal values
+                                Google, Stripe, DB URLs, Bearer, URL userinfo) in
+                                env/args/headers/url, and credential-named env vars holding
+                                literal values (__proto__ keys are scanned safely)
 MCG003  Broad filesystem root  "/", drive roots, home directories, system dirs, docker -v /:/x
 MCG004  Hidden Unicode         zero-width, bidi override, TAG characters; non-ASCII in commands
 MCG005  Injection phrase       "ignore previous instructions", "<IMPORTANT>", "do not tell
                                 the user", reading ~/.ssh etc. in tool metadata
-MCG006  Insecure remote        http:// to a non-loopback host
+MCG006  Insecure remote        http:// to a non-loopback host (URL-parsed; malformed fails closed)
 MCG007  Shell wrapper          bash -c / sh -c (high when piping curl|wget into a shell)
 MCG008  Tool budget            more than 40 tools loaded on every request
 
@@ -117,14 +121,32 @@ Evidence strings are redacted: only the first 4 characters and the length are sh
     title: 'Using the CLI in CI or a pre-commit hook',
     body: `  mcp-cost-guard audit .vscode/mcp.json --fail-on high
   mcp-cost-guard audit .cursor/mcp.json --json > mcp-audit.json
+  mcp-cost-guard audit .cursor/mcp.json --max-monthly 50
 
 Exit codes:
-  0  no findings at or above --fail-on (default: none, i.e. never fail on findings)
-  1  at least one finding at or above --fail-on
-  2  usage error, unreadable file, or unparseable JSON
+  0  no findings at or above --fail-on and within --max-monthly (or --help / --version / models / docs)
+  1  at least one finding at or above --fail-on, or --max-monthly Fail-Closed gate denied
+  2  usage error, invalid numeric flag, unreadable file, or unparseable JSON
 
---max-monthly <usd> additionally fails (exit 1) when the estimated monthly cost exceeds
-the budget for the selected model.`,
+--max-monthly <usd> evaluates exact integer pico-USD (1 USD = 1e12 pico-USD) via
+evaluateMonthlyBudget and fails closed (exit 1) when estimated monthly cost > budget,
+or when pricing, model, budget, or parse state is invalid. See: docs cat fail-closed.`,
+  },
+  {
+    id: 'fail-closed',
+    title: 'Fail-Closed budget and validation conditions',
+    body: `Every budget and pricing gate fails closed (denies by default rather than allowing):
+
+  Exact budget limit   spend + cost === budget  -> ALLOWED (remaining = 0)
+  Limit + 1 token      spend + cost > budget    -> DENIED (budget_exceeded, integer pico-USD)
+  Unknown/spoofed key  unlisted, case/space/homoglyph, __proto__, constructor -> DENIED (unknown_model)
+  Invalid tokens       negative, -0, NaN, Infinity, fractional, > 1B, non-number -> DENIED (invalid_tokens)
+  Corrupted pricing    bad schema_version, currency, unit, dates, URLs, negative/NaN rates -> DENIED (corrupted_pricing)
+  Invalid budget       negative, -0, NaN, Infinity, blank string -> DENIED (invalid_budget)
+  Payload limits       > 2 MB config or > 1 MiB UTF-8 JSON-RPC, nesting > 64, batch > 32 -> DENIED
+  Concurrency races    interceptAsync reserves spentPicoUsd synchronously before await
+
+In the CLI, --max-monthly denials exit 1; usage and parse errors exit 2.`,
   },
   {
     id: 'limits',
@@ -135,7 +157,8 @@ the budget for the selected model.`,
   intentionally different. Savings keep the largest server per group (lower bound).
 - Static analysis cannot see what a server does at runtime, and cannot detect a
   malicious server that has clean metadata.
-- Some clients defer or filter tool loading; if yours does, the real overhead is lower.`,
+- Some clients defer or filter tool loading; if yours does, the real overhead is lower.
+- In-memory McpBudgetGuard enforces atomicity per Node.js process, not across clusters.`,
   },
 ];
 

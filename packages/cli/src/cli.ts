@@ -29,6 +29,7 @@ Usage
   mcp-cost-guard audit <file|-> [options]
   mcp-cost-guard models
   mcp-cost-guard docs [find <query> | cat <topic>]
+  mcp-cost-guard <command> --help
   mcp-cost-guard --help | --version
 
 Audit options
@@ -38,10 +39,59 @@ Audit options
   --cache <0..1>         prompt-cache hit rate on tool schemas (default: 0)
   --json                 machine-readable report on stdout
   --fail-on <severity>   exit 1 if any finding >= high|medium|low
-  --max-monthly <usd>    exit 1 if the monthly estimate exceeds this budget
+  --max-monthly <usd>    exit 1 if monthly estimate > budget (Fail-Closed pico-USD)
   --no-color             disable ANSI colours
 
+Exit codes
+  0  success (no finding >= --fail-on and within --max-monthly)
+  1  gate failed (--fail-on triggered or --max-monthly Fail-Closed denial)
+  2  usage error, invalid flag, unreadable file, or unparseable JSON
+
+Fail-closed
+  Budget checks use exact integer pico-USD (1 USD = 1e12 pico-USD) and deny on
+  limit + 1 token, unknown/spoofed models, negative/NaN/Infinity tokens, corrupted
+  pricing tables, and invalid budgets. See: mcp-cost-guard docs cat fail-closed
+
 Docs topics: ${DOCS.map((d) => d.id).join(', ')}
+`;
+
+const AUDIT_HELP = `Usage: mcp-cost-guard audit <file|-> [options]
+
+Options:
+  --model <key>          pricing row to use (default: claude-sonnet-5.6)
+  --requests <n>         API requests per day (default: 200)
+  --days <n>             billing days per month (default: 30)
+  --cache <0..1>         prompt-cache hit rate (default: 0)
+  --json                 machine-readable JSON report on stdout
+  --fail-on <severity>   exit 1 if any finding >= high|medium|low
+  --max-monthly <usd>    exit 1 if monthly cost > budget (Fail-Closed pico-USD)
+  --no-color             disable ANSI colours
+  -h, --help             show this help and exit 0
+
+Exit codes: 0 ok | 1 gate failed | 2 usage/read/parse error
+See also: mcp-cost-guard docs cat fail-closed
+`;
+
+const MODELS_HELP = `Usage: mcp-cost-guard models
+
+Lists bundled model keys, provider, input/cached/output USD per 1M tokens,
+fetched_at date, verification_status (verified | needs_human_verification),
+and official source_url.
+
+Exit codes: 0 ok | 2 usage error
+See also: mcp-cost-guard docs cat pricing
+`;
+
+const DOCS_HELP = `Usage: mcp-cost-guard docs [list | find <query> | cat <topic>]
+
+Subcommands:
+  list                   list all built-in offline documentation topics
+  find <query>           search topics by keyword
+  cat <topic>            print a topic in full
+  -h, --help             show this help and exit 0
+
+Topics: ${DOCS.map((d) => d.id).join(', ')}
+Exit codes: 0 ok | 2 unknown subcommand or topic
 `;
 
 const SEV_RANK: Record<Severity, number> = { high: 3, medium: 2, low: 1, info: 0 };
@@ -164,17 +214,25 @@ export function renderText(r: AuditReport, color: boolean): string {
   return out.join('\n') + '\n';
 }
 
-function cmdModels(io: CliIO): number {
-  io.stdout('key                  provider   input/1M  cached/1M  output/1M  read        source\n');
+function cmdModels(argv: string[], io: CliIO): number {
+  if (argv.includes('--help') || argv.includes('-h')) {
+    io.stdout(MODELS_HELP);
+    return 0;
+  }
+  io.stdout('key                  provider   input/1M  cached/1M  output/1M  read        status                    source\n');
   for (const m of defaultData.pricing.models) {
     io.stdout(
-      `${m.key.padEnd(20)} ${m.provider.padEnd(10)} ${('$' + m.input_per_1m_usd).padStart(8)}  ${(m.cached_input_per_1m_usd === null ? '-' : '$' + m.cached_input_per_1m_usd).padStart(9)}  ${('$' + m.output_per_1m_usd).padStart(9)}  ${m.fetched_at}  ${m.source_url}\n`,
+      `${m.key.padEnd(20)} ${m.provider.padEnd(10)} ${('$' + m.input_per_1m_usd).padStart(8)}  ${(m.cached_input_per_1m_usd === null ? '-' : '$' + m.cached_input_per_1m_usd).padStart(9)}  ${('$' + m.output_per_1m_usd).padStart(9)}  ${m.fetched_at}  ${m.verification_status.padEnd(24)}  ${m.source_url}\n`,
     );
   }
   return 0;
 }
 
 function cmdDocs(argv: string[], io: CliIO): number {
+  if (argv.includes('--help') || argv.includes('-h')) {
+    io.stdout(DOCS_HELP);
+    return 0;
+  }
   const [sub, ...rest] = argv;
   if (!sub || sub === 'list') {
     for (const d of DOCS) io.stdout(`${d.id.padEnd(12)} ${d.title}\n`);
@@ -202,6 +260,10 @@ function cmdDocs(argv: string[], io: CliIO): number {
 }
 
 function cmdAudit(argv: string[], io: CliIO): number {
+  if (argv.includes('--help') || argv.includes('-h')) {
+    io.stdout(AUDIT_HELP);
+    return 0;
+  }
   const a = parseAuditArgs(argv, io.isTTY);
   let text: string;
   try {
@@ -248,7 +310,7 @@ export function main(argv: string[], io: CliIO): number {
       return 0;
     }
     if (cmd === 'audit') return cmdAudit(rest, io);
-    if (cmd === 'models') return cmdModels(io);
+    if (cmd === 'models') return cmdModels(rest, io);
     if (cmd === 'docs') return cmdDocs(rest, io);
     throw new UsageError(`unknown command "${cmd}"`);
   } catch (e) {
