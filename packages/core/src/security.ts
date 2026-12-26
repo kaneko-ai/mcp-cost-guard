@@ -336,6 +336,29 @@ export function scanServer(s: ServerEntry): Finding[] {
     const known = findKnownSecret(s.url);
     if (known) reportSecret('url', s.url, known, 'high');
     else if (/[?&](api[_-]?key|token|access_token|key|secret)=[^&\s]{8,}/i.test(s.url)) reportSecret('url', s.url, 'Credential in URL query string', 'high');
+    else {
+      try {
+        const u = new URL(s.url);
+        const rawUser = u.username;
+        const rawPass = u.password;
+        if (rawPass || rawUser) {
+          let decodedPass = rawPass;
+          let decodedUser = rawUser;
+          try {
+            if (rawPass) decodedPass = decodeURIComponent(rawPass);
+            if (rawUser) decodedUser = decodeURIComponent(rawUser);
+          } catch (err) {
+            if (!(err instanceof URIError)) throw err;
+          }
+          const secretPart = decodedPass || decodedUser;
+          if (secretPart && !isPlaceholder(secretPart)) {
+            reportSecret('url', secretPart, 'Credential in URL userinfo', 'high');
+          }
+        }
+      } catch (err) {
+        if (!(err instanceof TypeError)) throw err;
+      }
+    }
   }
 
   // MCG003 broad filesystem roots -------------------------------------------
@@ -399,15 +422,24 @@ export function scanServer(s: ServerEntry): Finding[] {
 
   // MCG006 insecure remote --------------------------------------------------
   if (s.url && /^http:\/\//i.test(s.url)) {
-    const host = s.url.replace(/^http:\/\//i, '').split(/[/:?#]/)[0].toLowerCase();
-    if (!['localhost', '127.0.0.1', '[::1]', '::1', '0.0.0.0'].includes(host) && !host.endsWith('.localhost')) {
+    let host = '';
+    let parseFailed = false;
+    try {
+      host = new URL(s.url).hostname.toLowerCase();
+    } catch (err) {
+      if (!(err instanceof TypeError)) throw err;
+      parseFailed = true;
+    }
+    const isLoopback = !parseFailed && (['localhost', '127.0.0.1', '[::1]', '::1', '0.0.0.0'].includes(host) || host.endsWith('.localhost'));
+    if (!isLoopback) {
+      const displayHost = parseFailed ? '(malformed http URL)' : host;
       f.push({
         ruleId: RULES.INSECURE_REMOTE,
         severity: 'high',
         server: s.name,
         title: 'Remote server over plain HTTP',
-        detail: `Traffic to ${host} (tool calls, results and any auth headers) is unencrypted.`,
-        evidence: host,
+        detail: `Traffic to ${displayHost} (tool calls, results and any auth headers) is unencrypted.`,
+        evidence: displayHost,
         fix: 'Use https://.',
       });
     }

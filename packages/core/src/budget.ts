@@ -1,5 +1,5 @@
 import { computeMonthlyPicoUsdFromRates, computeTokenUsageTotalPico, usdToPico } from './cost';
-import { MAX_DEPTH, nestingDepth } from './parse';
+import { MAX_DEPTH, nestingDepth, utf8ByteLength } from './parse';
 import { compilePricingTable } from './pricing';
 import type { AuditReport, PricingTable, TokenUsage } from './types';
 
@@ -41,27 +41,6 @@ export interface McpBudgetGuardOptions {
   pricingTable: PricingTable;
   maxPayloadBytes?: number;
   maxBatchSize?: number;
-}
-
-function utf8ByteLength(s: string): number {
-  let bytes = 0;
-  for (let i = 0; i < s.length; i++) {
-    const code = s.charCodeAt(i);
-    if (code <= 0x7f) bytes += 1;
-    else if (code <= 0x7ff) bytes += 2;
-    else if (code >= 0xd800 && code <= 0xdbff) {
-      if (i + 1 < s.length) {
-        const next = s.charCodeAt(i + 1);
-        if (next >= 0xdc00 && next <= 0xdfff) {
-          bytes += 4;
-          i++;
-          continue;
-        }
-      }
-      bytes += 3;
-    } else bytes += 3;
-  }
-  return bytes;
 }
 
 function safeUsdToPico(usd: unknown): bigint | null {

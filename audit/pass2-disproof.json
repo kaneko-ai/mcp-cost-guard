@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "pass": "pass2-disprover",
+  "audit_date": "2026-12-26",
+  "summary": {
+    "total_candidates": 16,
+    "confirmed_found_and_fixed": 9,
+    "confirmed_open": 0,
+    "needs_validation": 3,
+    "rejected": 4
+  },
+  "verdicts": [
+    {
+      "id": "ADV-001",
+      "verdict": "confirmed",
+      "remediation_status": "fixed",
+      "evidence": "Before fix, assigning out['__proto__'] left Object.entries(out) empty, silently dropping secret values under env.__proto__ and headers.__proto__. Fixed via Object.defineProperty(out, k, { value, enumerable: true, configurable: true, writable: true }).",
+      "regression_test": "packages/core/test/adversarial-fuzz.test.ts :: env.__proto__ secret is captured and flagged by MCG002"
+    },
+    {
+      "id": "ADV-002",
+      "verdict": "confirmed",
+      "remediation_status": "fixed",
+      "evidence": "Before fix, parseConfig compared input.length against MAX_INPUT_BYTES, allowing 700,000 3-byte UTF-8 chars (2.1 MB encoded) past the 2,000,000 limit. Fixed using browser-safe utf8ByteLength().",
+      "regression_test": "packages/core/test/adversarial-fuzz.test.ts :: parseConfig rejects multi-byte UTF-8 payload exceeding 2,000,000 bytes even when length is under cap"
+    },
+    {
+      "id": "ADV-003",
+      "verdict": "confirmed",
+      "remediation_status": "fixed",
+      "evidence": "Before fix, naive split after http:// returned 'localhost' for loopback-prefixed userinfo URLs pointing at a remote host and '[' for http://[::1]:8080/mcp. Fixed using new URL(s.url).hostname with fail-closed fallback on TypeError.",
+      "regression_test": "packages/core/test/adversarial-fuzz.test.ts :: MCG006 catches http URL userinfo loopback spoof and allows IPv6 loopback"
+    },
+    {
+      "id": "ADV-004",
+      "verdict": "confirmed",
+      "remediation_status": "fixed",
+      "evidence": "Before fix, URLs containing Basic Auth userinfo credentials (without query params or known token prefixes) passed MCG002 cleanly. Fixed by inspecting decoded URL username/password and redacting evidence.",
+      "regression_test": "packages/core/test/adversarial-fuzz.test.ts :: MCG002 flags and redacts Basic Auth credentials in URL userinfo"
+    },
+    {
+      "id": "ADV-005",
+      "verdict": "confirmed",
+      "remediation_status": "fixed",
+      "evidence": "In Node v22.23.5, Date.parse('2026-02-29') returned 1772323200000 (2026-03-01T00:00:00.000Z). Fixed via strict calendar round-trip check in isValidIsoDate().",
+      "regression_test": "packages/core/test/pricing.test.ts :: rejects calendar-invalid ISO dates, bad unit, missing cache_write, invalid verification_status, and missing as_of"
+    },
+    {
+      "id": "ADV-006",
+      "verdict": "confirmed",
+      "remediation_status": "fixed",
+      "evidence": "Schema v1 did not require unit, cache_write_per_1m_usd, as_of, or verification_status, nor reject embedded credentials in source_url. Upgraded to schema_version 2 and strict validatePricing().",
+      "regression_test": "packages/core/test/pricing.test.ts :: verifies every model has explicit unit, cache_write_per_1m_usd, as_of, and verification_status"
+    },
+    {
+      "id": "ADV-007",
+      "verdict": "confirmed",
+      "remediation_status": "fixed",
+      "evidence": "Before fix, defaultPricing was not frozen. Fixed by deep-freezing defaultPricing, defaultCatalog, and defaultData in packages/core/src/data.ts, and caching compiled rates only when deep-frozen.",
+      "regression_test": "packages/core/test/adversarial-fuzz.test.ts :: defaultPricing is deeply frozen and rejects mutation"
+    },
+    {
+      "id": "ADV-008",
+      "verdict": "confirmed",
+      "remediation_status": "fixed",
+      "evidence": "Before fix, parseNumber accepted '' and '-0', and cmdAudit compared float monthlyUsd > maxMonthly. Fixed by rejecting empty/-0 in parseNumber and evaluating --max-monthly via evaluateMonthlyBudget() in integer pico-USD.",
+      "regression_test": "packages/core/test/budget-fail-closed.test.ts :: evaluateMonthlyBudget allows exact monthly cost and blocks corrupted pricing or NaN budget"
+    },
+    {
+      "id": "ADV-009",
+      "verdict": "confirmed",
+      "remediation_status": "fixed",
+      "evidence": "Implemented McpBudgetGuard.interceptAsync which calls interceptJsonRpc() and updates spentPicoUsd synchronously prior to awaiting handler(). Verified under 20, 100, and 500 concurrent Promise.all calls.",
+      "regression_test": "packages/core/test/adversarial-fuzz.test.ts :: Promise.all burst of 500 concurrent calls never exceeds budget"
+    },
+    {
+      "id": "ADV-010",
+      "verdict": "needs_validation",
+      "remediation_status": "tracked",
+      "evidence": "3 Google models (gemini-4-carbon, gemini-4-neon, gemini-helium) remain marked verification_status: 'needs_human_verification' pending human sign-off on redirected URL, implicit caching, and 2027-01-12 cache-write transition.",
+      "tracking_doc": "audit/pricing-verification-todo.md"
+    },
+    {
+      "id": "ADV-011",
+      "verdict": "needs_validation",
+      "remediation_status": "documented",
+      "evidence": "Standard short-context rates are used consistently and disclosed in tier_note, docs, and audit/pricing-verification-todo.md. Dynamic tier switching requires request-level prompt-size classification outside current scope."
+    },
+    {
+      "id": "ADV-012",
+      "verdict": "needs_validation",
+      "remediation_status": "documented",
+      "evidence": "McpBudgetGuard provides exact atomicity within a single Node.js event loop. Distributed deployments require an external transactional store."
+    },
+    {
+      "id": "ADV-013",
+      "verdict": "rejected",
+      "remediation_status": "none",
+      "evidence": "Disproved by direct execution: compilePricingTable stores models in a ES Map (immune to Object.prototype keys) and findModel compares m.key === key strictly. All prototype-key lookups return undefined / unknown_model."
+    },
+    {
+      "id": "ADV-014",
+      "verdict": "rejected",
+      "remediation_status": "none",
+      "evidence": "Disproved by execution: stripJsonc uses a linear charCodeAt scan with no regex backtracking, and SECRET_FAST_RE plus fuzz.test.ts confirm 50,000-character pathological inputs finish far below the 2,000 ms bound."
+    },
+    {
+      "id": "ADV-015",
+      "verdict": "rejected",
+      "remediation_status": "none",
+      "evidence": "Disproved by Playwright E2E test 'security: pasted server names are escaped, not executed' at both 375x812 and 1280x800; window.__xss stays undefined and raw tags render escaped via esc()."
+    },
+    {
+      "id": "ADV-016",
+      "verdict": "rejected",
+      "remediation_status": "none",
+      "evidence": "Disproved by unit tests across all 12 models at 100,000,000 tokens per channel: BigInt pico-USD math matches exact expected integer products with zero overflow or float drift."
+    }
+  ]
+}

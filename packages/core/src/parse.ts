@@ -53,6 +53,28 @@ function jsonErrorIssue(err: unknown, text: string): ParseIssue {
   return { message: `Invalid JSON: ${msg}` };
 }
 
+/** Browser-safe UTF-8 byte length counter (no Node Buffer dependency). */
+export function utf8ByteLength(s: string): number {
+  let bytes = 0;
+  for (let i = 0; i < s.length; i++) {
+    const code = s.charCodeAt(i);
+    if (code <= 0x7f) bytes += 1;
+    else if (code <= 0x7ff) bytes += 2;
+    else if (code >= 0xd800 && code <= 0xdbff) {
+      if (i + 1 < s.length) {
+        const next = s.charCodeAt(i + 1);
+        if (next >= 0xdc00 && next <= 0xdfff) {
+          bytes += 4;
+          i++;
+          continue;
+        }
+      }
+      bytes += 3;
+    } else bytes += 3;
+  }
+  return bytes;
+}
+
 function toStringRecord(v: unknown, field: string, server: string, warnings: ParseIssue[]): Record<string, string> {
   const out: Record<string, string> = {};
   if (v === undefined || v === null) return out;
@@ -61,7 +83,15 @@ function toStringRecord(v: unknown, field: string, server: string, warnings: Par
     return out;
   }
   for (const [k, val] of Object.entries(v)) {
-    out[k] = typeof val === 'string' ? val : JSON.stringify(val);
+    const strVal = typeof val === 'string' ? val : JSON.stringify(val);
+    // Define as enumerable own property so "__proto__" neither mutates Object.prototype
+    // nor gets silently swallowed by Object.prototype.__proto__ setter (bypassing MCG002/004/005).
+    Object.defineProperty(out, k, {
+      value: strVal,
+      enumerable: true,
+      configurable: true,
+      writable: true,
+    });
   }
   return out;
 }
@@ -139,11 +169,11 @@ export function parseConfig(input: string): ParseResult {
   if (typeof input !== 'string') {
     return { ok: false, servers: [], errors: [{ message: 'Input must be a string.' }], warnings };
   }
-  if (input.length > MAX_INPUT_BYTES) {
+  if (input.length > MAX_INPUT_BYTES || (input.length * 3 > MAX_INPUT_BYTES && utf8ByteLength(input) > MAX_INPUT_BYTES)) {
     return {
       ok: false,
       servers: [],
-      errors: [{ message: `Input is larger than ${MAX_INPUT_BYTES} characters.` }],
+      errors: [{ message: `Input is larger than ${MAX_INPUT_BYTES} bytes.` }],
       warnings,
     };
   }
