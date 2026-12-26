@@ -27,16 +27,16 @@ function randomString(r: () => number, max: number): string {
 }
 
 function mutate(r: () => number, text: string): string {
-  const chars = [...text];
+  let s = text;
   const ops = 1 + Math.floor(r() * 6);
   for (let i = 0; i < ops; i++) {
-    const pos = Math.floor(r() * (chars.length + 1));
+    const pos = Math.floor(r() * (s.length + 1));
     const op = Math.floor(r() * 3);
-    if (op === 0) chars.splice(pos, 1);
-    else if (op === 1) chars.splice(pos, 0, ALPHABET[Math.floor(r() * ALPHABET.length)]);
-    else chars.splice(pos, Math.floor(r() * 20));
+    if (op === 0) s = s.slice(0, pos) + s.slice(pos + 1);
+    else if (op === 1) s = s.slice(0, pos) + ALPHABET[Math.floor(r() * ALPHABET.length)] + s.slice(pos);
+    else s = s.slice(0, pos) + s.slice(pos + Math.floor(r() * 20));
   }
-  return chars.join('');
+  return s;
 }
 
 function randomJsonValue(r: () => number, depth: number): unknown {

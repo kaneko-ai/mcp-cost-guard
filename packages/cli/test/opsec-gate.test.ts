@@ -98,4 +98,57 @@ describe('OPSEC gate detects leaks (self-test)', () => {
     const r = run(d);
     expect(r.code).toBe(0);
   });
+
+  it.each([
+    ['cross brand hyphen 5', 'see ' + b64('c2l0ZS1mYWN0b3J5') + '\n'],
+    ['cross brand hyphen 6', 'see ' + b64('cGVzdC1xdW90ZQ==') + '\n'],
+    ['cross brand word token', 'sold on ' + b64('Ym9vdGg=') + ' today\n'],
+  ])('flags %s', (_name, content) => {
+    const r = run(repoWith({ 'leak.txt': content }));
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('[banned-token]');
+  });
+
+  it('exempts GitHub web PR merge author/subject while scanning merge body fail-closed', () => {
+    const d = repoWith({ 'a.md': 'clean\n' });
+    const cleanEnv = {
+      ...process.env,
+      GIT_AUTHOR_NAME: 'MCP Cost Guard',
+      GIT_AUTHOR_EMAIL: 'bot@example.com',
+      GIT_COMMITTER_NAME: 'MCP Cost Guard',
+      GIT_COMMITTER_EMAIL: 'bot@example.com',
+    };
+    execFileSync('git', ['add', 'a.md'], { cwd: d });
+    execFileSync('git', ['commit', '-q', '-m', 'feat: base'], { cwd: d, env: cleanEnv });
+    const baseSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: d, encoding: 'utf8' }).trim();
+    execFileSync('git', ['checkout', '-q', '-b', 'topic'], { cwd: d });
+    writeFileSync(join(d, 'b.md'), 'clean topic\n');
+    execFileSync('git', ['add', 'b.md'], { cwd: d });
+    execFileSync('git', ['commit', '-q', '-m', 'feat: topic'], { cwd: d, env: cleanEnv });
+    execFileSync('git', ['checkout', '-q', '-B', 'main', baseSha], { cwd: d });
+    const mergeEnv = {
+      ...process.env,
+      GIT_AUTHOR_NAME: b64('QWlUb29sTGFi'),
+      GIT_AUTHOR_EMAIL: 'bot@example.com',
+      GIT_COMMITTER_NAME: 'GitHub',
+      GIT_COMMITTER_EMAIL: 'noreply' + '@' + 'github.com',
+    };
+    const owner = b64('a2FuZWtv') + '-ai';
+    execFileSync('git', ['merge', '-q', '--no-ff', '-m', `Merge pull request #1 from ${owner}/feat/topic`, 'topic'], {
+      cwd: d,
+      env: mergeEnv,
+    });
+    expect(run(d).code).toBe(0);
+
+    // Body leak inside a GitHub web PR merge commit MUST still fail.
+    execFileSync('git', ['reset', '-q', '--hard', baseSha], { cwd: d });
+    execFileSync(
+      'git',
+      ['merge', '-q', '--no-ff', '-m', `Merge pull request #2 from ${owner}/feat/topic`, '-m', `leaked ${b64('c2lsaWNvbmJlbmNo')}`, 'topic'],
+      { cwd: d, env: mergeEnv },
+    );
+    const bad = run(d);
+    expect(bad.code).toBe(1);
+    expect(bad.out).toContain('[banned-token]');
+  });
 });

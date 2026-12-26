@@ -1,0 +1,67 @@
+{
+  "mcpServers": {
+    "minimal-fs": {
+      "command": "npx",
+      "args": [
+        "@modelcontextprotocol/server-filesystem@1.0.0",
+        "~/code/app"
+      ],
+      "tools": [
+        {
+          "name": "read_file",
+          "description": "Read UTF-8 text contents from a file inside the allowed project workspace directory.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Relative path to the target file inside the workspace root."
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "write_file",
+          "description": "Create or overwrite a UTF-8 text file inside the allowed project workspace directory.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Relative path to write inside the workspace root."
+              },
+              "content": {
+                "type": "string",
+                "description": "Full text content to persist to disk."
+              }
+            },
+            "required": [
+              "path",
+              "content"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "list_directory",
+          "description": "List direct files and subdirectories for a workspace directory path.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Relative directory path to inspect.",
+                "default": "."
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      ]
+    }
+  }
+}

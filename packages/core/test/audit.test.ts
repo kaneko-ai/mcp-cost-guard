@@ -92,8 +92,20 @@ describe('redundancy', () => {
 });
 
 describe('audit on presets', () => {
-  it('there are exactly three presets', () => {
-    expect(PRESETS.map((p) => p.id)).toEqual(['bloated', 'lean', 'risky']);
+  it('includes 3 measured tools/list presets plus 3 config presets', () => {
+    expect(PRESETS.map((p) => p.id)).toEqual(['minimal-3', 'ide-12', 'bloated-40', 'lean', 'bloated', 'risky']);
+    const r3 = audit(getPreset('minimal-3')!.text, OPTS, defaultData);
+    const r12 = audit(getPreset('ide-12')!.text, OPTS, defaultData);
+    const r40 = audit(getPreset('bloated-40')!.text, OPTS, defaultData);
+    expect(r3.sizes[0].basis).toBe('exact-tools');
+    expect(r12.sizes[0].basis).toBe('exact-tools');
+    expect(r40.sizes[0].basis).toBe('exact-tools');
+    expect([r3.totals.tools, r12.totals.tools, r40.totals.tools]).toEqual([3, 12, 40]);
+    expect(r3.cost!.monthlyUsd).toBeLessThan(r12.cost!.monthlyUsd);
+    expect(r12.cost!.monthlyUsd).toBeLessThan(r40.cost!.monthlyUsd);
+    expect(r3.findings).toEqual([]);
+    expect(r12.findings).toEqual([]);
+    expect(r40.findings).toEqual([]);
   });
 
   it('bloated preset: 12 servers, overlap groups, >40 tools, savings > 0', () => {

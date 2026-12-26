@@ -23,14 +23,23 @@ const BANNED_TOKENS = [
   'YWl0b29sbGFi', // brand 4 variant
   'bW9uZXlmb3J3YXJk', // external brand 1
   'eHNlcnZlcg==', // external brand 2
+  'c2l0ZS1mYWN0b3J5', // cross brand 5 (hyphen)
+  'c2l0ZV9mYWN0b3J5', // cross brand 5 (underscore)
+  'cGVzdC1xdW90ZQ==', // cross brand 6 (hyphen)
+  'cGVzdF9xdW90ZQ==', // cross brand 6 (underscore)
   'a2FuZWtv', // personal name
   'b3JjaWQ=', // researcher id
   'dW5pdmVyc2l0eQ==', // affiliation
   'TUlUTkM=', // banned license id
 ].map(b64);
 
+const BANNED_WORD_TOKENS = [
+  'Ym9vdGg=', // cross brand word-boundary token
+].map(b64);
+
 const RULES = [
   ...BANNED_TOKENS.map((t) => ({ id: 'banned-token', re: new RegExp(esc(t), 'i') })),
+  ...BANNED_WORD_TOKENS.map((t) => ({ id: 'banned-token', re: new RegExp(`\\b${esc(t)}\\b`, 'i') })),
   { id: 'banned-model-ref', re: new RegExp(b64('Z2VtbWE=') + '[\\s_-]*4', 'i') },
   { id: 'local-path', re: new RegExp(esc('/' + 'Users/')) },
   { id: 'local-path', re: new RegExp(esc('C:\\' + 'Users\\'), 'i') },
@@ -47,6 +56,7 @@ const EMAIL_ALLOW = [/@example\.(com|org|net|internal|dev)\b/i];
 const SKIP_FILES = new Set(['package-lock.json']);
 const BINARY = /\.(png|jpe?g|gif|webp|ico|woff2?|ttf|zip|gz|bundle|pdf)$/i;
 const SYNTHETIC_PR_MERGE_RE = /^Merge [0-9a-f]{40} into [0-9a-f]{40}$/;
+const GITHUB_WEB_PR_MERGE_RE = /^Merge pull request #\d+ from \S+$/;
 
 function isMissingOrDirError(err) {
   const code = err && typeof err === 'object' ? err.code : undefined;
@@ -79,6 +89,16 @@ function isSyntheticGitHubPrMerge(parents, committerName, committerEmail, subjec
     committerEmail === GITHUB_NOREPLY_EMAIL &&
     SYNTHETIC_PR_MERGE_RE.test(subject.trim()) &&
     body.trim() === ''
+  );
+}
+
+function isGitHubWebPrMerge(parents, committerName, committerEmail, subject) {
+  const parentList = parents.trim().split(/\s+/).filter(Boolean);
+  return (
+    parentList.length === 2 &&
+    committerName === 'GitHub' &&
+    committerEmail === GITHUB_NOREPLY_EMAIL &&
+    GITHUB_WEB_PR_MERGE_RE.test(subject.trim())
   );
 }
 
@@ -117,7 +137,8 @@ try {
 }
 
 // Commit metadata: author names, committer names, and messages.
-// Skip only GitHub's synthetic PR merge preview commit (refs/pull/<n>/merge).
+// Skip GitHub synthetic PR merge previews; for GitHub web UI PR merge commits,
+// skip only authorName/committerName/subject while still scanning body fail-closed.
 if (hasGitHead()) {
   const rawLog = execSync('git log --format=%H%x1f%P%x1f%an%x1f%cn%x1f%ce%x1f%s%x1f%b%x1e', { encoding: 'utf8' });
   const records = rawLog.split('\x1e');
@@ -129,7 +150,9 @@ if (hasGitHead()) {
     if (isSyntheticGitHubPrMerge(parents, committerName, committerEmail, subject, body)) {
       continue;
     }
-    const payload = [authorName, committerName, subject, body].join('\n');
+    const payload = isGitHubWebPrMerge(parents, committerName, committerEmail, subject)
+      ? body
+      : [authorName, committerName, subject, body].join('\n');
     for (const r of RULES.filter((x) => x.id !== 'email')) {
       const m = r.re.exec(payload);
       if (m) hits.push(`git log ${sha.slice(0, 7)}  [${r.id}]  ${m[0]}`);

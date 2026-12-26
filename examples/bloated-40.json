@@ -1,0 +1,3993 @@
+{
+  "mcpServers": {
+    "enterprise-all-in-one": {
+      "command": "npx",
+      "args": [
+        "@mcp/enterprise-suite@2.1.0",
+        "~/code/app"
+      ],
+      "tools": [
+        {
+          "name": "repo_get_metadata",
+          "description": "[Git repository] Retrieve repository settings, default branch, visibility, topics, license metadata, and branch protection status. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repository": {
+                "type": "string",
+                "description": "Full owner/name repository identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "summary",
+                  "full",
+                  "security"
+                ],
+                "default": "summary",
+                "description": "Execution or filtering mode for repo_get_metadata."
+              },
+              "includeTopics": {
+                "type": "boolean",
+                "description": "Include topic tags."
+              },
+              "includeLanguages": {
+                "type": "boolean",
+                "description": "Include language byte distribution."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "repository"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "repo_list_branches",
+          "description": "[Git repository] List repository branches with HEAD commit metadata, protection rules, and ahead/behind comparison against base branch. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repository": {
+                "type": "string",
+                "description": "Full owner/name repository identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "protected",
+                  "stale"
+                ],
+                "default": "all",
+                "description": "Execution or filtering mode for repo_list_branches."
+              },
+              "baseBranch": {
+                "type": "string",
+                "description": "Reference branch for divergence counts."
+              },
+              "searchPrefix": {
+                "type": "string",
+                "description": "Filter branch names by prefix."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "repository"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "repo_search_code",
+          "description": "[Git repository] Search source code across repository branches with path, language, filename, and symbol filters plus snippet previews. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "Structured search query expression."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "indexed",
+                  "regex",
+                  "literal"
+                ],
+                "default": "indexed",
+                "description": "Execution or filtering mode for repo_search_code."
+              },
+              "language": {
+                "type": "string",
+                "description": "Restrict matches to a source language."
+              },
+              "pathPrefix": {
+                "type": "string",
+                "description": "Restrict matches to a directory prefix."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "repo_get_file_contents",
+          "description": "[Git repository] Fetch file contents or directory listings at an explicit branch, tag, or commit SHA with optional byte-range truncation. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Repository-relative file or directory path."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "utf8",
+                  "base64",
+                  "raw"
+                ],
+                "default": "utf8",
+                "description": "Execution or filtering mode for repo_get_file_contents."
+              },
+              "ref": {
+                "type": "string",
+                "description": "Branch, tag, or commit SHA reference."
+              },
+              "maxBytes": {
+                "type": "integer",
+                "description": "Maximum response payload size in bytes."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "repo_create_branch",
+          "description": "[Git repository] Create a new remote branch starting from an existing branch, tag, or immutable commit SHA after validating naming rules. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "branchName": {
+                "type": "string",
+                "description": "Target branch name to create."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "feature",
+                  "fix",
+                  "release",
+                  "chore"
+                ],
+                "default": "feature",
+                "description": "Execution or filtering mode for repo_create_branch."
+              },
+              "sourceRef": {
+                "type": "string",
+                "description": "Source ref or commit SHA."
+              },
+              "dryRun": {
+                "type": "boolean",
+                "description": "Validate without creating the branch."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "branchName"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "pr_list_requests",
+          "description": "[Pull requests] List pull requests filtered by state, author, reviewer, label, milestone, base branch, and CI check conclusion. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repository": {
+                "type": "string",
+                "description": "Full owner/name repository identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "closed",
+                  "merged",
+                  "draft",
+                  "all"
+                ],
+                "default": "open",
+                "description": "Execution or filtering mode for pr_list_requests."
+              },
+              "reviewer": {
+                "type": "string",
+                "description": "Filter by requested reviewer handle."
+              },
+              "baseBranch": {
+                "type": "string",
+                "description": "Filter by target base branch."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "repository"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "pr_get_details",
+          "description": "[Pull requests] Retrieve pull request metadata, body, changed-file summary, review decisions, mergeability flags, and active check runs. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "pullNumber": {
+                "type": "string",
+                "description": "Numeric pull request identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "standard",
+                  "audit"
+                ],
+                "default": "compact",
+                "description": "Execution or filtering mode for pr_get_details."
+              },
+              "includeFiles": {
+                "type": "boolean",
+                "description": "Include changed file diffstat list."
+              },
+              "includeChecks": {
+                "type": "boolean",
+                "description": "Include CI status checks summary."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "pullNumber"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "pr_create_request",
+          "description": "[Pull requests] Open a new draft or ready pull request with labels, reviewers, assignees, milestone linkage, and issue references. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Pull request title following repository conventions."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "draft",
+                  "ready",
+                  "backport"
+                ],
+                "default": "draft",
+                "description": "Execution or filtering mode for pr_create_request."
+              },
+              "headBranch": {
+                "type": "string",
+                "description": "Source branch containing commits."
+              },
+              "baseBranch": {
+                "type": "string",
+                "description": "Target branch to merge into."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "title"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "pr_submit_review",
+          "description": "[Pull requests] Submit an approve, request-changes, or comment review with optional inline file/line annotations mapped to the PR diff. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "pullNumber": {
+                "type": "string",
+                "description": "Numeric pull request identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "COMMENT",
+                  "APPROVE",
+                  "REQUEST_CHANGES"
+                ],
+                "default": "COMMENT",
+                "description": "Execution or filtering mode for pr_submit_review."
+              },
+              "body": {
+                "type": "string",
+                "description": "Top-level markdown review summary."
+              },
+              "commitSha": {
+                "type": "string",
+                "description": "Exact commit SHA being reviewed."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "pullNumber"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "issue_list_items",
+          "description": "[Issue tracker] Query repository issues by lifecycle state, assignee, labels, creator, updated timestamp window, and priority field. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "repository": {
+                "type": "string",
+                "description": "Full owner/name repository identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "closed",
+                  "triage",
+                  "all"
+                ],
+                "default": "open",
+                "description": "Execution or filtering mode for issue_list_items."
+              },
+              "labelCsv": {
+                "type": "string",
+                "description": "Comma-separated required label names."
+              },
+              "sinceIso": {
+                "type": "string",
+                "description": "ISO-8601 lower bound for updated_at."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "repository"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "issue_create_item",
+          "description": "[Issue tracker] Create a structured issue record with markdown body, labels, assignees, linked project board item, and severity metadata. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Concise issue summary title."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "bug",
+                  "enhancement",
+                  "security",
+                  "docs"
+                ],
+                "default": "bug",
+                "description": "Execution or filtering mode for issue_create_item."
+              },
+              "body": {
+                "type": "string",
+                "description": "Detailed reproduction or specification markdown."
+              },
+              "milestoneId": {
+                "type": "integer",
+                "description": "Optional numeric milestone ID."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "title"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "issue_update_item",
+          "description": "[Issue tracker] Update issue title, description, labels, assignees, lifecycle state, or duplicate reference with optimistic version guard. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "issueNumber": {
+                "type": "string",
+                "description": "Numeric issue identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "open",
+                  "closed",
+                  "not_planned",
+                  "completed"
+                ],
+                "default": "open",
+                "description": "Execution or filtering mode for issue_update_item."
+              },
+              "addLabels": {
+                "type": "string",
+                "description": "Comma-separated labels to attach."
+              },
+              "reason": {
+                "type": "string",
+                "description": "Audit note describing the change."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "issueNumber"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "ci_list_workflow_runs",
+          "description": "[CI workflows] List recent CI workflow executions with trigger event, branch, commit SHA, duration, conclusion, and artifact counts. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "workflowId": {
+                "type": "string",
+                "description": "Workflow filename or numeric identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "success",
+                  "failure",
+                  "in_progress",
+                  "cancelled"
+                ],
+                "default": "all",
+                "description": "Execution or filtering mode for ci_list_workflow_runs."
+              },
+              "branch": {
+                "type": "string",
+                "description": "Filter executions by git branch."
+              },
+              "event": {
+                "type": "string",
+                "description": "Filter by trigger event such as pull_request."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "workflowId"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "ci_fetch_job_logs",
+          "description": "[CI workflows] Download and filter step-level logs for a CI job with tail truncation, ANSI stripping, and error-line highlighting. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "jobId": {
+                "type": "string",
+                "description": "Numeric CI job run identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "errors_only",
+                  "tail",
+                  "full_step"
+                ],
+                "default": "errors_only",
+                "description": "Execution or filtering mode for ci_fetch_job_logs."
+              },
+              "tailLines": {
+                "type": "integer",
+                "description": "Maximum lines returned from end of log."
+              },
+              "stripAnsi": {
+                "type": "boolean",
+                "description": "Remove terminal ANSI escape sequences."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "jobId"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "browser_navigate_url",
+          "description": "[Browser automation] Navigate the active browser tab to a validated target URL while waiting for the requested document lifecycle condition. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "description": "Target http or https URL to open."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "load",
+                  "domcontentloaded",
+                  "networkidle"
+                ],
+                "default": "load",
+                "description": "Execution or filtering mode for browser_navigate_url."
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "description": "Navigation timeout in milliseconds."
+              },
+              "waitForSelector": {
+                "type": "string",
+                "description": "Optional CSS selector to await."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "url"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "browser_click_element",
+          "description": "[Browser automation] Locate a DOM element via CSS, role, or test-id selector, scroll into view, verify actionability, and dispatch pointer click. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "selector": {
+                "type": "string",
+                "description": "Playwright-compatible element selector."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "left",
+                  "right",
+                  "middle",
+                  "double"
+                ],
+                "default": "left",
+                "description": "Execution or filtering mode for browser_click_element."
+              },
+              "force": {
+                "type": "boolean",
+                "description": "Bypass visibility/stability actionability checks."
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "description": "Element lookup timeout in milliseconds."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "selector"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "browser_fill_input",
+          "description": "[Browser automation] Clear and fill text inputs, textareas, or contenteditable fields with keyboard events and optional form submission trigger. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "selector": {
+                "type": "string",
+                "description": "Target input element selector."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "fill",
+                  "type",
+                  "paste"
+                ],
+                "default": "fill",
+                "description": "Execution or filtering mode for browser_fill_input."
+              },
+              "value": {
+                "type": "string",
+                "description": "Text value entered into the field."
+              },
+              "pressEnter": {
+                "type": "boolean",
+                "description": "Dispatch Enter key after entering text."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "selector"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "browser_select_option",
+          "description": "[Browser automation] Select one or more options on a native select control or accessible listbox widget by value, label, or index position. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "selector": {
+                "type": "string",
+                "description": "Target select or listbox selector."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "value",
+                  "label",
+                  "index"
+                ],
+                "default": "value",
+                "description": "Execution or filtering mode for browser_select_option."
+              },
+              "optionValue": {
+                "type": "string",
+                "description": "Option value, label, or index string."
+              },
+              "expectChangeEvent": {
+                "type": "boolean",
+                "description": "Wait for change event completion."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "selector"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "browser_capture_screenshot",
+          "description": "[Browser automation] Capture a viewport, full-page, or element-clipped screenshot in PNG or JPEG format with optional mask selectors. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "format": {
+                "type": "string",
+                "description": "Output raster encoding format."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "png",
+                  "jpeg",
+                  "webp"
+                ],
+                "default": "png",
+                "description": "Execution or filtering mode for browser_capture_screenshot."
+              },
+              "fullPage": {
+                "type": "boolean",
+                "description": "Capture full scrollable document height."
+              },
+              "clipSelector": {
+                "type": "string",
+                "description": "Optional CSS selector bounding clip box."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "format"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "browser_snapshot_a11y",
+          "description": "[Browser automation] Serialize the current page accessibility tree with ARIA roles, accessible names, states, and stable interaction handles. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "scopeSelector": {
+                "type": "string",
+                "description": "Optional root CSS selector limiting snapshot."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "interactive",
+                  "full",
+                  "compact"
+                ],
+                "default": "interactive",
+                "description": "Execution or filtering mode for browser_snapshot_a11y."
+              },
+              "includeHidden": {
+                "type": "boolean",
+                "description": "Include nodes hidden from assistive tech."
+              },
+              "maxDepth": {
+                "type": "integer",
+                "description": "Maximum accessibility tree depth."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "scopeSelector"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "browser_read_console",
+          "description": "[Browser automation] Return buffered browser console messages and uncaught page errors filtered by severity, source URL, and timestamp. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "level": {
+                "type": "string",
+                "description": "Minimum console log severity threshold."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "error",
+                  "warning",
+                  "info",
+                  "debug",
+                  "all"
+                ],
+                "default": "error",
+                "description": "Execution or filtering mode for browser_read_console."
+              },
+              "clearAfterRead": {
+                "type": "boolean",
+                "description": "Drain buffered entries after returning."
+              },
+              "sinceSequence": {
+                "type": "integer",
+                "description": "Only entries after this sequence number."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "level"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "browser_inspect_network",
+          "description": "[Browser automation] Inspect captured network requests, HTTP status codes, timing phases, response sizes, and initiator headers for the tab. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "urlPattern": {
+                "type": "string",
+                "description": "Substring or glob filter for request URLs."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "failed",
+                  "xhr_fetch",
+                  "document"
+                ],
+                "default": "all",
+                "description": "Execution or filtering mode for browser_inspect_network."
+              },
+              "includeHeaders": {
+                "type": "boolean",
+                "description": "Include sanitized request/response headers."
+              },
+              "maxEntries": {
+                "type": "integer",
+                "description": "Maximum network records returned."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "urlPattern"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "browser_evaluate_script",
+          "description": "[Browser automation] Execute a sandboxed read-only JavaScript expression inside the active page context and serialize the JSON result safely. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "expression": {
+                "type": "string",
+                "description": "JavaScript expression or arrow function source."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "json",
+                  "text",
+                  "count"
+                ],
+                "default": "json",
+                "description": "Execution or filtering mode for browser_evaluate_script."
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "description": "Evaluation timeout in milliseconds."
+              },
+              "frameSelector": {
+                "type": "string",
+                "description": "Optional iframe selector target."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "expression"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "browser_resize_viewport",
+          "description": "[Browser automation] Adjust browser viewport width, height, device scale factor, and color scheme media emulation for responsive layout checks. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "preset": {
+                "type": "string",
+                "description": "Named device viewport or custom mode."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "mobile_375",
+                  "mobile_390",
+                  "tablet_768",
+                  "desktop_1280",
+                  "custom"
+                ],
+                "default": "mobile_375",
+                "description": "Execution or filtering mode for browser_resize_viewport."
+              },
+              "width": {
+                "type": "integer",
+                "description": "Custom viewport width in CSS pixels."
+              },
+              "height": {
+                "type": "integer",
+                "description": "Custom viewport height in CSS pixels."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "preset"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "db_list_schemas",
+          "description": "[Database admin] Enumerate accessible database schemas and namespaces with owner metadata, table counts, and approximate disk footprint. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "connectionAlias": {
+                "type": "string",
+                "description": "Configured read-only or admin connection alias."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "user",
+                  "system",
+                  "all"
+                ],
+                "default": "user",
+                "description": "Execution or filtering mode for db_list_schemas."
+              },
+              "includeSizes": {
+                "type": "boolean",
+                "description": "Estimate relation storage bytes."
+              },
+              "nameLike": {
+                "type": "string",
+                "description": "SQL ILIKE pattern filter."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "connectionAlias"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "db_describe_table",
+          "description": "[Database admin] Inspect column definitions, nullability, defaults, primary keys, foreign key constraints, indexes, and row estimates. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "tableName": {
+                "type": "string",
+                "description": "Schema-qualified relation name."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "columns",
+                  "constraints",
+                  "indexes",
+                  "full"
+                ],
+                "default": "columns",
+                "description": "Execution or filtering mode for db_describe_table."
+              },
+              "includeComments": {
+                "type": "boolean",
+                "description": "Return column and table comments."
+              },
+              "sampleStats": {
+                "type": "boolean",
+                "description": "Include planner cardinality stats."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "tableName"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "db_run_readonly_query",
+          "description": "[Database admin] Execute a parameterized read-only SQL query inside a transaction with statement timeout, row limit, and JSON serialization. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "sql": {
+                "type": "string",
+                "description": "Parameterized SELECT or WITH SQL statement."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "rows",
+                  "columnar",
+                  "summary"
+                ],
+                "default": "rows",
+                "description": "Execution or filtering mode for db_run_readonly_query."
+              },
+              "rowLimit": {
+                "type": "integer",
+                "description": "Maximum result rows returned."
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "description": "Database statement timeout in ms."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "sql"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "db_explain_plan",
+          "description": "[Database admin] Generate a planner EXPLAIN output (optionally with ANALYZE buffers) for diagnosing sequential scans and slow join strategies. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "sql": {
+                "type": "string",
+                "description": "SQL statement to inspect with EXPLAIN."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "text",
+                  "json",
+                  "yaml"
+                ],
+                "default": "text",
+                "description": "Execution or filtering mode for db_explain_plan."
+              },
+              "analyze": {
+                "type": "boolean",
+                "description": "Execute query to capture actual timings."
+              },
+              "buffers": {
+                "type": "boolean",
+                "description": "Include shared/temp buffer hit counters."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "sql"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "db_list_migrations",
+          "description": "[Database admin] List applied and pending schema migration files with checksums, execution durations, and lock status indicators. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "environment": {
+                "type": "string",
+                "description": "Target database environment name."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "applied",
+                  "pending",
+                  "failed"
+                ],
+                "default": "all",
+                "description": "Execution or filtering mode for db_list_migrations."
+              },
+              "sinceVersion": {
+                "type": "string",
+                "description": "Filter migrations newer than version."
+              },
+              "verifyChecksums": {
+                "type": "boolean",
+                "description": "Check SHA-256 drift against disk."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "environment"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "db_check_slow_queries",
+          "description": "[Database admin] Read normalized query digest statistics ranked by total time, mean latency, call frequency, or rows examined. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "sortBy": {
+                "type": "string",
+                "description": "Ranking metric for slow query digests."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "total_time",
+                  "mean_time",
+                  "calls",
+                  "rows_read"
+                ],
+                "default": "total_time",
+                "description": "Execution or filtering mode for db_check_slow_queries."
+              },
+              "windowMinutes": {
+                "type": "integer",
+                "description": "Observation window length in minutes."
+              },
+              "minCalls": {
+                "type": "integer",
+                "description": "Ignore digests below this call count."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "sortBy"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "db_inspect_locks",
+          "description": "[Database admin] Show active transaction locks, blocking PIDs, lock acquisition modes, wait durations, and truncated statement previews. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "blocked_only",
+                  "exclusive",
+                  "all"
+                ],
+                "default": "blocked_only",
+                "description": "Execution or filtering mode for db_inspect_locks."
+              },
+              "minWaitSeconds": {
+                "type": "integer",
+                "description": "Only return waits exceeding threshold."
+              },
+              "includeIdle": {
+                "type": "boolean",
+                "description": "Include idle-in-transaction sessions."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "mode"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "db_sample_rows",
+          "description": "[Database admin] Fetch a bounded sample of table rows with automatic column redaction for email, token, and secret-like field names. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "tableName": {
+                "type": "string",
+                "description": "Schema-qualified target relation name."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "head",
+                  "random",
+                  "recent"
+                ],
+                "default": "head",
+                "description": "Execution or filtering mode for db_sample_rows."
+              },
+              "limit": {
+                "type": "integer",
+                "description": "Number of sample rows (max 50)."
+              },
+              "redactPii": {
+                "type": "boolean",
+                "description": "Mask sensitive-looking string fields."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "tableName"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "docs_search_pages",
+          "description": "[Workspace docs] Full-text search across internal engineering docs, RFCs, runbooks, and release notes with space and author filters. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "Search keywords or quoted phrase."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "relevance",
+                  "updated_desc",
+                  "created_desc"
+                ],
+                "default": "relevance",
+                "description": "Execution or filtering mode for docs_search_pages."
+              },
+              "spaceKey": {
+                "type": "string",
+                "description": "Restrict results to a workspace space."
+              },
+              "archived": {
+                "type": "boolean",
+                "description": "Include archived historical documents."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "docs_get_page",
+          "description": "[Workspace docs] Fetch a workspace document in normalized markdown along with version number, frontmatter properties, and child links. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "pageId": {
+                "type": "string",
+                "description": "Opaque workspace document identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "markdown",
+                  "outline",
+                  "metadata"
+                ],
+                "default": "markdown",
+                "description": "Execution or filtering mode for docs_get_page."
+              },
+              "version": {
+                "type": "integer",
+                "description": "Optional historical revision number."
+              },
+              "includeComments": {
+                "type": "boolean",
+                "description": "Include inline review comments."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "pageId"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "docs_create_page",
+          "description": "[Workspace docs] Create a new markdown document under a parent folder or space with template metadata, tags, and editor permissions. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Document heading title."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "rfc",
+                  "runbook",
+                  "spec",
+                  "note"
+                ],
+                "default": "rfc",
+                "description": "Execution or filtering mode for docs_create_page."
+              },
+              "parentId": {
+                "type": "string",
+                "description": "Parent page or folder identifier."
+              },
+              "tagsCsv": {
+                "type": "string",
+                "description": "Comma-separated classification tags."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "title"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "docs_append_block",
+          "description": "[Workspace docs] Append structured markdown sections, checklist items, or changelog tables to an existing document with revision check. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "pageId": {
+                "type": "string",
+                "description": "Target document identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "end",
+                  "after_heading",
+                  "before_heading"
+                ],
+                "default": "end",
+                "description": "Execution or filtering mode for docs_append_block."
+              },
+              "headingAnchor": {
+                "type": "string",
+                "description": "Target section anchor slug."
+              },
+              "expectedVersion": {
+                "type": "integer",
+                "description": "Optimistic concurrency version token."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "pageId"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "ticket_search_board",
+          "description": "[Project tickets] Search kanban or sprint tickets filtered by team, status column, assignee, cycle, priority, and blocked dependency state. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "teamKey": {
+                "type": "string",
+                "description": "Short team key identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "backlog",
+                  "todo",
+                  "in_progress",
+                  "in_review",
+                  "done"
+                ],
+                "default": "backlog",
+                "description": "Execution or filtering mode for ticket_search_board."
+              },
+              "assignee": {
+                "type": "string",
+                "description": "Filter tickets assigned to this handle."
+              },
+              "cycleId": {
+                "type": "string",
+                "description": "Restrict search to a sprint cycle ID."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "teamKey"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "ticket_create_task",
+          "description": "[Project tickets] Create a tracked engineering task linked to an epic, estimate points, due date, labels, and acceptance criteria bullets. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string",
+                "description": "Short imperative task title."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "urgent",
+                  "high",
+                  "medium",
+                  "low"
+                ],
+                "default": "urgent",
+                "description": "Execution or filtering mode for ticket_create_task."
+              },
+              "epicId": {
+                "type": "string",
+                "description": "Optional parent epic identifier."
+              },
+              "estimatePoints": {
+                "type": "integer",
+                "description": "Relative effort estimate."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "title"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "ticket_transition_state",
+          "description": "[Project tickets] Move an existing ticket to a new workflow state while verifying required fields and posting an optional handoff comment. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "ticketId": {
+                "type": "string",
+                "description": "Canonical ticket key (e.g. ENG-123)."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "triage",
+                  "ready",
+                  "in_progress",
+                  "review",
+                  "done",
+                  "cancelled"
+                ],
+                "default": "triage",
+                "description": "Execution or filtering mode for ticket_transition_state."
+              },
+              "comment": {
+                "type": "string",
+                "description": "Optional workflow transition note."
+              },
+              "notifyWatchers": {
+                "type": "boolean",
+                "description": "Trigger watcher notifications."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "ticketId"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "calendar_list_events",
+          "description": "[Workspace docs] List scheduled engineering meetings, incident reviews, and release freezes inside a bounded UTC timestamp interval. Always validates tenant scope, audit tags, pagination cursors, and structured error envelopes before returning normalized JSON records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "calendarId": {
+                "type": "string",
+                "description": "Calendar identifier or team alias."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "agenda",
+                  "conflicts",
+                  "free_busy"
+                ],
+                "default": "agenda",
+                "description": "Execution or filtering mode for calendar_list_events."
+              },
+              "startIso": {
+                "type": "string",
+                "description": "Inclusive ISO-8601 UTC start timestamp."
+              },
+              "endIso": {
+                "type": "string",
+                "description": "Exclusive ISO-8601 UTC end timestamp."
+              },
+              "filter": {
+                "type": "object",
+                "description": "Optional compound filtering criteria applied server-side before pagination.",
+                "properties": {
+                  "tags": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "description": "Match entries carrying all supplied labels."
+                  },
+                  "updatedAfter": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC lower bound timestamp."
+                  },
+                  "updatedBefore": {
+                    "type": "string",
+                    "description": "ISO-8601 UTC upper bound timestamp."
+                  },
+                  "includeArchived": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "Include soft-deleted or archived items."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "pagination": {
+                "type": "object",
+                "description": "Cursor-based pagination parameters controlling response slice size.",
+                "properties": {
+                  "cursor": {
+                    "type": "string",
+                    "description": "Opaque continuation cursor from the previous response."
+                  },
+                  "limit": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100,
+                    "default": 25,
+                    "description": "Maximum records per page."
+                  },
+                  "sortDirection": {
+                    "type": "string",
+                    "enum": [
+                      "asc",
+                      "desc"
+                    ],
+                    "default": "desc",
+                    "description": "Result ordering direction."
+                  }
+                },
+                "additionalProperties": false
+              },
+              "responseFormat": {
+                "type": "string",
+                "enum": [
+                  "concise",
+                  "detailed",
+                  "raw"
+                ],
+                "default": "concise",
+                "description": "Controls verbosity and nested metadata expansion in the tool result payload."
+              }
+            },
+            "required": [
+              "calendarId"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    }
+  }
+}

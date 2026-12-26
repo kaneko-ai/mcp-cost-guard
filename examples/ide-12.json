@@ -1,0 +1,422 @@
+{
+  "mcpServers": {
+    "ide-workspace": {
+      "command": "npx",
+      "args": [
+        "@mcp/ide-workspace-server@1.4.2",
+        "~/code/app"
+      ],
+      "tools": [
+        {
+          "name": "read_file",
+          "description": "Read UTF-8 text contents from a project file, optionally limited to an inclusive 1-based line range with line numbers.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Workspace-relative file path to read."
+              },
+              "startLine": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "First 1-based line number to return."
+              },
+              "endLine": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Last 1-based line number to return."
+              },
+              "includeLineNumbers": {
+                "type": "boolean",
+                "default": true,
+                "description": "Prefix returned lines with line numbers."
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "edit_file",
+          "description": "Apply an exact string replacement patch to an existing workspace file and return the unified diff summary.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Workspace-relative file path to modify."
+              },
+              "targetText": {
+                "type": "string",
+                "description": "Exact contiguous substring expected in the file."
+              },
+              "replacementText": {
+                "type": "string",
+                "description": "Replacement text inserted in place of targetText."
+              },
+              "allowMultiple": {
+                "type": "boolean",
+                "default": false,
+                "description": "Replace every exact match instead of failing on ambiguity."
+              }
+            },
+            "required": [
+              "path",
+              "targetText",
+              "replacementText"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "write_file",
+          "description": "Create a new file or atomically replace an existing file in the workspace directory, creating parent directories if requested.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Workspace-relative destination path."
+              },
+              "content": {
+                "type": "string",
+                "description": "Complete UTF-8 content to write."
+              },
+              "createParents": {
+                "type": "boolean",
+                "default": true,
+                "description": "Create missing parent directories automatically."
+              },
+              "overwrite": {
+                "type": "boolean",
+                "default": false,
+                "description": "Allow replacing an existing file at path."
+              }
+            },
+            "required": [
+              "path",
+              "content"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "list_directory",
+          "description": "List files and subdirectories with optional recursion depth, hidden file visibility, and glob exclusions.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "default": ".",
+                "description": "Relative directory path to inspect."
+              },
+              "depth": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5,
+                "default": 1,
+                "description": "Maximum directory traversal depth."
+              },
+              "includeHidden": {
+                "type": "boolean",
+                "default": false,
+                "description": "Include dotfiles and dot-directories."
+              },
+              "excludeGlobs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Glob patterns omitted from results."
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "search_text",
+          "description": "Run a ripgrep-backed regex or literal search across workspace files and return matching lines with context.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "Literal text or regular expression pattern to search for."
+              },
+              "path": {
+                "type": "string",
+                "default": ".",
+                "description": "Subdirectory or file path scope."
+              },
+              "isRegex": {
+                "type": "boolean",
+                "default": false,
+                "description": "Interpret query as a regular expression."
+              },
+              "caseSensitive": {
+                "type": "boolean",
+                "default": false,
+                "description": "Match letter casing strictly."
+              },
+              "includeGlobs": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Restrict search to matching glob patterns."
+              },
+              "maxResults": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 200,
+                "default": 50,
+                "description": "Maximum number of matches returned."
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "find_symbol",
+          "description": "Locate class, function, method, interface, or constant declarations across indexed workspace source files.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "symbol": {
+                "type": "string",
+                "description": "Exact or prefix symbol name to resolve."
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "any",
+                  "function",
+                  "class",
+                  "interface",
+                  "type",
+                  "constant"
+                ],
+                "default": "any",
+                "description": "Optional AST symbol filter."
+              },
+              "language": {
+                "type": "string",
+                "description": "Optional language identifier such as typescript or python."
+              },
+              "includeReferences": {
+                "type": "boolean",
+                "default": false,
+                "description": "Also return call-site reference locations."
+              }
+            },
+            "required": [
+              "symbol"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "get_diagnostics",
+          "description": "Retrieve compiler, typechecker, and linter diagnostics for a single file or the entire workspace.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Optional workspace-relative file path to scope diagnostics."
+              },
+              "severities": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "error",
+                    "warning",
+                    "info",
+                    "hint"
+                  ]
+                },
+                "default": [
+                  "error",
+                  "warning"
+                ],
+                "description": "Diagnostic severities to include."
+              },
+              "source": {
+                "type": "string",
+                "enum": [
+                  "all",
+                  "typescript",
+                  "eslint",
+                  "ruff",
+                  "cargo"
+                ],
+                "default": "all",
+                "description": "Diagnostic producer filter."
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "git_status",
+          "description": "Inspect current branch name, staged and unstaged changes, untracked files, and ahead/behind counts.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "includeUntracked": {
+                "type": "boolean",
+                "default": true,
+                "description": "Include untracked working-tree paths."
+              },
+              "short": {
+                "type": "boolean",
+                "default": true,
+                "description": "Return compact porcelain-style status rows."
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "git_diff",
+          "description": "Produce a unified diff for staged changes, unstaged changes, or a commit/branch comparison range.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "ref": {
+                "type": "string",
+                "description": "Optional commit SHA, branch, or range (e.g. origin/main...HEAD)."
+              },
+              "path": {
+                "type": "string",
+                "description": "Optional file or directory path filter."
+              },
+              "staged": {
+                "type": "boolean",
+                "default": false,
+                "description": "Diff index against HEAD instead of working tree."
+              },
+              "contextLines": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 20,
+                "default": 3,
+                "description": "Context lines around each hunk."
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "git_log",
+          "description": "Read recent commit history with SHA, author date, subject, and optional changed file statistics.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 15,
+                "description": "Maximum commits to return."
+              },
+              "ref": {
+                "type": "string",
+                "default": "HEAD",
+                "description": "Starting commit or branch reference."
+              },
+              "path": {
+                "type": "string",
+                "description": "Filter history to commits touching this path."
+              },
+              "includeStat": {
+                "type": "boolean",
+                "default": false,
+                "description": "Include per-file insertion and deletion counts."
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "run_tests",
+          "description": "Execute project unit or integration tests using the configured runner and return structured pass/fail output.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "pattern": {
+                "type": "string",
+                "description": "Optional test file path or test name filter."
+              },
+              "suite": {
+                "type": "string",
+                "enum": [
+                  "unit",
+                  "integration",
+                  "e2e",
+                  "all"
+                ],
+                "default": "unit",
+                "description": "Test suite selector."
+              },
+              "coverage": {
+                "type": "boolean",
+                "default": false,
+                "description": "Collect line and branch coverage summary."
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "minimum": 1000,
+                "maximum": 300000,
+                "default": 60000,
+                "description": "Per-run timeout in milliseconds."
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "lookup_docs",
+          "description": "Query locally indexed API documentation and type signatures for packages declared in the workspace manifest.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "packageName": {
+                "type": "string",
+                "description": "Dependency name to search documentation for."
+              },
+              "query": {
+                "type": "string",
+                "description": "Topic, hook, method, or concept keyword."
+              },
+              "version": {
+                "type": "string",
+                "description": "Optional exact package version selector."
+              },
+              "maxSnippets": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 10,
+                "default": 3,
+                "description": "Maximum documentation excerpts returned."
+              }
+            },
+            "required": [
+              "packageName",
+              "query"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    }
+  }
+}

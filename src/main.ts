@@ -1,8 +1,10 @@
 import './styles.css';
-import { audit, defaultData, formatInt, formatUsd } from '../packages/core/src/index';
+import { audit, computeCost, defaultData, formatInt, formatUsd } from '../packages/core/src/index';
 import type { AuditReport, Finding } from '../packages/core/src/index';
-import { ctaHref } from './config';
-import { PRESETS } from './data/presets';
+import { ctaHref, trunc } from './config';
+import { MEASURED_PRESET_IDS, PRESETS, type Preset } from './data/presets';
+
+export { trunc };
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 
@@ -16,8 +18,18 @@ export function esc(s: unknown): string {
     .replace(/'/g, '&#39;');
 }
 
+function safeHostname(url: string): string {
+  try {
+    return new URL(url).hostname || 'source';
+  } catch (err) {
+    if (err instanceof TypeError) return 'source';
+    throw err;
+  }
+}
+
 const els = {
   presets: $('presets'),
+  presetCompare: $('preset-compare'),
   config: $<HTMLTextAreaElement>('config'),
   status: $('parse-status'),
   monthly: $('monthly-cost'),
@@ -39,6 +51,8 @@ const els = {
 };
 
 const DEFAULT_MODEL = 'claude-sonnet-5.6';
+const DEFAULT_PRESET = 'bloated-40';
+let activePresetId: string | null = DEFAULT_PRESET;
 
 // ------------------------------------------------------------------ setup
 function setupModels() {
@@ -57,16 +71,23 @@ function setupModels() {
   els.model.value = DEFAULT_MODEL;
 }
 
+function renderPresetButton(p: Preset): string {
+  return `<button type="button" class="preset" data-preset="${esc(p.id)}" aria-pressed="false" title="${esc(p.blurb)}">${esc(p.label)}</button>`;
+}
+
 function setupPresets() {
-  els.presets.innerHTML = PRESETS.map(
-    (p) =>
-      `<button type="button" class="preset" data-preset="${esc(p.id)}" aria-pressed="false" title="${esc(p.blurb)}">${esc(p.label)}</button>`,
-  ).join('');
-  els.presets.addEventListener('click', (e) => {
+  const measured = PRESETS.filter((p) => p.group === 'measured');
+  const configs = PRESETS.filter((p) => p.group === 'config');
+  els.presets.innerHTML =
+    `<div class="preset-row"><span class="preset-row-label">Exact tools/list</span>${measured.map(renderPresetButton).join('')}</div>` +
+    `<div class="preset-row"><span class="preset-row-label">Config audits</span>${configs.map(renderPresetButton).join('')}</div>`;
+  const onPick = (e: Event) => {
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-preset]');
     if (!btn) return;
     loadPreset(btn.dataset.preset!);
-  });
+  };
+  els.presets.addEventListener('click', onPick);
+  els.presetCompare.addEventListener('click', onPick);
 }
 
 function loadPreset(id: string) {
@@ -78,6 +99,7 @@ function loadPreset(id: string) {
 }
 
 function markPreset(id: string | null) {
+  activePresetId = id;
   els.presets.querySelectorAll<HTMLButtonElement>('button[data-preset]').forEach((b) => {
     b.setAttribute('aria-pressed', String(b.dataset.preset === id));
   });
@@ -91,21 +113,27 @@ function setupCta() {
 }
 
 // ------------------------------------------------------------------ render
+function parseControlNumber(raw: string, fallback: number): number {
+  if (raw.trim() === '') return fallback;
+  const n = Number(raw);
+  return Number.isFinite(n) ? n : fallback;
+}
+
 function options() {
   return {
     modelKey: els.model.value || DEFAULT_MODEL,
-    requestsPerDay: Number(els.requests.value),
-    daysPerMonth: Number(els.days.value),
-    cacheHitRate: Number(els.cache.value) / 100,
+    requestsPerDay: parseControlNumber(els.requests.value, 0),
+    daysPerMonth: parseControlNumber(els.days.value, 0),
+    cacheHitRate: parseControlNumber(els.cache.value, 0) / 100,
   };
 }
 
 function renderReadout(r: AuditReport) {
   const c = r.cost!;
   els.monthly.textContent = formatUsd(c.monthlyUsd);
-  els.sub.textContent = `${c.model} · ${formatInt(r.options.requestsPerDay)} req/day · ${r.options.daysPerMonth} days · ${Math.round(
+  els.sub.textContent = `${c.model} · ${formatInt(r.options.requestsPerDay)}/day · ${r.options.daysPerMonth}d · ${Math.round(
     r.options.cacheHitRate * 100,
-  )}% cached`;
+  )}% cache`;
   const sev = r.severityCounts;
   const rows: [string, string, string?][] = [
     ['Tokens / request', formatInt(r.totals.overheadTokens)],
@@ -124,12 +152,14 @@ function renderStatus(r: AuditReport) {
   const p = r.parse;
   if (!p.ok) {
     const e = p.errors[0];
-    els.status.textContent = `⚠ ${e.message}${e.line ? ` (line ${e.line}, col ${e.column})` : ''}`;
+    els.status.textContent = `Error: ${trunc(e.message)}${e.line ? ` (line ${e.line}, col ${e.column})` : ''}`;
     els.status.className = 'mt-1 min-h-[1.25rem] font-mono text-xs text-sev-high';
     return;
   }
   const fmt = p.format === 'empty' ? 'empty' : p.format;
-  const warn = p.warnings.length ? ` · ${p.warnings.length} warning${p.warnings.length > 1 ? 's' : ''}: ${p.warnings[0].message}` : '';
+  const warn = p.warnings.length
+    ? ` · ${p.warnings.length} warning${p.warnings.length > 1 ? 's' : ''}: ${trunc(p.warnings[0].message)}`
+    : '';
   els.status.textContent = `parsed as ${fmt} · ${p.servers.length} server${p.servers.length === 1 ? '' : 's'}${warn}`;
   els.status.className = 'mt-1 min-h-[1.25rem] font-mono text-xs text-muted';
 }
@@ -149,7 +179,7 @@ function renderServers(r: AuditReport) {
         const share = z.disabled ? '–' : `${((z.tokens / total) * 100).toFixed(1)}%`;
         const basis = z.basis === 'exact-tools' ? '<span class="basis basis-exact">exact</span>' : '<span class="basis basis-est">est.</span>';
         const tags = [z.disabled ? 'disabled' : '', removable.has(z.name) ? 'overlaps' : ''].filter(Boolean);
-        return `<tr><td class="font-mono text-xs break-all">${esc(z.name)}${
+        return `<tr><td class="font-mono text-xs break-all">${esc(trunc(z.name))}${
           tags.length ? ` <span class="text-muted">(${esc(tags.join(', '))})</span>` : ''
         }</td><td>${esc(z.label)}</td><td>${basis}</td><td class="n">${formatInt(z.tools)}</td><td class="n">${formatInt(
           z.tokens,
@@ -160,11 +190,13 @@ function renderServers(r: AuditReport) {
 }
 
 function renderFinding(f: Finding): string {
-  return `<li class="finding"><div><span class="sev sev-${f.severity}">${esc(f.severity)}</span><div class="font-mono text-xs text-muted">${esc(
+  return `<li class="finding"><div><span class="sev sev-${esc(f.severity)}">${esc(f.severity)}</span><div class="font-mono text-xs text-muted">${esc(
     f.ruleId,
-  )}</div></div><div><h3>${esc(f.title)} <span class="font-mono text-xs font-normal text-muted">· ${esc(f.server)}</span></h3><p>${esc(
-    f.detail,
-  )}</p>${f.evidence ? `<div class="evidence">${esc(f.evidence)}</div>` : ''}<div class="fix">Fix: ${esc(f.fix)}</div></div></li>`;
+  )}</div></div><div><h3>${esc(trunc(f.title))} <span class="font-mono text-xs font-normal text-muted">· ${esc(
+    trunc(f.server),
+  )}</span></h3><p>${esc(trunc(f.detail, 400))}</p>${
+    f.evidence ? `<div class="evidence">${esc(trunc(f.evidence))}</div>` : ''
+  }<div class="fix">Fix: ${esc(trunc(f.fix, 300))}</div></div></li>`;
 }
 
 function renderFindings(r: AuditReport) {
@@ -185,9 +217,9 @@ function renderRedundancy(r: AuditReport) {
     groups
       .map(
         (g) =>
-          `<tr><td>${esc(kind[g.kind])}</td><td class="font-mono text-xs">${esc(g.key)}</td><td class="font-mono text-xs break-all">${esc(
-            g.servers.join(', '),
-          )}</td><td class="font-mono text-xs break-all">${esc(g.removable.join(', ') || '–')}</td><td class="n">${formatInt(g.redundantTokens)}</td></tr>`,
+          `<tr><td>${esc(kind[g.kind])}</td><td class="font-mono text-xs">${esc(trunc(g.key))}</td><td class="font-mono text-xs break-all">${esc(
+            trunc(g.servers.join(', ')),
+          )}</td><td class="font-mono text-xs break-all">${esc(trunc(g.removable.join(', ') || '–'))}</td><td class="n">${formatInt(g.redundantTokens)}</td></tr>`,
       )
       .join('') +
     '</tbody></table></div>';
@@ -223,10 +255,34 @@ function renderPricing() {
           `<tr><td>${esc(m.model)}<div class="text-xs text-muted">${esc(m.tier_note ?? '')}</div></td><td class="n">$${m.input_per_1m_usd}</td><td class="n">${
             m.cached_input_per_1m_usd === null ? '–' : `$${m.cached_input_per_1m_usd}`
           }</td><td class="n">$${m.output_per_1m_usd}</td><td><a class="link text-xs break-all" href="${esc(m.source_url)}" target="_blank" rel="noopener noreferrer">${esc(
-            new URL(m.source_url).hostname,
+            safeHostname(m.source_url),
           )}</a></td><td class="font-mono text-xs">${esc(m.fetched_at)}</td></tr>`,
       )
       .join('') +
+    '</tbody>';
+}
+
+const measuredBaseReports = MEASURED_PRESET_IDS.map((id) => {
+  const preset = PRESETS.find((p) => p.id === id)!;
+  return { preset, base: audit(preset.text, { modelKey: DEFAULT_MODEL }, defaultData) };
+});
+
+function renderPresetCompare(r: AuditReport) {
+  const opts = r.options;
+  const rows = measuredBaseReports.map(({ preset, base }) => {
+    const modelRow = base.costByModel.find((m) => m.modelKey === opts.modelKey) ?? base.cost!;
+    const pricingEntry = defaultData.pricing.models.find((m) => m.key === opts.modelKey) ?? defaultData.pricing.models[0];
+    const monthlyUsd = computeCost(modelRow.overheadTokens, 0, pricingEntry, opts).monthlyUsd;
+    const active = activePresetId === preset.id;
+    return `<tr class="${active ? 'is-active' : ''}"><td><button type="button" class="compare-pick" data-preset="${esc(
+      preset.id,
+    )}" aria-pressed="${String(active)}">${esc(preset.shortLabel)}</button></td><td class="n">${formatInt(
+      modelRow.overheadTokens,
+    )}</td><td class="n">${formatUsd(monthlyUsd)}</td></tr>`;
+  });
+  els.presetCompare.innerHTML =
+    '<thead><tr><th>Measured preset</th><th class="n">Tok/req</th><th class="n">$/mo</th></tr></thead><tbody>' +
+    rows.join('') +
     '</tbody>';
 }
 
@@ -234,6 +290,7 @@ function run() {
   const r = audit(els.config.value, options(), defaultData);
   renderStatus(r);
   renderReadout(r);
+  renderPresetCompare(r);
   renderServers(r);
   renderFindings(r);
   renderRedundancy(r);
@@ -274,4 +331,4 @@ setupPresets();
 setupCta();
 renderPricing();
 bind();
-loadPreset('bloated');
+loadPreset(DEFAULT_PRESET);

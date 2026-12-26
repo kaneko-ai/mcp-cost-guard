@@ -44,29 +44,46 @@ export function isPinnedNpmSpec(spec: string): boolean {
   return /^v?\d+\.\d+\.\d+([-+][0-9A-Za-z.-]+)?$/.test(version);
 }
 
-function npxPackage(args: string[]): { spec?: string; autoYes: boolean } {
+function npxPackages(args: string[]): { specs: string[]; autoYes: boolean } {
   let autoYes = false;
-  let spec: string | undefined;
+  const specs: string[] = [];
+  let positional: string | undefined;
   for (let i = 0; i < args.length; i++) {
     const a = args[i];
+    if (a === '--') {
+      if (i + 1 < args.length && !positional) positional = args[i + 1];
+      break;
+    }
     if (a === '-y' || a === '--yes') {
       autoYes = true;
       continue;
     }
     if (a === '-p' || a === '--package') {
-      spec = spec ?? args[i + 1];
+      if (i + 1 < args.length && args[i + 1]) specs.push(args[i + 1]);
       i++;
       continue;
     }
     if (a.startsWith('--package=')) {
-      spec = spec ?? a.slice('--package='.length);
+      const val = a.slice('--package='.length);
+      if (val) specs.push(val);
       continue;
     }
     if (a.startsWith('-')) continue;
-    spec = spec ?? a;
+    if (!positional) positional = a;
     break;
   }
-  return { spec, autoYes };
+  if (specs.length === 0 && positional) specs.push(positional);
+  return { specs, autoYes };
+}
+
+function findRunnerSubcommandArgs(args: string[], subcommands: string[]): string[] | null {
+  for (let i = 0; i < args.length; i++) {
+    const a = args[i];
+    if (a === '--') return null;
+    if (a.startsWith('-')) continue;
+    return subcommands.includes(a) ? args.slice(i + 1) : null;
+  }
+  return null;
 }
 
 /** Python spec pinned? `pkg==1.2.3` or `pkg@1.2.3`. */
@@ -170,7 +187,7 @@ function findKnownSecret(value: string): string | null {
 
 // Zero-width, bidi-control, invisible separators, word joiners, BOM, and Unicode TAG characters.
 const NON_ASCII_RE = /[^\x20-\x7E\t\r\n]/;
-const HIDDEN_RE = /[\u00AD\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]|[\u{E0000}-\u{E007F}]/u;
+const HIDDEN_RE = /[\u00AD\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFE00-\uFE0E\uFEFF]|[\u{E0000}-\u{E007F}\u{E0100}-\u{E01EF}]/u;
 const HIDDEN_RE_G = new RegExp(HIDDEN_RE.source, 'gu');
 const EMPTY_CODES: string[] = [];
 
@@ -208,14 +225,40 @@ export function injectionMatch(s: string): string | null {
 
 const HOME_ROOTS = ['/' + 'home', '/' + 'Users', '/root'];
 
+function normalizePosixSegments(p: string): string {
+  const isAbs = p.startsWith('/');
+  const parts = p.split('/');
+  const stack: string[] = [];
+  for (const part of parts) {
+    if (!part || part === '.') continue;
+    if (part === '..') {
+      if (stack.length > 0 && stack[stack.length - 1] !== '..') stack.pop();
+      else if (!isAbs) stack.push('..');
+    } else {
+      stack.push(part);
+    }
+  }
+  const joined = stack.join('/');
+  return isAbs ? `/${joined}` : joined;
+}
+
 /** Classify how broad a filesystem path argument is. */
 export function fsBreadth(raw: string): 'root' | 'home' | 'system' | null {
   let p = raw.trim();
+  const flagMatch = /^--?(?:root|dir|directory|path|workspace|allowed-dir(?:ectory)?)=(.+)$/i.exec(p);
+  if (flagMatch) p = flagMatch[1].trim();
   // docker -v host:container — consider the host side
   if (/^[A-Za-z]:[\\/]/.test(p) === false && p.includes(':') && !p.startsWith('http')) {
     p = p.split(':')[0];
   }
-  p = p.replace(/\\/g, '/');
+  p = p.replace(/\\/g, '/').replace(/\/+/g, '/');
+  if (p.startsWith('/')) {
+    p = normalizePosixSegments(p);
+  } else if (p.startsWith('~/')) {
+    const rest = normalizePosixSegments(p.slice(2));
+    if (rest === '..' || rest.startsWith('../')) return 'home';
+    p = rest ? `~/${rest}` : '~';
+  }
   if (p.length > 1) p = p.replace(/\/+$/, '');
   if (p === '/' || /^[A-Za-z]:\/?$/.test(p)) return 'root';
   if (p === '~' || p === '$HOME' || p === '${HOME}' || /^%USERPROFILE%$/i.test(p)) return 'home';
@@ -251,21 +294,24 @@ export function scanServer(s: ServerEntry): Finding[] {
   // MCG001 unpinned packages ------------------------------------------------
   let runnerArgs: string[] | null = null;
   if (RUNNERS_NPX.has(cmd)) runnerArgs = s.args;
-  else if (DLX_RUNNERS.has(cmd) && (s.args[0] === 'dlx' || s.args[0] === 'x')) runnerArgs = s.args.slice(1);
+  else if (cmd === 'npm') runnerArgs = findRunnerSubcommandArgs(s.args, ['exec', 'x']);
+  else if (DLX_RUNNERS.has(cmd)) runnerArgs = findRunnerSubcommandArgs(s.args, ['dlx', 'x']);
   if (runnerArgs) {
-    const { spec, autoYes } = npxPackage(runnerArgs);
-    if (spec && !spec.startsWith('.') && !spec.startsWith('/') && !isPinnedNpmSpec(spec)) {
-      f.push({
-        ruleId: RULES.UNPINNED_PACKAGE,
-        severity: autoYes ? 'high' : 'medium',
-        server: s.name,
-        title: autoYes ? 'Unpinned package auto-installed with -y' : 'Unpinned npm package',
-        detail: `"${cmd} ${autoYes ? '-y ' : ''}${spec}" resolves to whatever version is newest at launch time${
-          autoYes ? ' and installs it without a prompt' : ''
-        }. A compromised or hijacked release runs with your user privileges the next time the client starts.`,
-        evidence: spec,
-        fix: `Pin an exact version, e.g. "${spec.replace(/@[^@/]*$/, '')}@<x.y.z>", and update deliberately.`,
-      });
+    const { specs, autoYes } = npxPackages(runnerArgs);
+    for (const spec of specs) {
+      if (spec && !spec.startsWith('.') && !spec.startsWith('/') && !isPinnedNpmSpec(spec)) {
+        f.push({
+          ruleId: RULES.UNPINNED_PACKAGE,
+          severity: autoYes ? 'high' : 'medium',
+          server: s.name,
+          title: autoYes ? 'Unpinned package auto-installed with -y' : 'Unpinned npm package',
+          detail: `"${cmd} ${autoYes ? '-y ' : ''}${spec}" resolves to whatever version is newest at launch time${
+            autoYes ? ' and installs it without a prompt' : ''
+          }. A compromised or hijacked release runs with your user privileges the next time the client starts.`,
+          evidence: spec,
+          fix: `Pin an exact version, e.g. "${spec.replace(/@[^@/]*$/, '')}@<x.y.z>", and update deliberately.`,
+        });
+      }
     }
   }
   if (cmd === 'uvx' || cmd === 'pipx' || (cmd === 'uv' && s.args[0] === 'tool')) {
@@ -332,24 +378,32 @@ export function scanServer(s: ServerEntry): Finding[] {
       if (m && !isPlaceholder(m[3]) && m[3].length >= 8) reportSecret(`args[${i}]`, a, 'Credential-like CLI flag', 'medium');
     }
   });
+  const decodeSafe = (raw: string): string => {
+    try {
+      return decodeURIComponent(raw);
+    } catch (err) {
+      if (err instanceof URIError) return raw;
+      throw err;
+    }
+  };
   if (s.url) {
-    const known = findKnownSecret(s.url);
-    if (known) reportSecret('url', s.url, known, 'high');
-    else if (/[?&](api[_-]?key|token|access_token|key|secret)=[^&\s]{8,}/i.test(s.url)) reportSecret('url', s.url, 'Credential in URL query string', 'high');
-    else {
+    const trimmedUrl = s.url.trim();
+    const known = findKnownSecret(trimmedUrl);
+    const paramSecretMatch = /[?&#](api[_-]?key|token|access_token|key|secret)=([^&#\s]{8,})/i.exec(trimmedUrl);
+    if (known) reportSecret('url', trimmedUrl, known, 'high');
+    else if (paramSecretMatch) {
+      const secretVal = decodeSafe(paramSecretMatch[2]);
+      if (!isPlaceholder(secretVal)) {
+        reportSecret('url', secretVal, 'Credential in URL query or fragment', 'high');
+      }
+    } else {
       try {
-        const u = new URL(s.url);
+        const u = new URL(trimmedUrl);
         const rawUser = u.username;
         const rawPass = u.password;
         if (rawPass || rawUser) {
-          let decodedPass = rawPass;
-          let decodedUser = rawUser;
-          try {
-            if (rawPass) decodedPass = decodeURIComponent(rawPass);
-            if (rawUser) decodedUser = decodeURIComponent(rawUser);
-          } catch (err) {
-            if (!(err instanceof URIError)) throw err;
-          }
+          const decodedPass = rawPass ? decodeSafe(rawPass) : '';
+          const decodedUser = rawUser ? decodeSafe(rawUser) : '';
           const secretPart = decodedPass || decodedUser;
           if (secretPart && !isPlaceholder(secretPart)) {
             reportSecret('url', secretPart, 'Credential in URL userinfo', 'high');
@@ -421,27 +475,32 @@ export function scanServer(s: ServerEntry): Finding[] {
   }
 
   // MCG006 insecure remote --------------------------------------------------
-  if (s.url && /^http:\/\//i.test(s.url)) {
-    let host = '';
-    let parseFailed = false;
-    try {
-      host = new URL(s.url).hostname.toLowerCase();
-    } catch (err) {
-      if (!(err instanceof TypeError)) throw err;
-      parseFailed = true;
-    }
-    const isLoopback = !parseFailed && (['localhost', '127.0.0.1', '[::1]', '::1', '0.0.0.0'].includes(host) || host.endsWith('.localhost'));
-    if (!isLoopback) {
-      const displayHost = parseFailed ? '(malformed http URL)' : host;
-      f.push({
-        ruleId: RULES.INSECURE_REMOTE,
-        severity: 'high',
-        server: s.name,
-        title: 'Remote server over plain HTTP',
-        detail: `Traffic to ${displayHost} (tool calls, results and any auth headers) is unencrypted.`,
-        evidence: displayHost,
-        fix: 'Use https://.',
-      });
+  if (s.url) {
+    const trimmedUrl = s.url.trim();
+    const isPlainHttp = /^http:\/\//i.test(trimmedUrl);
+    const isPlainWs = /^ws:\/\//i.test(trimmedUrl);
+    if (isPlainHttp || isPlainWs) {
+      let host = '';
+      let parseFailed = false;
+      try {
+        host = new URL(trimmedUrl).hostname.toLowerCase();
+      } catch (err) {
+        if (!(err instanceof TypeError)) throw err;
+        parseFailed = true;
+      }
+      const isLoopback = !parseFailed && (['localhost', '127.0.0.1', '[::1]', '::1', '0.0.0.0'].includes(host) || host.endsWith('.localhost'));
+      if (!isLoopback) {
+        const displayHost = parseFailed ? (isPlainWs ? '(malformed ws URL)' : '(malformed http URL)') : host;
+        f.push({
+          ruleId: RULES.INSECURE_REMOTE,
+          severity: 'high',
+          server: s.name,
+          title: isPlainWs ? 'Remote server over unencrypted WebSocket (ws://)' : 'Remote server over plain HTTP',
+          detail: `Traffic to ${displayHost} (tool calls, results and any auth headers) is unencrypted.`,
+          evidence: displayHost,
+          fix: isPlainWs ? 'Use wss://.' : 'Use https://.',
+        });
+      }
     }
   }
 

@@ -6,7 +6,7 @@
     <title>MCP Cost Guard: what your MCP tool schemas cost per month</title>
     <meta
       name="description"
-      content="Paste an mcpServers config and see, in your browser, how many tokens your MCP tool definitions add to every request, what that costs per month, which servers overlap, and which entries are risky."
+      content="Paste an mcpServers config or tools/list JSON and see, in your browser, how many tokens your MCP tool definitions add to every request, what that costs per month, which servers overlap, and which entries are risky."
     />
     <meta name="color-scheme" content="light" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -14,7 +14,7 @@
   <body class="bg-paper text-ink font-sans antialiased">
     <a href="#main" class="skip-link">Skip to content</a>
     <header class="border-b border-rule">
-      <div class="wrap flex items-center justify-between gap-4 py-3">
+      <div class="wrap flex items-center justify-between gap-4 py-2 sm:py-3">
         <a href="/" class="font-mono text-sm font-semibold tracking-tight text-ink no-underline">mcp-cost-guard</a>
         <nav class="flex items-center gap-4 text-sm" aria-label="Primary">
           <a href="#method" class="link">Method</a>
@@ -27,23 +27,36 @@
     <main id="main" class="wrap">
       <section class="hero" aria-labelledby="h1">
         <div class="hero-intro">
-          <h1 id="h1" class="font-serif text-[1.75rem] leading-[1.12] sm:text-5xl sm:leading-[1.05] font-semibold tracking-tight">
+          <h1 id="h1" class="font-serif text-[1.4rem] leading-[1.12] sm:text-5xl sm:leading-[1.05] font-semibold tracking-tight">
             Your MCP servers bill you on every request.
           </h1>
-          <p class="mt-2 sm:mt-4 max-w-[38rem] text-[0.95rem] sm:text-lg text-muted">
+          <p class="mt-1 sm:mt-4 max-w-[38rem] text-[0.82rem] leading-snug sm:text-lg text-muted">
             Tool schemas ride along with every prompt.
-            <span class="hidden sm:inline">Paste a config to see the token tax, the monthly cost, the overlap and the risky entries, computed locally.</span>
+            <span class="hidden sm:inline">Compare real 3-, 12-, and 40-tool servers instantly or paste your own config.</span>
           </p>
         </div>
 
         <div class="hero-presets" role="group" aria-label="Example configurations">
-          <span class="eyebrow hidden sm:block">Try an example</span>
-          <div id="presets" class="mt-1 flex flex-wrap gap-2"></div>
+          <span class="eyebrow hidden sm:block">Try a preset</span>
+          <div id="presets" class="presets-grid">
+            <div class="preset-row">
+              <span class="preset-row-label">Exact tools/list</span>
+              <button type="button" class="preset" data-preset="minimal-3" aria-pressed="false">3-tool minimal</button>
+              <button type="button" class="preset" data-preset="ide-12" aria-pressed="false">12-tool IDE</button>
+              <button type="button" class="preset" data-preset="bloated-40" aria-pressed="true">40-tool bloated</button>
+            </div>
+            <div class="preset-row">
+              <span class="preset-row-label">Config audits</span>
+              <button type="button" class="preset" data-preset="lean" aria-pressed="false">Lean 3-server</button>
+              <button type="button" class="preset" data-preset="bloated" aria-pressed="false">Bloated 12-server</button>
+              <button type="button" class="preset" data-preset="risky" aria-pressed="false">High-risk npx</button>
+            </div>
+          </div>
         </div>
 
         <div class="hero-input">
           <label for="config" class="eyebrow flex items-baseline justify-between">
-            <span>mcpServers JSON</span>
+            <span>mcpServers or tools/list JSON</span>
             <span class="hidden sm:inline normal-case tracking-normal font-sans text-xs text-muted">claude_desktop_config.json · .cursor/mcp.json · .vscode/mcp.json</span>
           </label>
           <textarea
@@ -55,15 +68,38 @@
             aria-describedby="parse-status"
             placeholder='{ "mcpServers": { "filesystem": { "command": "npx", "args": ["..."] } } }'
           ></textarea>
-          <p id="parse-status" class="mt-1 min-h-[1.25rem] font-mono text-xs text-muted" role="status" aria-live="polite"></p>
+          <p id="parse-status" class="mt-1 min-h-[1.25rem] font-mono text-xs text-muted" role="status" aria-live="polite">parsed as mcpServers · 1 server</p>
         </div>
 
         <aside class="hero-readout" aria-labelledby="readout-label">
           <div class="readout">
             <p id="readout-label" class="eyebrow">Tool-schema cost / month</p>
-            <p id="monthly-cost" class="readout-number" data-testid="monthly-cost">$0.00</p>
-            <p id="readout-sub" class="font-mono text-xs text-muted"></p>
-            <dl id="readout-stats" class="stats"></dl>
+            <p id="monthly-cost" class="readout-number" data-testid="monthly-cost">$248.15</p>
+            <p id="readout-sub" class="min-h-[1rem] font-mono text-[0.7rem] sm:text-xs text-muted">Claude Sonnet 5.6 · 200/day · 30d · 0% cache</p>
+            <div class="table-scroll preset-compare-wrap">
+              <table class="data preset-compare" id="preset-compare" aria-label="Instant preset comparison">
+                <thead>
+                  <tr>
+                    <th>Measured preset</th>
+                    <th class="n">Tok/req</th>
+                    <th class="n">$/mo</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><button type="button" class="compare-pick" data-preset="minimal-3" aria-pressed="false">3-tool</button></td><td class="n">536</td><td class="n">$6.43</td></tr>
+                  <tr><td><button type="button" class="compare-pick" data-preset="ide-12" aria-pressed="false">12-tool</button></td><td class="n">2,230</td><td class="n">$26.76</td></tr>
+                  <tr class="is-active"><td><button type="button" class="compare-pick" data-preset="bloated-40" aria-pressed="true">40-tool</button></td><td class="n">20,679</td><td class="n">$248.15</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <dl id="readout-stats" class="stats">
+              <dt>Tokens / request</dt><dd>20,679</dd>
+              <dt>Tools loaded</dt><dd>40</dd>
+              <dt>Active servers</dt><dd>1/1</dd>
+              <dt>Overlapping servers</dt><dd>0</dd>
+              <dt>Removable / month</dt><dd>$0.00</dd>
+              <dt>High-risk findings</dt><dd>0</dd>
+            </dl>
           </div>
         </aside>
 

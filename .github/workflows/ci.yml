@@ -26,6 +26,7 @@ jobs:
       - run: npm test
       - run: npm run check:pricing
       - run: npm run check:opsec
+      - run: npm run lint:dist
       - run: npm run check:licenses
       - run: npm run build
       - run: npx playwright install --with-deps chromium

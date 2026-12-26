@@ -1,0 +1,52 @@
+# MCP Cost Guard (llms.txt)
+
+> Deterministic, offline CLI and client-side web tool estimating MCP tool-schema token overhead, monthly API cost, server overlap, and static security risks. Zero runtime dependencies. CSP connect-src 'none'.
+
+Full agent reference and machine-verifiable JSON contract: AGENT_DOCS.md
+
+## Commands
+
+- `mcp-cost-guard audit <file|-> [--model <key>] [--requests <n>] [--days <n>] [--cache <0..1>] [--json] [--fail-on high|medium|low] [--max-monthly <usd>] [--no-color]`
+- `mcp-cost-guard models`
+- `mcp-cost-guard docs [list | find <query> | cat <topic>]`
+- `mcp-cost-guard --help` | `mcp-cost-guard --version`
+
+## Exit Codes
+
+- `0`: success (within `--fail-on` and `--max-monthly`, or help/version/models/docs)
+- `1`: gate failed (`--fail-on` severity triggered or `--max-monthly` Fail-Closed pico-USD denial)
+- `2`: usage error, unknown command/flag/model/topic, unreadable file, or invalid/oversized/deeply-nested JSON
+
+## Audit `--json` Top-Level Keys
+
+`cost`, `costByModel`, `findings`, `format`, `formula`, `options`, `redundancy`, `severityCounts`, `sizes`, `tool`, `totals`, `version`, `warnings`
+
+## Accepted Input Formats
+
+`mcpServers`, `vscode-servers`, `vscode-settings`, `bare-map`, `tools-list` (raw `{"tools":[...]}` or JSON-RPC `result.tools`), `empty`. JSONC comments and trailing commas supported.
+Limits: 2000000 UTF-8 bytes (`MAX_INPUT_BYTES`), 500 servers (`MAX_SERVERS`), 2000 tools/server (`MAX_TOOLS_PER_SERVER`), nesting depth 64 (`MAX_DEPTH`).
+
+## Security Rules
+
+- `MCG001`: unpinned `npx`/`bunx`/`pnpx`/`npm exec`/`pnpm dlx`/`uvx`/`pipx`/`docker` package or image
+- `MCG002`: plaintext secrets (API keys, tokens, DB URLs, Bearer, URL query/fragment/userinfo credentials; redacted in output)
+- `MCG003`: broad filesystem roots (`/`, `//`, `~`, home, system dirs, dot/dotdot traversal, `--root=` flags)
+- `MCG004`: invisible Unicode (zero-width, bidi, TAG, U+061C, U+206A-U+206F, variation selectors) and non-ASCII executable args
+- `MCG005`: instruction-injection phrasing in names/descriptions/metadata
+- `MCG006`: unencrypted remote `http://` or `ws://` endpoint (loopback allowed; malformed fails closed)
+- `MCG007`: shell wrapper (`bash -c`, `sh -c`, `curl | sh`)
+- `MCG008`: more than 40 active tools loaded on every request
+
+## Built-in Presets & Examples
+
+- Measured `tools/list`: `minimal-3` (`examples/minimal-3.json`), `ide-12` (`examples/ide-12.json`), `bloated-40` (`examples/bloated-40.json`)
+- Config audits: `lean` (`examples/lean.json`), `bloated` (`examples/bloated.json`), `risky`
+
+## Key Source Paths
+
+- CLI bundle: `bin/mcp-cost-guard.mjs`
+- CLI source: `packages/cli/src/cli.ts`, `packages/cli/src/docs.ts`
+- Core engine: `packages/core/src/index.ts` (`audit`, `parseConfig`, `computeTokenUsageCost`, `evaluateMonthlyBudget`, `McpBudgetGuard`)
+- Web tool: `index.html`, `src/main.ts`, `src/data/presets.ts`
+- Pricing data: `src/data/model_pricing.json` (schema_version 2, 12 models, `verification_status`)
+- Docs topics: `quickstart`, `method`, `exact`, `caching`, `pricing`, `rules`, `ci`, `fail-closed`, `limits`
