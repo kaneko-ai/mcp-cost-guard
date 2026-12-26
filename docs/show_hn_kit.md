@@ -17,7 +17,7 @@ Most MCP clients serialize every enabled tool's name, description, and JSON Sche
 - 12-tool IDE (examples/ide-12.json): 2,230 tok/req, $26.76/mo ($3.88/mo at 90% cache)
 - 40-tool bloated (examples/bloated-40.json): 20,679 tok/req, $248.15/mo ($35.98/mo at 90% cache)
 
-A 12-server heuristic config (examples/bloated.json) hits 43,395 tok/req and $520.74/mo uncached ($48.96/mo from overlapping categories), dropping to $75.51/mo at 90% caching.
+A 12-server heuristic config (examples/bloated.json) hits 43,395 tok/req and $520.74/mo uncached ($48.96/mo from overlapping categories), dropping to $75.51/mo at 90% caching. A 20-fixture synthetic corpus spanning 3 to 100 tools (fixtures/mcp-corpus-20/, checked with deterministic tokenizer chars/4) spans 197 to 29,586 schema tokens (median 3,897).
 
 The page runs purely client-side with CSP connect-src 'none' (no uploads, no backend). It also runs offline static checks (MCG001-MCG008) for unpinned npx/uvx/docker specs, redacted plaintext secrets, overly broad filesystem roots, invisible Unicode, prompt-injection strings, plain http/ws remotes, and shell pipes.
 
@@ -25,7 +25,7 @@ Reproduce locally:
 npm ci && npm run build
 node bin/mcp-cost-guard.mjs audit examples/bloated-40.json
 node bin/mcp-cost-guard.mjs audit examples/bloated.json --cache 0.9
-node bin/mcp-cost-guard.mjs audit examples/bloated.json --json
+npm run bench:corpus -- --check --format table
 
 Limitations up front: token counts use ceil(chars / 4) (about +/-30% vs vendor tokenizers), configs without a tools array fall back to a 25-server heuristic catalog labeled est., deferred tool loading is not modeled, and static rules do not inspect runtime behavior. MIT licensed, zero runtime dependencies. Corrections from measured tools/list dumps are welcome.
 ```
@@ -34,20 +34,20 @@ Limitations up front: token counts use ceil(chars / 4) (about +/-30% vs vendor t
 
 <!-- channel:x-post-1 -->
 ```text
-MCP tool definitions repeat on every agent step. Measured tools/list fixtures at 200 req/day ($2/1M in):
+MCP tool schemas resend every turn. At 200 req/day ($2/1M in):
 
 3 tools: 536 tok/req ($6.43/mo)
 12 tools: 2,230 tok/req ($26.76/mo)
 40 tools: 20,679 tok/req ($248.15/mo)
 
-Open-source MIT browser/CLI estimator, CSP connect-src 'none'.
+MIT offline CLI/web tool (connect-src 'none').
 ```
 
 ### TOP 3: English X Post 2 - Static Config Risks & CI Gate (1-Tap Copy)
 
 <!-- channel:x-post-2 -->
 ```text
-Before pasting .cursor/mcp.json or claude_desktop_config.json elsewhere, audit it offline: unpinned npx -y, leaked tokens (redacted), hidden Unicode, prompt injection, and plain http/ws endpoints. Enforces --max-monthly in exact integer pico-USD for CI exit 1 gates.
+Audit .cursor/mcp.json or claude_desktop_config.json offline first: flags unpinned npx -y, redacted secrets, hidden Unicode, prompt injection, plain http/ws, and enforces --max-monthly in integer pico-USD for CI exit 1 gates.
 ```
 
 ---
@@ -149,6 +149,7 @@ For teams running automated Apify research pipelines alongside jp-bio-data workf
 
 - [ ] Static site deployed and verified on mobile 375x667 and 390x844.
 - [ ] All 5 `examples/*.json` numbers re-verified against `src/data/model_pricing.json`.
-- [ ] Google pricing rows reviewed per `audit/pricing-verification-todo.md`.
+- [ ] Google pricing rows reviewed per `audit/pricing-verification-2026-12-27.json` and `audit/pricing-verification-todo.md`.
+- [ ] Pages deploy and HTML/`robots.txt`/`sitemap.xml`/`canonical`/`llms.txt` smoke check passed per `docs/deploy-checklist-2026-12-28.md`.
 - [ ] Zero tracking parameters on links.
 - [ ] Post manually on a weekday morning US Eastern; stay available for technical Q&A.

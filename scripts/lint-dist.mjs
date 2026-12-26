@@ -163,9 +163,26 @@ if (!titleMatch) {
   if (HYPE_RE.test(title)) errors.push(`show-hn-title: hype word found in "${title}"`);
 }
 
+function xOfficialWeight(text) {
+  const withoutUrls = text.replace(/https?:\/\/\S+/g, () => 'x'.repeat(23));
+  let weight = 0;
+  for (const ch of withoutUrls) {
+    const cp = ch.codePointAt(0) ?? 0;
+    weight += cp <= 0x10ff ? 1 : 2;
+  }
+  return weight;
+}
+
+const MAX_X_WEIGHT = 250;
+let x1Weight = 0;
+let x2Weight = 0;
 for (const [name, block] of [['x-post-1', x1], ['x-post-2', x2]]) {
   if (!block) continue;
-  if (block.length > 280) errors.push(`${name}: length ${block.length} > 280 chars`);
+  const w = xOfficialWeight(block);
+  if (name === 'x-post-1') x1Weight = w;
+  if (name === 'x-post-2') x2Weight = w;
+  if (block.length > MAX_X_WEIGHT) errors.push(`${name}: length ${block.length} > ${MAX_X_WEIGHT} chars`);
+  if (w > MAX_X_WEIGHT) errors.push(`${name}: X official weight ${w}/280 > ${MAX_X_WEIGHT}/280 (headroom ${280 - w} < 30)`);
   if (EMOJI_RE.test(block)) errors.push(`${name}: emoji is forbidden`);
   if (HYPE_RE.test(block)) errors.push(`${name}: hype word found`);
 }
@@ -246,5 +263,5 @@ if (errors.length > 0) {
 }
 
 console.log(
-  `lint:dist passed: 0 issues (TOP3 pinned, x-post-1=${x1.length}c, x-post-2=${x2.length}c, 0 copy-paste, 0 OPSEC/brand leaks, jp-bio-data=${bioLines.length}/1).`,
+  `lint:dist passed: 0 issues (TOP3 pinned, x-post-1=${x1Weight}/280 (headroom ${280 - x1Weight}), x-post-2=${x2Weight}/280 (headroom ${280 - x2Weight}), 0 copy-paste, 0 OPSEC/brand leaks, jp-bio-data=${bioLines.length}/1).`,
 );
