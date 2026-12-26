@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import {
   audit,
   defaultData,
+  evaluateMonthlyBudget,
   formatInt,
   formatUsd,
   type AuditReport,
@@ -62,9 +63,9 @@ interface AuditArgs {
 export const DEFAULT_MODEL = 'claude-sonnet-5.6';
 
 function parseNumber(flag: string, v: string | undefined): number {
-  if (v === undefined) throw new UsageError(`${flag} needs a value`);
+  if (v === undefined || v.trim() === '') throw new UsageError(`${flag} needs a value`);
   const n = Number(v);
-  if (!Number.isFinite(n) || n < 0) throw new UsageError(`${flag} must be a non-negative number, got "${v}"`);
+  if (!Number.isFinite(n) || n < 0 || Object.is(n, -0)) throw new UsageError(`${flag} must be a non-negative number, got "${v}"`);
   return n;
 }
 
@@ -224,9 +225,13 @@ function cmdAudit(argv: string[], io: CliIO): number {
   }
   let code = 0;
   if (a.failOn && r.findings.some((f) => SEV_RANK[f.severity] >= SEV_RANK[a.failOn!])) code = 1;
-  if (a.maxMonthly !== undefined && r.cost && r.cost.monthlyUsd > a.maxMonthly) {
-    io.stderr(`budget exceeded: ${formatUsd(r.cost.monthlyUsd)} > ${formatUsd(a.maxMonthly)} per month\n`);
-    code = 1;
+  if (a.maxMonthly !== undefined) {
+    const budgetCheck = evaluateMonthlyBudget(r, a.maxMonthly, defaultData.pricing);
+    if (!budgetCheck.allowed) {
+      const monthly = r.cost ? formatUsd(r.cost.monthlyUsd) : 'unknown';
+      io.stderr(`budget exceeded (${budgetCheck.reason}): ${monthly} vs ${formatUsd(a.maxMonthly)} per month (${budgetCheck.detail})\n`);
+      code = 1;
+    }
   }
   return code;
 }

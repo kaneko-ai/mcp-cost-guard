@@ -6,12 +6,16 @@ const P: PricingEntry = {
   key: 'test-model',
   model: 'Test Model',
   provider: 'Test',
+  unit: 'per 1M tokens',
   input_per_1m_usd: 2,
   output_per_1m_usd: 10,
   cached_input_per_1m_usd: 0.1,
+  cache_write_per_1m_usd: 2.5,
   tool_system_prompt_tokens: null,
   source_url: 'https://example.com/pricing',
   fetched_at: '2026-12-25',
+  as_of: '2026-12-26',
+  verification_status: 'verified',
 };
 
 describe('computeCost exact math', () => {

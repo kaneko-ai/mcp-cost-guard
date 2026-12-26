@@ -49,17 +49,25 @@ export interface ParseResult {
   warnings: ParseIssue[];
 }
 
+export type PriceUnit = 'per 1M tokens';
+
+export type VerificationStatus = 'verified' | 'needs_human_verification';
+
 export interface PricingEntry {
   key: string;
   model: string;
   provider: string;
+  unit: PriceUnit;
   input_per_1m_usd: number;
   output_per_1m_usd: number;
   cached_input_per_1m_usd: number | null;
+  cache_write_per_1m_usd: number | null;
   tool_system_prompt_tokens: number | null;
   tier_note?: string;
   source_url: string;
   fetched_at: string;
+  as_of: string;
+  verification_status: VerificationStatus;
 }
 
 export interface PricingTable {
@@ -68,6 +76,13 @@ export interface PricingTable {
   unit: string;
   notes?: string;
   models: PricingEntry[];
+}
+
+export interface TokenUsage {
+  inputTokens?: number;
+  outputTokens?: number;
+  cacheReadTokens?: number;
+  cacheWriteTokens?: number;
 }
 
 export interface CatalogProfile {

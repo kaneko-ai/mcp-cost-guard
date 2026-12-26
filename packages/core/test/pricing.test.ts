@@ -69,6 +69,50 @@ describe('validatePricing rejects bad entries', () => {
 
   it('duplicate keys and empty tables fail', () => {
     expect(validatePricing({ ...table, models: [good, good] }).map((i) => i.problem)).toContain('duplicate key');
-    expect(validatePricing({ ...table, models: [] }).length).toBe(1);
+    expect(validatePricing({ ...table, models: [] }).map((i) => i.problem)).toContain('models must be a non-empty array');
+  });
+
+  it('rejects calendar-invalid ISO dates, bad unit, missing cache_write, invalid verification_status, and missing as_of', () => {
+    expect(run({ fetched_at: '2026-02-29' })).toContain('fetched_at must be an ISO date (YYYY-MM-DD)');
+    expect(run({ fetched_at: '2026-02-31' })).toContain('fetched_at must be an ISO date (YYYY-MM-DD)');
+    expect(run({ as_of: undefined })).toContain('as_of must be an ISO date (YYYY-MM-DD)');
+    expect(run({ as_of: '2026-02-29' })).toContain('as_of must be an ISO date (YYYY-MM-DD)');
+    expect(run({ unit: 'per 1K tokens' })).toContain('unit must be "per 1M tokens"');
+    expect(run({ cache_write_per_1m_usd: undefined })).toContain('cache_write_per_1m_usd must be null or a finite number >= 0');
+    expect(run({ cache_write_per_1m_usd: -0.5 })).toContain('cache_write_per_1m_usd must be null or a finite number in [0, 10000]');
+    expect(run({ cache_write_per_1m_usd: Number.POSITIVE_INFINITY })).toContain('cache_write_per_1m_usd must be null or a finite number in [0, 10000]');
+    expect(run({ verification_status: 'guessed' })).toContain('verification_status must be "verified" or "needs_human_verification"');
+  });
+
+  it('rejects URLs with embedded credentials', () => {
+    expect(run({ source_url: 'https://user:pass' + '@platform.claude.com/pricing' })).toContain('source_url must be an https URL');
+  });
+
+  it('rejects cache_write below cached_input_per_1m_usd and bad table metadata', () => {
+    expect(run({ cached_input_per_1m_usd: 1, cache_write_per_1m_usd: 0.5 })).toContain(
+      'cache_write_per_1m_usd must not be less than cached_input_per_1m_usd',
+    );
+    expect(validatePricing({ ...table, currency: 'EUR' }).map((i) => i.problem)).toContain('currency must be "USD"');
+    expect(validatePricing({ ...table, unit: 'per 1K tokens' }).map((i) => i.problem)).toContain('unit must be "per 1M tokens"');
+    expect(validatePricing({ ...table, schema_version: 0 }).map((i) => i.problem)).toContain('schema_version must be a positive integer');
+  });
+
+  it('enforces exactly 12 models with 9 verified and 3 needs_human_verification', () => {
+    expect(table.models).toHaveLength(12);
+    expect(table.models.filter((m) => m.verification_status === 'verified')).toHaveLength(9);
+    expect(table.models.filter((m) => m.verification_status === 'needs_human_verification').map((m) => m.key)).toEqual([
+      'gemini-4-carbon',
+      'gemini-4-neon',
+      'gemini-helium',
+    ]);
+  });
+
+  it('verifies every model has explicit unit, cache_write_per_1m_usd, as_of, and verification_status', () => {
+    for (const m of table.models) {
+      expect(m.unit).toBe('per 1M tokens');
+      expect(m.cache_write_per_1m_usd === null || (typeof m.cache_write_per_1m_usd === 'number' && m.cache_write_per_1m_usd >= 0)).toBe(true);
+      expect(m.as_of).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+      expect(['verified', 'needs_human_verification']).toContain(m.verification_status);
+    }
   });
 });
