@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-12-26T05:46:25.302Z",
+  "pattern_sha256": "92e8e5ba0b31ed8abf607595937d17653565d5a579000ec39aedcd673018f13f",
+  "categories_checked": [
+    "brand_mf_ascii",
+    "brand_mf_katakana",
+    "brand_xs_ascii",
+    "brand_xs_katakana",
+    "path_macos_users",
+    "path_posix_home"
+  ],
+  "exclusions": [
+    ".git/",
+    "node_modules/",
+    "dist/",
+    "bin/",
+    "test-results/",
+    "playwright-report/",
+    "binary assets"
+  ],
+  "files_scanned": 54,
+  "git_commits_scanned": 5,
+  "hits_count": 0,
+  "hits": [],
+  "opsec_gate_exit_code": 0,
+  "status": "PASS"
+}
