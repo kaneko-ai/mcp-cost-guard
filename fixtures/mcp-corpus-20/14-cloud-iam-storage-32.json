@@ -1,0 +1,1188 @@
+{
+  "tools": [
+    {
+      "name": "cloud_list_buckets",
+      "description": "Cloud governance operation to list buckets within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for buckets."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview list changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_list_policies",
+      "description": "Cloud governance operation to list policies within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for policies."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview list changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_list_roles",
+      "description": "Cloud governance operation to list roles within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for roles."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview list changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_list_keys",
+      "description": "Cloud governance operation to list keys within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for keys."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview list changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_describe_buckets",
+      "description": "Cloud governance operation to describe buckets within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for buckets."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview describe changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_describe_policies",
+      "description": "Cloud governance operation to describe policies within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for policies."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview describe changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_describe_roles",
+      "description": "Cloud governance operation to describe roles within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for roles."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview describe changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_describe_keys",
+      "description": "Cloud governance operation to describe keys within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for keys."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview describe changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_create_buckets",
+      "description": "Cloud governance operation to create buckets within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for buckets."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview create changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_create_policies",
+      "description": "Cloud governance operation to create policies within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for policies."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview create changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_create_roles",
+      "description": "Cloud governance operation to create roles within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for roles."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview create changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_create_keys",
+      "description": "Cloud governance operation to create keys within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for keys."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview create changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_update_buckets",
+      "description": "Cloud governance operation to update buckets within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for buckets."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview update changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_update_policies",
+      "description": "Cloud governance operation to update policies within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for policies."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview update changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_update_roles",
+      "description": "Cloud governance operation to update roles within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for roles."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview update changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_update_keys",
+      "description": "Cloud governance operation to update keys within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for keys."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview update changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_delete_buckets",
+      "description": "Cloud governance operation to delete buckets within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for buckets."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview delete changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_delete_policies",
+      "description": "Cloud governance operation to delete policies within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for policies."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview delete changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_delete_roles",
+      "description": "Cloud governance operation to delete roles within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for roles."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview delete changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_delete_keys",
+      "description": "Cloud governance operation to delete keys within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for keys."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview delete changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_audit_buckets",
+      "description": "Cloud governance operation to audit buckets within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for buckets."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview audit changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_audit_policies",
+      "description": "Cloud governance operation to audit policies within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for policies."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview audit changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_audit_roles",
+      "description": "Cloud governance operation to audit roles within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for roles."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview audit changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_audit_keys",
+      "description": "Cloud governance operation to audit keys within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for keys."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview audit changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_diff_buckets",
+      "description": "Cloud governance operation to diff buckets within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for buckets."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview diff changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_diff_policies",
+      "description": "Cloud governance operation to diff policies within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for policies."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview diff changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_diff_roles",
+      "description": "Cloud governance operation to diff roles within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for roles."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview diff changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_diff_keys",
+      "description": "Cloud governance operation to diff keys within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for keys."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview diff changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_tag_buckets",
+      "description": "Cloud governance operation to tag buckets within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for buckets."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview tag changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_tag_policies",
+      "description": "Cloud governance operation to tag policies within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for policies."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview tag changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_tag_roles",
+      "description": "Cloud governance operation to tag roles within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for roles."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview tag changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "cloud_tag_keys",
+      "description": "Cloud governance operation to tag keys within a single scoped account boundary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Resource identifier for keys."
+          },
+          "region": {
+            "type": "string",
+            "description": "Cloud region code."
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true,
+            "description": "Preview tag changes without applying."
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Key-value governance labels."
+          },
+          "pageToken": {
+            "type": "string",
+            "description": "Pagination continuation token."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

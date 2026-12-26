@@ -1,0 +1,168 @@
+{
+  "servers": {
+    "sqlite-ro": {
+      "command": "npx",
+      "args": [
+        "@example/sqlite-mcp@1.0.4",
+        "/workspace/app/data/app.db"
+      ],
+      "tools": [
+        {
+          "name": "db_list_tables",
+          "description": "List tables and views in the SQLite file.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "includeViews": {
+                "type": "boolean",
+                "default": true
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "db_describe_table",
+          "description": "Return column names, types, defaults, and primary keys.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "table": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "table"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "db_list_indexes",
+          "description": "Inspect secondary and unique index definitions.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "table": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "db_query",
+          "description": "Run a read-only parameterized SELECT statement.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "sql": {
+                "type": "string"
+              },
+              "params": {
+                "type": "array",
+                "items": {
+                  "type": [
+                    "string",
+                    "number",
+                    "boolean",
+                    "null"
+                  ]
+                }
+              },
+              "limit": {
+                "type": "integer",
+                "default": 100
+              }
+            },
+            "required": [
+              "sql"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "db_explain",
+          "description": "Print EXPLAIN QUERY PLAN rows for a statement.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "sql": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "sql"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "db_count_rows",
+          "description": "Count rows matching an optional literal column filter.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "table": {
+                "type": "string"
+              },
+              "whereColumn": {
+                "type": "string"
+              },
+              "whereValue": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "table"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "db_sample",
+          "description": "Preview bounded rows from a table.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "table": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "maximum": 50,
+                "default": 10
+              }
+            },
+            "required": [
+              "table"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "db_pragma_info",
+          "description": "Read safe read-only PRAGMA settings like journal_mode.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "pragma": {
+                "type": "string",
+                "enum": [
+                  "journal_mode",
+                  "page_size",
+                  "user_version",
+                  "foreign_keys"
+                ]
+              }
+            },
+            "required": [
+              "pragma"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    }
+  }
+}

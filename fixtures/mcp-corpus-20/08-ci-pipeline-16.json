@@ -1,0 +1,703 @@
+{
+  "mcp": {
+    "servers": {
+      "ci-runner": {
+        "type": "http",
+        "url": "https://ci.example.internal/mcp",
+        "headers": {
+          "Authorization": "${env:CI_READ_TOKEN}"
+        },
+        "tools": [
+          {
+            "name": "ci_list_pipelines",
+            "description": "Inspect CI automation metadata via list pipelines with branch and conclusion filters.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "string",
+                  "description": "Repository slug."
+                },
+                "runId": {
+                  "type": "string",
+                  "description": "Opaque pipeline execution identifier."
+                },
+                "branch": {
+                  "type": "string",
+                  "description": "Optional git branch filter."
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "queued",
+                    "running",
+                    "passed",
+                    "failed",
+                    "cancelled"
+                  ],
+                  "default": "all"
+                },
+                "pageSize": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 25
+                }
+              },
+              "required": [
+                "project"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "ci_get_pipeline",
+            "description": "Inspect CI automation metadata via get pipeline with branch and conclusion filters.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "string",
+                  "description": "Repository slug."
+                },
+                "runId": {
+                  "type": "string",
+                  "description": "Opaque pipeline execution identifier."
+                },
+                "branch": {
+                  "type": "string",
+                  "description": "Optional git branch filter."
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "queued",
+                    "running",
+                    "passed",
+                    "failed",
+                    "cancelled"
+                  ],
+                  "default": "all"
+                },
+                "pageSize": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 25
+                }
+              },
+              "required": [
+                "project"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "ci_list_runs",
+            "description": "Inspect CI automation metadata via list runs with branch and conclusion filters.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "string",
+                  "description": "Repository slug."
+                },
+                "runId": {
+                  "type": "string",
+                  "description": "Opaque pipeline execution identifier."
+                },
+                "branch": {
+                  "type": "string",
+                  "description": "Optional git branch filter."
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "queued",
+                    "running",
+                    "passed",
+                    "failed",
+                    "cancelled"
+                  ],
+                  "default": "all"
+                },
+                "pageSize": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 25
+                }
+              },
+              "required": [
+                "project"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "ci_get_run",
+            "description": "Inspect CI automation metadata via get run with branch and conclusion filters.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "string",
+                  "description": "Repository slug."
+                },
+                "runId": {
+                  "type": "string",
+                  "description": "Opaque pipeline execution identifier."
+                },
+                "branch": {
+                  "type": "string",
+                  "description": "Optional git branch filter."
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "queued",
+                    "running",
+                    "passed",
+                    "failed",
+                    "cancelled"
+                  ],
+                  "default": "all"
+                },
+                "pageSize": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 25
+                }
+              },
+              "required": [
+                "project"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "ci_list_jobs",
+            "description": "Inspect CI automation metadata via list jobs with branch and conclusion filters.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "string",
+                  "description": "Repository slug."
+                },
+                "runId": {
+                  "type": "string",
+                  "description": "Opaque pipeline execution identifier."
+                },
+                "branch": {
+                  "type": "string",
+                  "description": "Optional git branch filter."
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "queued",
+                    "running",
+                    "passed",
+                    "failed",
+                    "cancelled"
+                  ],
+                  "default": "all"
+                },
+                "pageSize": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 25
+                }
+              },
+              "required": [
+                "project"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "ci_get_job",
+            "description": "Inspect CI automation metadata via get job with branch and conclusion filters.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "string",
+                  "description": "Repository slug."
+                },
+                "runId": {
+                  "type": "string",
+                  "description": "Opaque pipeline execution identifier."
+                },
+                "branch": {
+                  "type": "string",
+                  "description": "Optional git branch filter."
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "queued",
+                    "running",
+                    "passed",
+                    "failed",
+                    "cancelled"
+                  ],
+                  "default": "all"
+                },
+                "pageSize": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 25
+                }
+              },
+              "required": [
+                "project"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "ci_fetch_job_log",
+            "description": "Inspect CI automation metadata via fetch job log with branch and conclusion filters.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "string",
+                  "description": "Repository slug."
+                },
+                "runId": {
+                  "type": "string",
+                  "description": "Opaque pipeline execution identifier."
+                },
+                "branch": {
+                  "type": "string",
+                  "description": "Optional git branch filter."
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "queued",
+                    "running",
+                    "passed",
+                    "failed",
+                    "cancelled"
+                  ],
+                  "default": "all"
+                },
+                "pageSize": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 25
+                }
+              },
+              "required": [
+                "project"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "ci_search_job_log",
+            "description": "Inspect CI automation metadata via search job log with branch and conclusion filters.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "string",
+                  "description": "Repository slug."
+                },
+                "runId": {
+                  "type": "string",
+                  "description": "Opaque pipeline execution identifier."
+                },
+                "branch": {
+                  "type": "string",
+                  "description": "Optional git branch filter."
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "queued",
+                    "running",
+                    "passed",
+                    "failed",
+                    "cancelled"
+                  ],
+                  "default": "all"
+                },
+                "pageSize": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 25
+                }
+              },
+              "required": [
+                "project"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "ci_list_artifacts",
+            "description": "Inspect CI automation metadata via list artifacts with branch and conclusion filters.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "string",
+                  "description": "Repository slug."
+                },
+                "runId": {
+                  "type": "string",
+                  "description": "Opaque pipeline execution identifier."
+                },
+                "branch": {
+                  "type": "string",
+                  "description": "Optional git branch filter."
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "queued",
+                    "running",
+                    "passed",
+                    "failed",
+                    "cancelled"
+                  ],
+                  "default": "all"
+                },
+                "pageSize": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 25
+                }
+              },
+              "required": [
+                "project"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "ci_download_artifact_meta",
+            "description": "Inspect CI automation metadata via download artifact meta with branch and conclusion filters.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "string",
+                  "description": "Repository slug."
+                },
+                "runId": {
+                  "type": "string",
+                  "description": "Opaque pipeline execution identifier."
+                },
+                "branch": {
+                  "type": "string",
+                  "description": "Optional git branch filter."
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "queued",
+                    "running",
+                    "passed",
+                    "failed",
+                    "cancelled"
+                  ],
+                  "default": "all"
+                },
+                "pageSize": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 25
+                }
+              },
+              "required": [
+                "project"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "ci_get_check_summary",
+            "description": "Inspect CI automation metadata via get check summary with branch and conclusion filters.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "string",
+                  "description": "Repository slug."
+                },
+                "runId": {
+                  "type": "string",
+                  "description": "Opaque pipeline execution identifier."
+                },
+                "branch": {
+                  "type": "string",
+                  "description": "Optional git branch filter."
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "queued",
+                    "running",
+                    "passed",
+                    "failed",
+                    "cancelled"
+                  ],
+                  "default": "all"
+                },
+                "pageSize": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 25
+                }
+              },
+              "required": [
+                "project"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "ci_list_flaky_tests",
+            "description": "Inspect CI automation metadata via list flaky tests with branch and conclusion filters.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "string",
+                  "description": "Repository slug."
+                },
+                "runId": {
+                  "type": "string",
+                  "description": "Opaque pipeline execution identifier."
+                },
+                "branch": {
+                  "type": "string",
+                  "description": "Optional git branch filter."
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "queued",
+                    "running",
+                    "passed",
+                    "failed",
+                    "cancelled"
+                  ],
+                  "default": "all"
+                },
+                "pageSize": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 25
+                }
+              },
+              "required": [
+                "project"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "ci_compare_durations",
+            "description": "Inspect CI automation metadata via compare durations with branch and conclusion filters.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "string",
+                  "description": "Repository slug."
+                },
+                "runId": {
+                  "type": "string",
+                  "description": "Opaque pipeline execution identifier."
+                },
+                "branch": {
+                  "type": "string",
+                  "description": "Optional git branch filter."
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "queued",
+                    "running",
+                    "passed",
+                    "failed",
+                    "cancelled"
+                  ],
+                  "default": "all"
+                },
+                "pageSize": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 25
+                }
+              },
+              "required": [
+                "project"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "ci_get_queue_depth",
+            "description": "Inspect CI automation metadata via get queue depth with branch and conclusion filters.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "string",
+                  "description": "Repository slug."
+                },
+                "runId": {
+                  "type": "string",
+                  "description": "Opaque pipeline execution identifier."
+                },
+                "branch": {
+                  "type": "string",
+                  "description": "Optional git branch filter."
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "queued",
+                    "running",
+                    "passed",
+                    "failed",
+                    "cancelled"
+                  ],
+                  "default": "all"
+                },
+                "pageSize": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 25
+                }
+              },
+              "required": [
+                "project"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "ci_list_runners",
+            "description": "Inspect CI automation metadata via list runners with branch and conclusion filters.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "string",
+                  "description": "Repository slug."
+                },
+                "runId": {
+                  "type": "string",
+                  "description": "Opaque pipeline execution identifier."
+                },
+                "branch": {
+                  "type": "string",
+                  "description": "Optional git branch filter."
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "queued",
+                    "running",
+                    "passed",
+                    "failed",
+                    "cancelled"
+                  ],
+                  "default": "all"
+                },
+                "pageSize": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 25
+                }
+              },
+              "required": [
+                "project"
+              ],
+              "additionalProperties": false
+            }
+          },
+          {
+            "name": "ci_get_cache_stats",
+            "description": "Inspect CI automation metadata via get cache stats with branch and conclusion filters.",
+            "inputSchema": {
+              "type": "object",
+              "properties": {
+                "project": {
+                  "type": "string",
+                  "description": "Repository slug."
+                },
+                "runId": {
+                  "type": "string",
+                  "description": "Opaque pipeline execution identifier."
+                },
+                "branch": {
+                  "type": "string",
+                  "description": "Optional git branch filter."
+                },
+                "status": {
+                  "type": "string",
+                  "enum": [
+                    "all",
+                    "queued",
+                    "running",
+                    "passed",
+                    "failed",
+                    "cancelled"
+                  ],
+                  "default": "all"
+                },
+                "pageSize": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100,
+                  "default": 25
+                }
+              },
+              "required": [
+                "project"
+              ],
+              "additionalProperties": false
+            }
+          }
+        ]
+      }
+    }
+  }
+}

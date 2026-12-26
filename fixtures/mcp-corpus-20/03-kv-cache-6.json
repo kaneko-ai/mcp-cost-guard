@@ -1,0 +1,135 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "tools": [
+      {
+        "name": "kv_get",
+        "description": "Fetch cached value for a namespaced key.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "namespace": {
+              "type": "string"
+            },
+            "key": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "namespace",
+            "key"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "kv_set",
+        "description": "Store string value with optional TTL seconds.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "namespace": {
+              "type": "string"
+            },
+            "key": {
+              "type": "string"
+            },
+            "value": {
+              "type": "string"
+            },
+            "ttlSeconds": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "namespace",
+            "key",
+            "value"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "kv_delete",
+        "description": "Remove a single entry from the cache namespace.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "namespace": {
+              "type": "string"
+            },
+            "key": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "namespace",
+            "key"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "kv_scan",
+        "description": "Iterate keys matching a glob prefix cursor.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "namespace": {
+              "type": "string"
+            },
+            "prefix": {
+              "type": "string"
+            },
+            "cursor": {
+              "type": "string"
+            },
+            "limit": {
+              "type": "integer",
+              "default": 50
+            }
+          },
+          "required": [
+            "namespace"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "kv_ttl",
+        "description": "Read remaining expiration seconds for a key.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "namespace": {
+              "type": "string"
+            },
+            "key": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "namespace",
+            "key"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "name": "kv_stats",
+        "description": "Return hit ratio, memory bytes, and eviction counters.",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "namespace": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        }
+      }
+    ]
+  }
+}

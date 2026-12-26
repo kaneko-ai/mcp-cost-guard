@@ -1,0 +1,2564 @@
+{
+  "tools": [
+    {
+      "name": "ent_list_repos",
+      "description": "Enterprise platform tool to list repos with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped repos identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_list_issues",
+      "description": "Enterprise platform tool to list issues with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped issues identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_list_docs",
+      "description": "Enterprise platform tool to list docs with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped docs identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_list_tickets",
+      "description": "Enterprise platform tool to list tickets with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped tickets identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_list_deployments",
+      "description": "Enterprise platform tool to list deployments with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped deployments identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_get_repos",
+      "description": "Enterprise platform tool to get repos with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped repos identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_get_issues",
+      "description": "Enterprise platform tool to get issues with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped issues identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_get_docs",
+      "description": "Enterprise platform tool to get docs with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped docs identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_get_tickets",
+      "description": "Enterprise platform tool to get tickets with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped tickets identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_get_deployments",
+      "description": "Enterprise platform tool to get deployments with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped deployments identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_create_repos",
+      "description": "Enterprise platform tool to create repos with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped repos identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_create_issues",
+      "description": "Enterprise platform tool to create issues with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped issues identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_create_docs",
+      "description": "Enterprise platform tool to create docs with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped docs identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_create_tickets",
+      "description": "Enterprise platform tool to create tickets with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped tickets identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_create_deployments",
+      "description": "Enterprise platform tool to create deployments with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped deployments identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_update_repos",
+      "description": "Enterprise platform tool to update repos with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped repos identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_update_issues",
+      "description": "Enterprise platform tool to update issues with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped issues identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_update_docs",
+      "description": "Enterprise platform tool to update docs with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped docs identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_update_tickets",
+      "description": "Enterprise platform tool to update tickets with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped tickets identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_update_deployments",
+      "description": "Enterprise platform tool to update deployments with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped deployments identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_archive_repos",
+      "description": "Enterprise platform tool to archive repos with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped repos identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_archive_issues",
+      "description": "Enterprise platform tool to archive issues with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped issues identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_archive_docs",
+      "description": "Enterprise platform tool to archive docs with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped docs identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_archive_tickets",
+      "description": "Enterprise platform tool to archive tickets with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped tickets identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_archive_deployments",
+      "description": "Enterprise platform tool to archive deployments with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped deployments identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": true
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_search_repos",
+      "description": "Enterprise platform tool to search repos with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped repos identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_search_issues",
+      "description": "Enterprise platform tool to search issues with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped issues identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_search_docs",
+      "description": "Enterprise platform tool to search docs with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped docs identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_search_tickets",
+      "description": "Enterprise platform tool to search tickets with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped tickets identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_search_deployments",
+      "description": "Enterprise platform tool to search deployments with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped deployments identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_export_repos",
+      "description": "Enterprise platform tool to export repos with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped repos identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_export_issues",
+      "description": "Enterprise platform tool to export issues with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped issues identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_export_docs",
+      "description": "Enterprise platform tool to export docs with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped docs identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_export_tickets",
+      "description": "Enterprise platform tool to export tickets with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped tickets identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_export_deployments",
+      "description": "Enterprise platform tool to export deployments with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped deployments identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_validate_repos",
+      "description": "Enterprise platform tool to validate repos with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped repos identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_validate_issues",
+      "description": "Enterprise platform tool to validate issues with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped issues identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_validate_docs",
+      "description": "Enterprise platform tool to validate docs with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped docs identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_validate_tickets",
+      "description": "Enterprise platform tool to validate tickets with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped tickets identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ent_validate_deployments",
+      "description": "Enterprise platform tool to validate deployments with tenant scoping, audit metadata, and cursor pagination.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Tenant-scoped deployments identifier."
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "summary",
+              "standard",
+              "full"
+            ],
+            "default": "standard"
+          },
+          "filters": {
+            "type": "object",
+            "properties": {
+              "tags": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "updatedAfter": {
+                "type": "string"
+              },
+              "includeArchived": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "additionalProperties": false
+          },
+          "pagination": {
+            "type": "object",
+            "properties": {
+              "cursor": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 100,
+                "default": 25
+              }
+            },
+            "additionalProperties": false
+          },
+          "dryRun": {
+            "type": "boolean",
+            "default": false
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

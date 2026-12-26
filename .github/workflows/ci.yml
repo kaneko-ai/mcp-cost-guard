@@ -28,6 +28,7 @@ jobs:
       - run: npm run check:opsec
       - run: npm run lint:dist
       - run: npm run check:licenses
+      - run: npm run bench:corpus -- --check
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e

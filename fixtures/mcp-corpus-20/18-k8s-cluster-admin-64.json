@@ -1,0 +1,2511 @@
+{
+  "mcpServers": {
+    "cluster-ops": {
+      "command": "docker",
+      "args": [
+        "run",
+        "-i",
+        "--rm",
+        "ghcr.io/example/cluster-ops:1.4.0"
+      ],
+      "tools": [
+        {
+          "name": "k8s_list_pods",
+          "description": "Kubernetes control-plane helper to list pods inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for pods."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_list_deployments",
+          "description": "Kubernetes control-plane helper to list deployments inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for deployments."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_list_services",
+          "description": "Kubernetes control-plane helper to list services inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for services."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_list_ingresses",
+          "description": "Kubernetes control-plane helper to list ingresses inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for ingresses."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_list_configmaps",
+          "description": "Kubernetes control-plane helper to list configmaps inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for configmaps."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_list_jobs",
+          "description": "Kubernetes control-plane helper to list jobs inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for jobs."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_list_nodes",
+          "description": "Kubernetes control-plane helper to list nodes inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for nodes."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_list_network_policies",
+          "description": "Kubernetes control-plane helper to list network_policies inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for network_policies."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_get_pods",
+          "description": "Kubernetes control-plane helper to get pods inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for pods."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_get_deployments",
+          "description": "Kubernetes control-plane helper to get deployments inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for deployments."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_get_services",
+          "description": "Kubernetes control-plane helper to get services inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for services."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_get_ingresses",
+          "description": "Kubernetes control-plane helper to get ingresses inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for ingresses."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_get_configmaps",
+          "description": "Kubernetes control-plane helper to get configmaps inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for configmaps."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_get_jobs",
+          "description": "Kubernetes control-plane helper to get jobs inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for jobs."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_get_nodes",
+          "description": "Kubernetes control-plane helper to get nodes inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for nodes."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_get_network_policies",
+          "description": "Kubernetes control-plane helper to get network_policies inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for network_policies."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_describe_pods",
+          "description": "Kubernetes control-plane helper to describe pods inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for pods."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_describe_deployments",
+          "description": "Kubernetes control-plane helper to describe deployments inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for deployments."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_describe_services",
+          "description": "Kubernetes control-plane helper to describe services inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for services."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_describe_ingresses",
+          "description": "Kubernetes control-plane helper to describe ingresses inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for ingresses."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_describe_configmaps",
+          "description": "Kubernetes control-plane helper to describe configmaps inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for configmaps."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_describe_jobs",
+          "description": "Kubernetes control-plane helper to describe jobs inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for jobs."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_describe_nodes",
+          "description": "Kubernetes control-plane helper to describe nodes inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for nodes."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_describe_network_policies",
+          "description": "Kubernetes control-plane helper to describe network_policies inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for network_policies."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_diff_pods",
+          "description": "Kubernetes control-plane helper to diff pods inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for pods."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_diff_deployments",
+          "description": "Kubernetes control-plane helper to diff deployments inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for deployments."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_diff_services",
+          "description": "Kubernetes control-plane helper to diff services inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for services."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_diff_ingresses",
+          "description": "Kubernetes control-plane helper to diff ingresses inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for ingresses."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_diff_configmaps",
+          "description": "Kubernetes control-plane helper to diff configmaps inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for configmaps."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_diff_jobs",
+          "description": "Kubernetes control-plane helper to diff jobs inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for jobs."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_diff_nodes",
+          "description": "Kubernetes control-plane helper to diff nodes inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for nodes."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_diff_network_policies",
+          "description": "Kubernetes control-plane helper to diff network_policies inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for network_policies."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_apply_pods",
+          "description": "Kubernetes control-plane helper to apply pods inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for pods."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": true
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_apply_deployments",
+          "description": "Kubernetes control-plane helper to apply deployments inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for deployments."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": true
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_apply_services",
+          "description": "Kubernetes control-plane helper to apply services inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for services."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": true
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_apply_ingresses",
+          "description": "Kubernetes control-plane helper to apply ingresses inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for ingresses."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": true
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_apply_configmaps",
+          "description": "Kubernetes control-plane helper to apply configmaps inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for configmaps."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": true
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_apply_jobs",
+          "description": "Kubernetes control-plane helper to apply jobs inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for jobs."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": true
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_apply_nodes",
+          "description": "Kubernetes control-plane helper to apply nodes inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for nodes."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": true
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_apply_network_policies",
+          "description": "Kubernetes control-plane helper to apply network_policies inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for network_policies."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": true
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_scale_pods",
+          "description": "Kubernetes control-plane helper to scale pods inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for pods."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_scale_deployments",
+          "description": "Kubernetes control-plane helper to scale deployments inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for deployments."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_scale_services",
+          "description": "Kubernetes control-plane helper to scale services inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for services."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_scale_ingresses",
+          "description": "Kubernetes control-plane helper to scale ingresses inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for ingresses."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_scale_configmaps",
+          "description": "Kubernetes control-plane helper to scale configmaps inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for configmaps."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_scale_jobs",
+          "description": "Kubernetes control-plane helper to scale jobs inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for jobs."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_scale_nodes",
+          "description": "Kubernetes control-plane helper to scale nodes inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for nodes."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_scale_network_policies",
+          "description": "Kubernetes control-plane helper to scale network_policies inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for network_policies."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_rollout_pods",
+          "description": "Kubernetes control-plane helper to rollout pods inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for pods."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_rollout_deployments",
+          "description": "Kubernetes control-plane helper to rollout deployments inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for deployments."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_rollout_services",
+          "description": "Kubernetes control-plane helper to rollout services inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for services."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_rollout_ingresses",
+          "description": "Kubernetes control-plane helper to rollout ingresses inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for ingresses."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_rollout_configmaps",
+          "description": "Kubernetes control-plane helper to rollout configmaps inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for configmaps."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_rollout_jobs",
+          "description": "Kubernetes control-plane helper to rollout jobs inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for jobs."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_rollout_nodes",
+          "description": "Kubernetes control-plane helper to rollout nodes inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for nodes."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_rollout_network_policies",
+          "description": "Kubernetes control-plane helper to rollout network_policies inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for network_policies."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_events_pods",
+          "description": "Kubernetes control-plane helper to events pods inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for pods."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_events_deployments",
+          "description": "Kubernetes control-plane helper to events deployments inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for deployments."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_events_services",
+          "description": "Kubernetes control-plane helper to events services inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for services."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_events_ingresses",
+          "description": "Kubernetes control-plane helper to events ingresses inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for ingresses."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_events_configmaps",
+          "description": "Kubernetes control-plane helper to events configmaps inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for configmaps."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_events_jobs",
+          "description": "Kubernetes control-plane helper to events jobs inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for jobs."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_events_nodes",
+          "description": "Kubernetes control-plane helper to events nodes inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for nodes."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "k8s_events_network_policies",
+          "description": "Kubernetes control-plane helper to events network_policies inside an explicit namespace scope.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Resource name for network_policies."
+              },
+              "namespace": {
+                "type": "string",
+                "default": "default",
+                "description": "Kubernetes namespace."
+              },
+              "labelSelector": {
+                "type": "string",
+                "description": "Optional label selector query."
+              },
+              "outputFormat": {
+                "type": "string",
+                "enum": [
+                  "table",
+                  "yaml",
+                  "json"
+                ],
+                "default": "json"
+              },
+              "dryRun": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    }
+  }
+}

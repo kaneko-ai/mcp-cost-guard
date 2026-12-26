@@ -1,0 +1,1189 @@
+{
+  "mcpServers": {
+    "apm-gateway": {
+      "type": "http",
+      "url": "https://apm.example.internal/mcp",
+      "headers": {
+        "Authorization": "${env:APM_TOKEN}"
+      },
+      "tools": [
+        {
+          "name": "apm_list_metrics",
+          "description": "Observability action to list metrics with environment, time range, and sampling filters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Service or dashboard scope for list metrics."
+              },
+              "env": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "default": "prod"
+              },
+              "sinceMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 43200,
+                "default": 60
+              },
+              "filterExpr": {
+                "type": "string",
+                "description": "Structured label filter expression."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "default": 50
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "apm_list_traces",
+          "description": "Observability action to list traces with environment, time range, and sampling filters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Service or dashboard scope for list traces."
+              },
+              "env": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "default": "prod"
+              },
+              "sinceMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 43200,
+                "default": 60
+              },
+              "filterExpr": {
+                "type": "string",
+                "description": "Structured label filter expression."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "default": 50
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "apm_list_logs",
+          "description": "Observability action to list logs with environment, time range, and sampling filters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Service or dashboard scope for list logs."
+              },
+              "env": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "default": "prod"
+              },
+              "sinceMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 43200,
+                "default": 60
+              },
+              "filterExpr": {
+                "type": "string",
+                "description": "Structured label filter expression."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "default": 50
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "apm_list_alerts",
+          "description": "Observability action to list alerts with environment, time range, and sampling filters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Service or dashboard scope for list alerts."
+              },
+              "env": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "default": "prod"
+              },
+              "sinceMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 43200,
+                "default": 60
+              },
+              "filterExpr": {
+                "type": "string",
+                "description": "Structured label filter expression."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "default": 50
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "apm_get_metrics",
+          "description": "Observability action to get metrics with environment, time range, and sampling filters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Service or dashboard scope for get metrics."
+              },
+              "env": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "default": "prod"
+              },
+              "sinceMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 43200,
+                "default": 60
+              },
+              "filterExpr": {
+                "type": "string",
+                "description": "Structured label filter expression."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "default": 50
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "apm_get_traces",
+          "description": "Observability action to get traces with environment, time range, and sampling filters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Service or dashboard scope for get traces."
+              },
+              "env": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "default": "prod"
+              },
+              "sinceMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 43200,
+                "default": 60
+              },
+              "filterExpr": {
+                "type": "string",
+                "description": "Structured label filter expression."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "default": 50
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "apm_get_logs",
+          "description": "Observability action to get logs with environment, time range, and sampling filters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Service or dashboard scope for get logs."
+              },
+              "env": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "default": "prod"
+              },
+              "sinceMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 43200,
+                "default": 60
+              },
+              "filterExpr": {
+                "type": "string",
+                "description": "Structured label filter expression."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "default": 50
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "apm_get_alerts",
+          "description": "Observability action to get alerts with environment, time range, and sampling filters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Service or dashboard scope for get alerts."
+              },
+              "env": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "default": "prod"
+              },
+              "sinceMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 43200,
+                "default": 60
+              },
+              "filterExpr": {
+                "type": "string",
+                "description": "Structured label filter expression."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "default": 50
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "apm_query_metrics",
+          "description": "Observability action to query metrics with environment, time range, and sampling filters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Service or dashboard scope for query metrics."
+              },
+              "env": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "default": "prod"
+              },
+              "sinceMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 43200,
+                "default": 60
+              },
+              "filterExpr": {
+                "type": "string",
+                "description": "Structured label filter expression."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "default": 50
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "apm_query_traces",
+          "description": "Observability action to query traces with environment, time range, and sampling filters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Service or dashboard scope for query traces."
+              },
+              "env": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "default": "prod"
+              },
+              "sinceMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 43200,
+                "default": 60
+              },
+              "filterExpr": {
+                "type": "string",
+                "description": "Structured label filter expression."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "default": 50
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "apm_query_logs",
+          "description": "Observability action to query logs with environment, time range, and sampling filters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Service or dashboard scope for query logs."
+              },
+              "env": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "default": "prod"
+              },
+              "sinceMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 43200,
+                "default": 60
+              },
+              "filterExpr": {
+                "type": "string",
+                "description": "Structured label filter expression."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "default": 50
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "apm_query_alerts",
+          "description": "Observability action to query alerts with environment, time range, and sampling filters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Service or dashboard scope for query alerts."
+              },
+              "env": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "default": "prod"
+              },
+              "sinceMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 43200,
+                "default": 60
+              },
+              "filterExpr": {
+                "type": "string",
+                "description": "Structured label filter expression."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "default": 50
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "apm_compare_metrics",
+          "description": "Observability action to compare metrics with environment, time range, and sampling filters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Service or dashboard scope for compare metrics."
+              },
+              "env": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "default": "prod"
+              },
+              "sinceMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 43200,
+                "default": 60
+              },
+              "filterExpr": {
+                "type": "string",
+                "description": "Structured label filter expression."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "default": 50
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "apm_compare_traces",
+          "description": "Observability action to compare traces with environment, time range, and sampling filters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Service or dashboard scope for compare traces."
+              },
+              "env": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "default": "prod"
+              },
+              "sinceMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 43200,
+                "default": 60
+              },
+              "filterExpr": {
+                "type": "string",
+                "description": "Structured label filter expression."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "default": 50
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "apm_compare_logs",
+          "description": "Observability action to compare logs with environment, time range, and sampling filters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Service or dashboard scope for compare logs."
+              },
+              "env": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "default": "prod"
+              },
+              "sinceMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 43200,
+                "default": 60
+              },
+              "filterExpr": {
+                "type": "string",
+                "description": "Structured label filter expression."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "default": 50
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "apm_compare_alerts",
+          "description": "Observability action to compare alerts with environment, time range, and sampling filters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Service or dashboard scope for compare alerts."
+              },
+              "env": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "default": "prod"
+              },
+              "sinceMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 43200,
+                "default": 60
+              },
+              "filterExpr": {
+                "type": "string",
+                "description": "Structured label filter expression."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "default": 50
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "apm_export_metrics",
+          "description": "Observability action to export metrics with environment, time range, and sampling filters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Service or dashboard scope for export metrics."
+              },
+              "env": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "default": "prod"
+              },
+              "sinceMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 43200,
+                "default": 60
+              },
+              "filterExpr": {
+                "type": "string",
+                "description": "Structured label filter expression."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "default": 50
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "apm_export_traces",
+          "description": "Observability action to export traces with environment, time range, and sampling filters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Service or dashboard scope for export traces."
+              },
+              "env": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "default": "prod"
+              },
+              "sinceMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 43200,
+                "default": 60
+              },
+              "filterExpr": {
+                "type": "string",
+                "description": "Structured label filter expression."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "default": 50
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "apm_export_logs",
+          "description": "Observability action to export logs with environment, time range, and sampling filters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Service or dashboard scope for export logs."
+              },
+              "env": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "default": "prod"
+              },
+              "sinceMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 43200,
+                "default": 60
+              },
+              "filterExpr": {
+                "type": "string",
+                "description": "Structured label filter expression."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "default": 50
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "apm_export_alerts",
+          "description": "Observability action to export alerts with environment, time range, and sampling filters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Service or dashboard scope for export alerts."
+              },
+              "env": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "default": "prod"
+              },
+              "sinceMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 43200,
+                "default": 60
+              },
+              "filterExpr": {
+                "type": "string",
+                "description": "Structured label filter expression."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "default": 50
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "apm_summarize_metrics",
+          "description": "Observability action to summarize metrics with environment, time range, and sampling filters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Service or dashboard scope for summarize metrics."
+              },
+              "env": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "default": "prod"
+              },
+              "sinceMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 43200,
+                "default": 60
+              },
+              "filterExpr": {
+                "type": "string",
+                "description": "Structured label filter expression."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "default": 50
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "apm_summarize_traces",
+          "description": "Observability action to summarize traces with environment, time range, and sampling filters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Service or dashboard scope for summarize traces."
+              },
+              "env": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "default": "prod"
+              },
+              "sinceMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 43200,
+                "default": 60
+              },
+              "filterExpr": {
+                "type": "string",
+                "description": "Structured label filter expression."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "default": 50
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "apm_summarize_logs",
+          "description": "Observability action to summarize logs with environment, time range, and sampling filters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Service or dashboard scope for summarize logs."
+              },
+              "env": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "default": "prod"
+              },
+              "sinceMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 43200,
+                "default": 60
+              },
+              "filterExpr": {
+                "type": "string",
+                "description": "Structured label filter expression."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "default": 50
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "apm_summarize_alerts",
+          "description": "Observability action to summarize alerts with environment, time range, and sampling filters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Service or dashboard scope for summarize alerts."
+              },
+              "env": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "default": "prod"
+              },
+              "sinceMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 43200,
+                "default": 60
+              },
+              "filterExpr": {
+                "type": "string",
+                "description": "Structured label filter expression."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "default": 50
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "apm_annotate_metrics",
+          "description": "Observability action to annotate metrics with environment, time range, and sampling filters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Service or dashboard scope for annotate metrics."
+              },
+              "env": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "default": "prod"
+              },
+              "sinceMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 43200,
+                "default": 60
+              },
+              "filterExpr": {
+                "type": "string",
+                "description": "Structured label filter expression."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "default": 50
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "apm_annotate_traces",
+          "description": "Observability action to annotate traces with environment, time range, and sampling filters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Service or dashboard scope for annotate traces."
+              },
+              "env": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "default": "prod"
+              },
+              "sinceMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 43200,
+                "default": 60
+              },
+              "filterExpr": {
+                "type": "string",
+                "description": "Structured label filter expression."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "default": 50
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "apm_annotate_logs",
+          "description": "Observability action to annotate logs with environment, time range, and sampling filters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Service or dashboard scope for annotate logs."
+              },
+              "env": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "default": "prod"
+              },
+              "sinceMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 43200,
+                "default": 60
+              },
+              "filterExpr": {
+                "type": "string",
+                "description": "Structured label filter expression."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "default": 50
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "apm_annotate_alerts",
+          "description": "Observability action to annotate alerts with environment, time range, and sampling filters.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "target": {
+                "type": "string",
+                "description": "Service or dashboard scope for annotate alerts."
+              },
+              "env": {
+                "type": "string",
+                "enum": [
+                  "dev",
+                  "staging",
+                  "prod"
+                ],
+                "default": "prod"
+              },
+              "sinceMinutes": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 43200,
+                "default": 60
+              },
+              "filterExpr": {
+                "type": "string",
+                "description": "Structured label filter expression."
+              },
+              "limit": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 500,
+                "default": 50
+              }
+            },
+            "required": [
+              "target"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    }
+  }
+}

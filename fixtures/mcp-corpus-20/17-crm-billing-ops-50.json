@@ -1,0 +1,2354 @@
+{
+  "tools": [
+    {
+      "name": "billing_list_accounts",
+      "description": "Back-office billing API wrapper to list accounts using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for accounts."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for list."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_list_invoices",
+      "description": "Back-office billing API wrapper to list invoices using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for invoices."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for list."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_list_subscriptions",
+      "description": "Back-office billing API wrapper to list subscriptions using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for subscriptions."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for list."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_list_ledger_entries",
+      "description": "Back-office billing API wrapper to list ledger_entries using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for ledger_entries."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for list."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_list_payouts",
+      "description": "Back-office billing API wrapper to list payouts using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for payouts."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for list."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_get_accounts",
+      "description": "Back-office billing API wrapper to get accounts using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for accounts."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for get."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_get_invoices",
+      "description": "Back-office billing API wrapper to get invoices using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for invoices."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for get."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_get_subscriptions",
+      "description": "Back-office billing API wrapper to get subscriptions using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for subscriptions."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for get."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_get_ledger_entries",
+      "description": "Back-office billing API wrapper to get ledger_entries using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for ledger_entries."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for get."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_get_payouts",
+      "description": "Back-office billing API wrapper to get payouts using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for payouts."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for get."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_create_accounts",
+      "description": "Back-office billing API wrapper to create accounts using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for accounts."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for create."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_create_invoices",
+      "description": "Back-office billing API wrapper to create invoices using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for invoices."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for create."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_create_subscriptions",
+      "description": "Back-office billing API wrapper to create subscriptions using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for subscriptions."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for create."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_create_ledger_entries",
+      "description": "Back-office billing API wrapper to create ledger_entries using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for ledger_entries."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for create."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_create_payouts",
+      "description": "Back-office billing API wrapper to create payouts using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for payouts."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for create."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_update_accounts",
+      "description": "Back-office billing API wrapper to update accounts using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for accounts."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for update."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_update_invoices",
+      "description": "Back-office billing API wrapper to update invoices using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for invoices."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for update."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_update_subscriptions",
+      "description": "Back-office billing API wrapper to update subscriptions using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for subscriptions."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for update."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_update_ledger_entries",
+      "description": "Back-office billing API wrapper to update ledger_entries using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for ledger_entries."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for update."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_update_payouts",
+      "description": "Back-office billing API wrapper to update payouts using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for payouts."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for update."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_void_accounts",
+      "description": "Back-office billing API wrapper to void accounts using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for accounts."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for void."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_void_invoices",
+      "description": "Back-office billing API wrapper to void invoices using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for invoices."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for void."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_void_subscriptions",
+      "description": "Back-office billing API wrapper to void subscriptions using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for subscriptions."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for void."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_void_ledger_entries",
+      "description": "Back-office billing API wrapper to void ledger_entries using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for ledger_entries."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for void."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_void_payouts",
+      "description": "Back-office billing API wrapper to void payouts using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for payouts."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for void."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_reconcile_accounts",
+      "description": "Back-office billing API wrapper to reconcile accounts using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for accounts."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for reconcile."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_reconcile_invoices",
+      "description": "Back-office billing API wrapper to reconcile invoices using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for invoices."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for reconcile."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_reconcile_subscriptions",
+      "description": "Back-office billing API wrapper to reconcile subscriptions using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for subscriptions."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for reconcile."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_reconcile_ledger_entries",
+      "description": "Back-office billing API wrapper to reconcile ledger_entries using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for ledger_entries."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for reconcile."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_reconcile_payouts",
+      "description": "Back-office billing API wrapper to reconcile payouts using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for payouts."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for reconcile."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_export_accounts",
+      "description": "Back-office billing API wrapper to export accounts using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for accounts."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for export."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_export_invoices",
+      "description": "Back-office billing API wrapper to export invoices using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for invoices."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for export."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_export_subscriptions",
+      "description": "Back-office billing API wrapper to export subscriptions using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for subscriptions."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for export."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_export_ledger_entries",
+      "description": "Back-office billing API wrapper to export ledger_entries using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for ledger_entries."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for export."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_export_payouts",
+      "description": "Back-office billing API wrapper to export payouts using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for payouts."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for export."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_forecast_accounts",
+      "description": "Back-office billing API wrapper to forecast accounts using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for accounts."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for forecast."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_forecast_invoices",
+      "description": "Back-office billing API wrapper to forecast invoices using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for invoices."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for forecast."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_forecast_subscriptions",
+      "description": "Back-office billing API wrapper to forecast subscriptions using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for subscriptions."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for forecast."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_forecast_ledger_entries",
+      "description": "Back-office billing API wrapper to forecast ledger_entries using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for ledger_entries."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for forecast."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_forecast_payouts",
+      "description": "Back-office billing API wrapper to forecast payouts using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for payouts."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for forecast."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_audit_accounts",
+      "description": "Back-office billing API wrapper to audit accounts using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for accounts."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for audit."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_audit_invoices",
+      "description": "Back-office billing API wrapper to audit invoices using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for invoices."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for audit."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_audit_subscriptions",
+      "description": "Back-office billing API wrapper to audit subscriptions using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for subscriptions."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for audit."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_audit_ledger_entries",
+      "description": "Back-office billing API wrapper to audit ledger_entries using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for ledger_entries."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for audit."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_audit_payouts",
+      "description": "Back-office billing API wrapper to audit payouts using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for payouts."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for audit."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_tag_accounts",
+      "description": "Back-office billing API wrapper to tag accounts using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for accounts."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for tag."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_tag_invoices",
+      "description": "Back-office billing API wrapper to tag invoices using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for invoices."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for tag."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_tag_subscriptions",
+      "description": "Back-office billing API wrapper to tag subscriptions using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for subscriptions."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for tag."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_tag_ledger_entries",
+      "description": "Back-office billing API wrapper to tag ledger_entries using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for ledger_entries."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for tag."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "billing_tag_payouts",
+      "description": "Back-office billing API wrapper to tag payouts using idempotency keys and currency-safe decimal strings.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "target": {
+            "type": "string",
+            "description": "Record key for payouts."
+          },
+          "currency": {
+            "type": "string",
+            "enum": [
+              "USD",
+              "EUR",
+              "JPY",
+              "GBP"
+            ],
+            "default": "USD"
+          },
+          "idempotencyKey": {
+            "type": "string",
+            "description": "Optional idempotency guard."
+          },
+          "dateRange": {
+            "type": "object",
+            "properties": {
+              "from": {
+                "type": "string"
+              },
+              "to": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
+          },
+          "note": {
+            "type": "string",
+            "description": "Audit memo for tag."
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

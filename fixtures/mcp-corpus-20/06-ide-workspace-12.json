@@ -1,0 +1,505 @@
+{
+  "mcpServers": {
+    "workspace-ide": {
+      "command": "npx",
+      "args": [
+        "@example/ide-mcp@1.3.0",
+        "/workspace/app"
+      ],
+      "tools": [
+        {
+          "name": "ide_read_range",
+          "description": "Workspace editor tool for read range operations inside /workspace/app.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Workspace-relative file or folder path."
+              },
+              "query": {
+                "type": "string",
+                "description": "Optional pattern, symbol, or filter expression."
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "caseSensitive": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "maxResults": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 200,
+                    "default": 50
+                  },
+                  "includeIgnored": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "ide_patch_block",
+          "description": "Workspace editor tool for patch block operations inside /workspace/app.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Workspace-relative file or folder path."
+              },
+              "query": {
+                "type": "string",
+                "description": "Optional pattern, symbol, or filter expression."
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "caseSensitive": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "maxResults": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 200,
+                    "default": 50
+                  },
+                  "includeIgnored": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "ide_create_file",
+          "description": "Workspace editor tool for create file operations inside /workspace/app.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Workspace-relative file or folder path."
+              },
+              "query": {
+                "type": "string",
+                "description": "Optional pattern, symbol, or filter expression."
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "caseSensitive": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "maxResults": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 200,
+                    "default": 50
+                  },
+                  "includeIgnored": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "ide_move_file",
+          "description": "Workspace editor tool for move file operations inside /workspace/app.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Workspace-relative file or folder path."
+              },
+              "query": {
+                "type": "string",
+                "description": "Optional pattern, symbol, or filter expression."
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "caseSensitive": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "maxResults": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 200,
+                    "default": 50
+                  },
+                  "includeIgnored": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "ide_find_files",
+          "description": "Workspace editor tool for find files operations inside /workspace/app.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Workspace-relative file or folder path."
+              },
+              "query": {
+                "type": "string",
+                "description": "Optional pattern, symbol, or filter expression."
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "caseSensitive": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "maxResults": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 200,
+                    "default": 50
+                  },
+                  "includeIgnored": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "ide_grep_text",
+          "description": "Workspace editor tool for grep text operations inside /workspace/app.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Workspace-relative file or folder path."
+              },
+              "query": {
+                "type": "string",
+                "description": "Optional pattern, symbol, or filter expression."
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "caseSensitive": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "maxResults": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 200,
+                    "default": 50
+                  },
+                  "includeIgnored": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "ide_find_symbol",
+          "description": "Workspace editor tool for find symbol operations inside /workspace/app.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Workspace-relative file or folder path."
+              },
+              "query": {
+                "type": "string",
+                "description": "Optional pattern, symbol, or filter expression."
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "caseSensitive": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "maxResults": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 200,
+                    "default": 50
+                  },
+                  "includeIgnored": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "ide_list_references",
+          "description": "Workspace editor tool for list references operations inside /workspace/app.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Workspace-relative file or folder path."
+              },
+              "query": {
+                "type": "string",
+                "description": "Optional pattern, symbol, or filter expression."
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "caseSensitive": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "maxResults": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 200,
+                    "default": 50
+                  },
+                  "includeIgnored": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "ide_type_diagnostics",
+          "description": "Workspace editor tool for type diagnostics operations inside /workspace/app.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Workspace-relative file or folder path."
+              },
+              "query": {
+                "type": "string",
+                "description": "Optional pattern, symbol, or filter expression."
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "caseSensitive": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "maxResults": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 200,
+                    "default": 50
+                  },
+                  "includeIgnored": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "ide_lint_diagnostics",
+          "description": "Workspace editor tool for lint diagnostics operations inside /workspace/app.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Workspace-relative file or folder path."
+              },
+              "query": {
+                "type": "string",
+                "description": "Optional pattern, symbol, or filter expression."
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "caseSensitive": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "maxResults": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 200,
+                    "default": 50
+                  },
+                  "includeIgnored": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "ide_run_unit_tests",
+          "description": "Workspace editor tool for run unit tests operations inside /workspace/app.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Workspace-relative file or folder path."
+              },
+              "query": {
+                "type": "string",
+                "description": "Optional pattern, symbol, or filter expression."
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "caseSensitive": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "maxResults": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 200,
+                    "default": 50
+                  },
+                  "includeIgnored": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "ide_format_file",
+          "description": "Workspace editor tool for format file operations inside /workspace/app.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "description": "Workspace-relative file or folder path."
+              },
+              "query": {
+                "type": "string",
+                "description": "Optional pattern, symbol, or filter expression."
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "caseSensitive": {
+                    "type": "boolean",
+                    "default": false
+                  },
+                  "maxResults": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 200,
+                    "default": 50
+                  },
+                  "includeIgnored": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "required": [
+              "path"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    }
+  }
+}

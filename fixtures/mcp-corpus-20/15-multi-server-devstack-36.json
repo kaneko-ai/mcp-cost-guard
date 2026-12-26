@@ -1,0 +1,1045 @@
+{
+  "mcpServers": {
+    "docs-hub": {
+      "command": "npx",
+      "args": [
+        "@example/docs-hub@1.0.0"
+      ],
+      "tools": [
+        {
+          "name": "search_items",
+          "description": "Shared search interface exposed by docs server.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "default": 20
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "docs_op_01",
+          "description": "docs server operation 1 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "docs_op_02",
+          "description": "docs server operation 2 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "docs_op_03",
+          "description": "docs server operation 3 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "docs_op_04",
+          "description": "docs server operation 4 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "docs_op_05",
+          "description": "docs server operation 5 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "docs_op_06",
+          "description": "docs server operation 6 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "docs_op_07",
+          "description": "docs server operation 7 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "docs_op_08",
+          "description": "docs server operation 8 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "docs_op_09",
+          "description": "docs server operation 9 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "docs_op_10",
+          "description": "docs server operation 10 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "docs_op_11",
+          "description": "docs server operation 11 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "repo-hub": {
+      "command": "npx",
+      "args": [
+        "@example/repo-hub@1.0.0"
+      ],
+      "tools": [
+        {
+          "name": "search_items",
+          "description": "Shared search interface exposed by repo server.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "default": 20
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "repo_op_01",
+          "description": "repo server operation 1 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "repo_op_02",
+          "description": "repo server operation 2 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "repo_op_03",
+          "description": "repo server operation 3 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "repo_op_04",
+          "description": "repo server operation 4 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "repo_op_05",
+          "description": "repo server operation 5 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "repo_op_06",
+          "description": "repo server operation 6 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "repo_op_07",
+          "description": "repo server operation 7 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "repo_op_08",
+          "description": "repo server operation 8 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "repo_op_09",
+          "description": "repo server operation 9 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "repo_op_10",
+          "description": "repo server operation 10 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "repo_op_11",
+          "description": "repo server operation 11 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    },
+    "tasks-hub": {
+      "command": "uvx",
+      "args": [
+        "example-tasks-hub==1.0.0"
+      ],
+      "tools": [
+        {
+          "name": "tasks_search",
+          "description": "Shared search interface exposed by tasks server.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string"
+              },
+              "limit": {
+                "type": "integer",
+                "default": 20
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "tasks_op_01",
+          "description": "tasks server operation 1 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "tasks_op_02",
+          "description": "tasks server operation 2 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "tasks_op_03",
+          "description": "tasks server operation 3 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "tasks_op_04",
+          "description": "tasks server operation 4 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "tasks_op_05",
+          "description": "tasks server operation 5 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "tasks_op_06",
+          "description": "tasks server operation 6 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "tasks_op_07",
+          "description": "tasks server operation 7 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "tasks_op_08",
+          "description": "tasks server operation 8 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "tasks_op_09",
+          "description": "tasks server operation 9 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "tasks_op_10",
+          "description": "tasks server operation 10 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "tasks_op_11",
+          "description": "tasks server operation 11 handling structured developer workflow records.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Target record identifier."
+              },
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "compact",
+                  "detailed"
+                ],
+                "default": "compact"
+              },
+              "includeMeta": {
+                "type": "boolean",
+                "default": false
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        }
+      ]
+    }
+  }
+}

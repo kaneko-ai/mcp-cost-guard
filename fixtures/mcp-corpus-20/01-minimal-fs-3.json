@@ -1,0 +1,58 @@
+{
+  "tools": [
+    {
+      "name": "fs_read",
+      "description": "Read UTF-8 text from a file inside /workspace/app.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Relative file path."
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fs_write",
+      "description": "Write UTF-8 text to a file inside /workspace/app.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Relative file path."
+          },
+          "content": {
+            "type": "string",
+            "description": "File contents."
+          }
+        },
+        "required": [
+          "path",
+          "content"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "fs_list",
+      "description": "List files inside a workspace directory.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "default": ".",
+            "description": "Relative directory path."
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  ]
+}

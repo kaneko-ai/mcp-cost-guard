@@ -1,0 +1,852 @@
+{
+  "mcpServers": {
+    "dom-inspector": {
+      "command": "npx",
+      "args": [
+        "@example/browser-inspector@2.0.1"
+      ],
+      "tools": [
+        {
+          "name": "dom_open_url",
+          "description": "Browser inspection command \"open_url\" executing inside an isolated headless context.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "selector": {
+                "type": "string",
+                "description": "CSS, role, or test-id target selector."
+              },
+              "tabId": {
+                "type": "string",
+                "description": "Active tab identifier."
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 60000,
+                "default": 10000
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "strict": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "includeText": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "fullPage": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "dom_reload_tab",
+          "description": "Browser inspection command \"reload_tab\" executing inside an isolated headless context.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "selector": {
+                "type": "string",
+                "description": "CSS, role, or test-id target selector."
+              },
+              "tabId": {
+                "type": "string",
+                "description": "Active tab identifier."
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 60000,
+                "default": 10000
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "strict": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "includeText": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "fullPage": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "dom_go_back",
+          "description": "Browser inspection command \"go_back\" executing inside an isolated headless context.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "selector": {
+                "type": "string",
+                "description": "CSS, role, or test-id target selector."
+              },
+              "tabId": {
+                "type": "string",
+                "description": "Active tab identifier."
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 60000,
+                "default": 10000
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "strict": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "includeText": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "fullPage": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "dom_close_tab",
+          "description": "Browser inspection command \"close_tab\" executing inside an isolated headless context.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "selector": {
+                "type": "string",
+                "description": "CSS, role, or test-id target selector."
+              },
+              "tabId": {
+                "type": "string",
+                "description": "Active tab identifier."
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 60000,
+                "default": 10000
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "strict": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "includeText": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "fullPage": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "dom_list_tabs",
+          "description": "Browser inspection command \"list_tabs\" executing inside an isolated headless context.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "selector": {
+                "type": "string",
+                "description": "CSS, role, or test-id target selector."
+              },
+              "tabId": {
+                "type": "string",
+                "description": "Active tab identifier."
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 60000,
+                "default": 10000
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "strict": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "includeText": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "fullPage": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "dom_click_selector",
+          "description": "Browser inspection command \"click_selector\" executing inside an isolated headless context.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "selector": {
+                "type": "string",
+                "description": "CSS, role, or test-id target selector."
+              },
+              "tabId": {
+                "type": "string",
+                "description": "Active tab identifier."
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 60000,
+                "default": 10000
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "strict": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "includeText": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "fullPage": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "dom_hover_selector",
+          "description": "Browser inspection command \"hover_selector\" executing inside an isolated headless context.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "selector": {
+                "type": "string",
+                "description": "CSS, role, or test-id target selector."
+              },
+              "tabId": {
+                "type": "string",
+                "description": "Active tab identifier."
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 60000,
+                "default": 10000
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "strict": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "includeText": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "fullPage": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "dom_fill_field",
+          "description": "Browser inspection command \"fill_field\" executing inside an isolated headless context.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "selector": {
+                "type": "string",
+                "description": "CSS, role, or test-id target selector."
+              },
+              "tabId": {
+                "type": "string",
+                "description": "Active tab identifier."
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 60000,
+                "default": 10000
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "strict": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "includeText": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "fullPage": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "dom_select_value",
+          "description": "Browser inspection command \"select_value\" executing inside an isolated headless context.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "selector": {
+                "type": "string",
+                "description": "CSS, role, or test-id target selector."
+              },
+              "tabId": {
+                "type": "string",
+                "description": "Active tab identifier."
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 60000,
+                "default": 10000
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "strict": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "includeText": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "fullPage": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "dom_press_key",
+          "description": "Browser inspection command \"press_key\" executing inside an isolated headless context.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "selector": {
+                "type": "string",
+                "description": "CSS, role, or test-id target selector."
+              },
+              "tabId": {
+                "type": "string",
+                "description": "Active tab identifier."
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 60000,
+                "default": 10000
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "strict": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "includeText": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "fullPage": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "dom_scroll_to",
+          "description": "Browser inspection command \"scroll_to\" executing inside an isolated headless context.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "selector": {
+                "type": "string",
+                "description": "CSS, role, or test-id target selector."
+              },
+              "tabId": {
+                "type": "string",
+                "description": "Active tab identifier."
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 60000,
+                "default": 10000
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "strict": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "includeText": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "fullPage": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "dom_wait_for_selector",
+          "description": "Browser inspection command \"wait_for_selector\" executing inside an isolated headless context.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "selector": {
+                "type": "string",
+                "description": "CSS, role, or test-id target selector."
+              },
+              "tabId": {
+                "type": "string",
+                "description": "Active tab identifier."
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 60000,
+                "default": 10000
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "strict": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "includeText": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "fullPage": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "dom_snapshot_aria",
+          "description": "Browser inspection command \"snapshot_aria\" executing inside an isolated headless context.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "selector": {
+                "type": "string",
+                "description": "CSS, role, or test-id target selector."
+              },
+              "tabId": {
+                "type": "string",
+                "description": "Active tab identifier."
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 60000,
+                "default": 10000
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "strict": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "includeText": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "fullPage": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "dom_query_computed_style",
+          "description": "Browser inspection command \"query_computed_style\" executing inside an isolated headless context.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "selector": {
+                "type": "string",
+                "description": "CSS, role, or test-id target selector."
+              },
+              "tabId": {
+                "type": "string",
+                "description": "Active tab identifier."
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 60000,
+                "default": 10000
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "strict": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "includeText": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "fullPage": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "dom_measure_layout_shifts",
+          "description": "Browser inspection command \"measure_layout_shifts\" executing inside an isolated headless context.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "selector": {
+                "type": "string",
+                "description": "CSS, role, or test-id target selector."
+              },
+              "tabId": {
+                "type": "string",
+                "description": "Active tab identifier."
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 60000,
+                "default": 10000
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "strict": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "includeText": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "fullPage": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "dom_read_console",
+          "description": "Browser inspection command \"read_console\" executing inside an isolated headless context.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "selector": {
+                "type": "string",
+                "description": "CSS, role, or test-id target selector."
+              },
+              "tabId": {
+                "type": "string",
+                "description": "Active tab identifier."
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 60000,
+                "default": 10000
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "strict": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "includeText": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "fullPage": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "dom_list_requests",
+          "description": "Browser inspection command \"list_requests\" executing inside an isolated headless context.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "selector": {
+                "type": "string",
+                "description": "CSS, role, or test-id target selector."
+              },
+              "tabId": {
+                "type": "string",
+                "description": "Active tab identifier."
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 60000,
+                "default": 10000
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "strict": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "includeText": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "fullPage": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "dom_capture_png",
+          "description": "Browser inspection command \"capture_png\" executing inside an isolated headless context.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "selector": {
+                "type": "string",
+                "description": "CSS, role, or test-id target selector."
+              },
+              "tabId": {
+                "type": "string",
+                "description": "Active tab identifier."
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 60000,
+                "default": 10000
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "strict": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "includeText": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "fullPage": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "dom_resize_viewport",
+          "description": "Browser inspection command \"resize_viewport\" executing inside an isolated headless context.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "selector": {
+                "type": "string",
+                "description": "CSS, role, or test-id target selector."
+              },
+              "tabId": {
+                "type": "string",
+                "description": "Active tab identifier."
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 60000,
+                "default": 10000
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "strict": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "includeText": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "fullPage": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        },
+        {
+          "name": "dom_emulate_media",
+          "description": "Browser inspection command \"emulate_media\" executing inside an isolated headless context.",
+          "inputSchema": {
+            "type": "object",
+            "properties": {
+              "selector": {
+                "type": "string",
+                "description": "CSS, role, or test-id target selector."
+              },
+              "tabId": {
+                "type": "string",
+                "description": "Active tab identifier."
+              },
+              "timeoutMs": {
+                "type": "integer",
+                "minimum": 100,
+                "maximum": 60000,
+                "default": 10000
+              },
+              "options": {
+                "type": "object",
+                "properties": {
+                  "strict": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "includeText": {
+                    "type": "boolean",
+                    "default": true
+                  },
+                  "fullPage": {
+                    "type": "boolean",
+                    "default": false
+                  }
+                },
+                "additionalProperties": false
+              }
+            },
+            "additionalProperties": false
+          }
+        }
+      ]
+    }
+  }
+}
