@@ -1,8 +1,8 @@
 import './styles.css';
-import { audit, defaultData, formatInt, formatUsd } from '../packages/core/src/index';
+import { audit, computeCost, defaultData, formatInt, formatUsd } from '../packages/core/src/index';
 import type { AuditReport, Finding } from '../packages/core/src/index';
 import { ctaHref, trunc } from './config';
-import { PRESETS } from './data/presets';
+import { MEASURED_PRESET_IDS, PRESETS, type Preset } from './data/presets';
 
 export { trunc };
 
@@ -29,6 +29,7 @@ function safeHostname(url: string): string {
 
 const els = {
   presets: $('presets'),
+  presetCompare: $('preset-compare'),
   config: $<HTMLTextAreaElement>('config'),
   status: $('parse-status'),
   monthly: $('monthly-cost'),
@@ -50,6 +51,8 @@ const els = {
 };
 
 const DEFAULT_MODEL = 'claude-sonnet-5.6';
+const DEFAULT_PRESET = 'bloated-40';
+let activePresetId: string | null = DEFAULT_PRESET;
 
 // ------------------------------------------------------------------ setup
 function setupModels() {
@@ -68,16 +71,23 @@ function setupModels() {
   els.model.value = DEFAULT_MODEL;
 }
 
+function renderPresetButton(p: Preset): string {
+  return `<button type="button" class="preset" data-preset="${esc(p.id)}" aria-pressed="false" title="${esc(p.blurb)}">${esc(p.label)}</button>`;
+}
+
 function setupPresets() {
-  els.presets.innerHTML = PRESETS.map(
-    (p) =>
-      `<button type="button" class="preset" data-preset="${esc(p.id)}" aria-pressed="false" title="${esc(p.blurb)}">${esc(p.label)}</button>`,
-  ).join('');
-  els.presets.addEventListener('click', (e) => {
+  const measured = PRESETS.filter((p) => p.group === 'measured');
+  const configs = PRESETS.filter((p) => p.group === 'config');
+  els.presets.innerHTML =
+    `<div class="preset-row"><span class="preset-row-label">Exact tools/list</span>${measured.map(renderPresetButton).join('')}</div>` +
+    `<div class="preset-row"><span class="preset-row-label">Config audits</span>${configs.map(renderPresetButton).join('')}</div>`;
+  const onPick = (e: Event) => {
     const btn = (e.target as HTMLElement).closest<HTMLButtonElement>('button[data-preset]');
     if (!btn) return;
     loadPreset(btn.dataset.preset!);
-  });
+  };
+  els.presets.addEventListener('click', onPick);
+  els.presetCompare.addEventListener('click', onPick);
 }
 
 function loadPreset(id: string) {
@@ -89,6 +99,7 @@ function loadPreset(id: string) {
 }
 
 function markPreset(id: string | null) {
+  activePresetId = id;
   els.presets.querySelectorAll<HTMLButtonElement>('button[data-preset]').forEach((b) => {
     b.setAttribute('aria-pressed', String(b.dataset.preset === id));
   });
@@ -120,9 +131,9 @@ function options() {
 function renderReadout(r: AuditReport) {
   const c = r.cost!;
   els.monthly.textContent = formatUsd(c.monthlyUsd);
-  els.sub.textContent = `${c.model} · ${formatInt(r.options.requestsPerDay)} req/day · ${r.options.daysPerMonth} days · ${Math.round(
+  els.sub.textContent = `${c.model} · ${formatInt(r.options.requestsPerDay)}/day · ${r.options.daysPerMonth}d · ${Math.round(
     r.options.cacheHitRate * 100,
-  )}% cached`;
+  )}% cache`;
   const sev = r.severityCounts;
   const rows: [string, string, string?][] = [
     ['Tokens / request', formatInt(r.totals.overheadTokens)],
@@ -251,10 +262,35 @@ function renderPricing() {
     '</tbody>';
 }
 
+const measuredBaseReports = MEASURED_PRESET_IDS.map((id) => {
+  const preset = PRESETS.find((p) => p.id === id)!;
+  return { preset, base: audit(preset.text, { modelKey: DEFAULT_MODEL }, defaultData) };
+});
+
+function renderPresetCompare(r: AuditReport) {
+  const opts = r.options;
+  const rows = measuredBaseReports.map(({ preset, base }) => {
+    const modelRow = base.costByModel.find((m) => m.modelKey === opts.modelKey) ?? base.cost!;
+    const pricingEntry = defaultData.pricing.models.find((m) => m.key === opts.modelKey) ?? defaultData.pricing.models[0];
+    const monthlyUsd = computeCost(modelRow.overheadTokens, 0, pricingEntry, opts).monthlyUsd;
+    const active = activePresetId === preset.id;
+    return `<tr class="${active ? 'is-active' : ''}"><td><button type="button" class="compare-pick" data-preset="${esc(
+      preset.id,
+    )}" aria-pressed="${String(active)}">${esc(preset.shortLabel)}</button></td><td class="n">${formatInt(
+      modelRow.overheadTokens,
+    )}</td><td class="n">${formatUsd(monthlyUsd)}</td></tr>`;
+  });
+  els.presetCompare.innerHTML =
+    '<thead><tr><th>Measured preset</th><th class="n">Tok/req</th><th class="n">$/mo</th></tr></thead><tbody>' +
+    rows.join('') +
+    '</tbody>';
+}
+
 function run() {
   const r = audit(els.config.value, options(), defaultData);
   renderStatus(r);
   renderReadout(r);
+  renderPresetCompare(r);
   renderServers(r);
   renderFindings(r);
   renderRedundancy(r);
@@ -295,4 +331,4 @@ setupPresets();
 setupCta();
 renderPricing();
 bind();
-loadPreset('bloated');
+loadPreset(DEFAULT_PRESET);

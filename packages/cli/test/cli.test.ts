@@ -121,7 +121,7 @@ describe('cli: audit', () => {
 
   it('examples/*.json stay identical to the web presets', async () => {
     const { readFileSync } = await import('node:fs');
-    for (const id of ['bloated', 'lean']) {
+    for (const id of ['minimal-3', 'ide-12', 'bloated-40', 'bloated', 'lean']) {
       const file = readFileSync(new URL(`../../../examples/${id}.json`, import.meta.url), 'utf8');
       expect(file).toBe(PRESETS.find((p) => p.id === id)!.text);
     }
