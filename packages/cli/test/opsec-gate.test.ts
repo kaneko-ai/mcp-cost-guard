@@ -33,11 +33,14 @@ describe('OPSEC gate detects leaks (self-test)', () => {
 
   it.each([
     ['local macOS path', 'path: /' + 'Users/someone/project\n', 'local-path'],
+    ['local POSIX home path', 'path: /' + 'home/someone/project\n', 'local-path'],
     ['local Windows path', 'C:\\' + 'Users\\someone\\x\n', 'local-path'],
     ['email', 'contact: someone' + '@' + 'mail.test.org\n', 'email'],
     ['researcher id', 'id ' + ['0000', '0002', '1825', '0097'].join('-') + '\n', 'researcher-id'],
     ['CJK text', 'title: ' + String.fromCharCode(0x65e5, 0x672c) + '\n', 'cjk-text'],
     ['cross brand', 'see ' + b64('c2lsaWNvbmJlbmNo') + ' for more\n', 'banned-token'],
+    ['external brand 1', 'see ' + b64('bW9uZXlmb3J3YXJk') + '\n', 'banned-token'],
+    ['external brand 2', 'see ' + b64('eHNlcnZlcg==') + '\n', 'banned-token'],
     ['banned license', 'license: ' + b64('TUlUTkM=') + '-1.0\n', 'banned-token'],
     ['banned model ref', 'built on ' + b64('R2VtbWE=') + ' 4\n', 'banned-model-ref'],
   ])('flags %s', (_name, content, rule) => {
@@ -48,5 +51,51 @@ describe('OPSEC gate detects leaks (self-test)', () => {
 
   it('allows example.com addresses used in fixtures', () => {
     expect(run(repoWith({ 'a.md': 'user' + '@' + 'example.com\n' })).code).toBe(0);
+  });
+
+  it('flags banned token in real commit author name or message', () => {
+    const d = repoWith({ 'a.md': 'clean\n' });
+    const env = {
+      ...process.env,
+      GIT_AUTHOR_NAME: b64('QWlUb29sTGFi'),
+      GIT_AUTHOR_EMAIL: 'bot@example.com',
+      GIT_COMMITTER_NAME: 'MCP Cost Guard',
+      GIT_COMMITTER_EMAIL: 'bot@example.com',
+    };
+    execFileSync('git', ['add', 'a.md'], { cwd: d });
+    execFileSync('git', ['commit', '-q', '-m', 'chore: test'], { cwd: d, env });
+    const r = run(d);
+    expect(r.code).toBe(1);
+    expect(r.out).toContain('[banned-token]');
+  });
+
+  it('skips only synthetic GitHub PR preview merge commits on clean history', () => {
+    const d = repoWith({ 'a.md': 'clean\n' });
+    const cleanEnv = {
+      ...process.env,
+      GIT_AUTHOR_NAME: 'MCP Cost Guard',
+      GIT_AUTHOR_EMAIL: 'bot@example.com',
+      GIT_COMMITTER_NAME: 'MCP Cost Guard',
+      GIT_COMMITTER_EMAIL: 'bot@example.com',
+    };
+    execFileSync('git', ['add', 'a.md'], { cwd: d });
+    execFileSync('git', ['commit', '-q', '-m', 'feat: base'], { cwd: d, env: cleanEnv });
+    const baseSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: d, encoding: 'utf8' }).trim();
+    execFileSync('git', ['checkout', '-q', '-b', 'topic'], { cwd: d });
+    writeFileSync(join(d, 'b.md'), 'clean topic\n');
+    execFileSync('git', ['add', 'b.md'], { cwd: d });
+    execFileSync('git', ['commit', '-q', '-m', 'feat: topic'], { cwd: d, env: cleanEnv });
+    const headSha = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: d, encoding: 'utf8' }).trim();
+    execFileSync('git', ['checkout', '-q', '-B', 'pr-merge', baseSha], { cwd: d });
+    const mergeEnv = {
+      ...process.env,
+      GIT_AUTHOR_NAME: b64('QWlUb29sTGFi'),
+      GIT_AUTHOR_EMAIL: 'bot@example.com',
+      GIT_COMMITTER_NAME: 'GitHub',
+      GIT_COMMITTER_EMAIL: 'noreply' + '@' + 'github.com',
+    };
+    execFileSync('git', ['merge', '-q', '--no-ff', '-m', `Merge ${headSha} into ${baseSha}`, 'topic'], { cwd: d, env: mergeEnv });
+    const r = run(d);
+    expect(r.code).toBe(0);
   });
 });

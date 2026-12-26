@@ -21,6 +21,8 @@ const BANNED_TOKENS = [
   'YXV0b3Rvb2wgbGFi', // brand 4 (spaced)
   'YXV0b3Rvb2xsYWI=', // brand 4 (joined)
   'YWl0b29sbGFi', // brand 4 variant
+  'bW9uZXlmb3J3YXJk', // external brand 1
+  'eHNlcnZlcg==', // external brand 2
   'a2FuZWtv', // personal name
   'b3JjaWQ=', // researcher id
   'dW5pdmVyc2l0eQ==', // affiliation
@@ -32,7 +34,7 @@ const RULES = [
   { id: 'banned-model-ref', re: new RegExp(b64('Z2VtbWE=') + '[\\s_-]*4', 'i') },
   { id: 'local-path', re: new RegExp(esc('/' + 'Users/')) },
   { id: 'local-path', re: new RegExp(esc('C:\\' + 'Users\\'), 'i') },
-  { id: 'local-path', re: new RegExp(esc('/home/' + 'antigravity')) },
+  { id: 'local-path', re: new RegExp(esc('/' + 'home/')) },
   { id: 'email', re: /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b/ },
   { id: 'researcher-id', re: /\b\d{4}-\d{4}-\d{4}-\d{3}[\dX]\b/ },
   { id: 'cjk-text', re: /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uff66-\uff9f]/ },
@@ -44,22 +46,54 @@ const EMAIL_ALLOW = [/@example\.(com|org|net|internal|dev)\b/i];
 
 const SKIP_FILES = new Set(['package-lock.json']);
 const BINARY = /\.(png|jpe?g|gif|webp|ico|woff2?|ttf|zip|gz|bundle|pdf)$/i;
+const SYNTHETIC_PR_MERGE_RE = /^Merge [0-9a-f]{40} into [0-9a-f]{40}$/;
+
+function isMissingOrDirError(err) {
+  const code = err && typeof err === 'object' ? err.code : undefined;
+  return code === 'ENOENT' || code === 'EISDIR';
+}
 
 function files() {
   const out = execSync('git ls-files --cached --others --exclude-standard', { encoding: 'utf8' });
   return out.split('\n').filter(Boolean);
 }
 
-const hits = [];
+function hasGitHead() {
+  try {
+    execSync('git rev-parse --verify HEAD', { stdio: ['ignore', 'ignore', 'ignore'] });
+    return true;
+  } catch (err) {
+    const status = err && typeof err === 'object' ? err.status : undefined;
+    if (status === 128) return false;
+    throw err;
+  }
+}
 
-for (const f of files()) {
+const GITHUB_NOREPLY_EMAIL = 'noreply' + '@' + 'github.com';
+
+function isSyntheticGitHubPrMerge(parents, committerName, committerEmail, subject, body) {
+  const parentList = parents.trim().split(/\s+/).filter(Boolean);
+  return (
+    parentList.length === 2 &&
+    committerName === 'GitHub' &&
+    committerEmail === GITHUB_NOREPLY_EMAIL &&
+    SYNTHETIC_PR_MERGE_RE.test(subject.trim()) &&
+    body.trim() === ''
+  );
+}
+
+const hits = [];
+const allFiles = files();
+
+for (const f of allFiles) {
   if (SKIP_FILES.has(f) || BINARY.test(f)) continue;
   let text;
   try {
     if (statSync(f).size > 5_000_000) continue;
     text = readFileSync(f, 'utf8');
-  } catch {
-    continue;
+  } catch (err) {
+    if (isMissingOrDirError(err)) continue;
+    throw err;
   }
   const lines = text.split('\n');
   lines.forEach((line, i) => {
@@ -78,19 +112,29 @@ try {
   for (const r of RULES.filter((x) => x.id !== 'email' && x.id !== 'researcher-id')) {
     if (r.re.test(lock)) hits.push(`package-lock.json  [${r.id}]`);
   }
-} catch {
-  /* no lockfile */
+} catch (err) {
+  if (!isMissingOrDirError(err)) throw err;
 }
 
-// Commit metadata: author names and messages (emails are GitHub noreply addresses and are not checked).
-try {
-  const log = execSync('git log --format=%an%n%cn%n%B', { encoding: 'utf8' });
-  for (const r of RULES.filter((x) => x.id !== 'email')) {
-    const m = r.re.exec(log);
-    if (m) hits.push(`git log  [${r.id}]  ${m[0]}`);
+// Commit metadata: author names, committer names, and messages.
+// Skip only GitHub's synthetic PR merge preview commit (refs/pull/<n>/merge).
+if (hasGitHead()) {
+  const rawLog = execSync('git log --format=%H%x1f%P%x1f%an%x1f%cn%x1f%ce%x1f%s%x1f%b%x1e', { encoding: 'utf8' });
+  const records = rawLog.split('\x1e');
+  for (const rec of records) {
+    const trimmed = rec.replace(/^\r?\n/, '');
+    if (!trimmed) continue;
+    const parts = trimmed.split('\x1f');
+    const [sha = '', parents = '', authorName = '', committerName = '', committerEmail = '', subject = '', body = ''] = parts;
+    if (isSyntheticGitHubPrMerge(parents, committerName, committerEmail, subject, body)) {
+      continue;
+    }
+    const payload = [authorName, committerName, subject, body].join('\n');
+    for (const r of RULES.filter((x) => x.id !== 'email')) {
+      const m = r.re.exec(payload);
+      if (m) hits.push(`git log ${sha.slice(0, 7)}  [${r.id}]  ${m[0]}`);
+    }
   }
-} catch {
-  /* not a git repo */
 }
 
 if (hits.length) {
@@ -98,4 +142,4 @@ if (hits.length) {
   for (const h of hits) console.error('  ' + h);
   process.exit(1);
 }
-console.log(`OPSEC check passed: 0 hits across ${files().length} files and git history.`);
+console.log(`OPSEC check passed: 0 hits across ${allFiles.length} files and git history.`);
