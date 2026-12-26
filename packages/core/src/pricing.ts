@@ -135,7 +135,99 @@ export function validatePricing(table: PricingTable): PricingIssue[] {
   return issues;
 }
 
+function decimalToPicoPerToken(ratePer1M: number): bigint {
+  if (ratePer1M === 0) return 0n;
+  const s = ratePer1M.toString();
+  const m = /^(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/.exec(s);
+  if (!m) throw new RangeError(`Cannot parse non-negative decimal "${s}"`);
+  const digits = BigInt(m[1] + (m[2] ?? ''));
+  const exp = m[3] ? Number(m[3]) : 0;
+  const shift = exp - (m[2]?.length ?? 0) + 6;
+  if (shift >= 0) return digits * 10n ** BigInt(shift);
+  const div = 10n ** BigInt(-shift);
+  const q = digits / div;
+  return digits % div > 0n ? q + 1n : q;
+}
+
+export interface CompiledModelEntry {
+  entry: PricingEntry;
+  inPico: bigint;
+  outPico: bigint;
+  crPico: bigint;
+  cwPico: bigint;
+  inPicoNum: number;
+  outPicoNum: number;
+  crPicoNum: number;
+  cwPicoNum: number;
+  maxSafeTokensPerChannel: number;
+}
+
+export interface CompiledPricingTable {
+  issues: PricingIssue[];
+  valid: boolean;
+  byKey: Map<string, CompiledModelEntry>;
+}
+
+const compiledCache = new WeakMap<PricingTable, CompiledPricingTable>();
+
+function isDeepFrozenPricing(table: PricingTable): boolean {
+  if (!isPlainObject(table) || !Object.isFrozen(table)) return false;
+  if (!Array.isArray(table.models) || !Object.isFrozen(table.models)) return false;
+  for (let i = 0; i < table.models.length; i++) {
+    const m = table.models[i];
+    if (!m || typeof m !== 'object' || !Object.isFrozen(m)) return false;
+  }
+  return true;
+}
+
+/**
+ * Validate and compile a pricing table into O(1) lookup Map with precomputed pico-USD rates.
+ * Results are cached via WeakMap ONLY when the table, models array, and every entry are frozen.
+ */
+export function compilePricingTable(table: PricingTable): CompiledPricingTable {
+  if (!table || typeof table !== 'object') {
+    return { issues: [{ key: '(table)', problem: 'pricing table must be an object' }], valid: false, byKey: new Map() };
+  }
+  const hit = compiledCache.get(table);
+  if (hit) return hit;
+  const cacheable = isDeepFrozenPricing(table);
+  const issues = validatePricing(table);
+  const byKey = new Map<string, CompiledModelEntry>();
+  if (issues.length === 0) {
+    for (let i = 0; i < table.models.length; i++) {
+      const entry = table.models[i];
+      const inPico = decimalToPicoPerToken(entry.input_per_1m_usd);
+      const outPico = decimalToPicoPerToken(entry.output_per_1m_usd);
+      const crPico = decimalToPicoPerToken(entry.cached_input_per_1m_usd ?? entry.input_per_1m_usd);
+      const cwPico = decimalToPicoPerToken(entry.cache_write_per_1m_usd ?? entry.input_per_1m_usd);
+      const maxPico = inPico > outPico ? (inPico > crPico ? (inPico > cwPico ? inPico : cwPico) : (crPico > cwPico ? crPico : cwPico)) : (outPico > crPico ? (outPico > cwPico ? outPico : cwPico) : (crPico > cwPico ? crPico : cwPico));
+      const maxRateNum = Number(maxPico);
+      const maxSafeTokensPerChannel = maxRateNum > 0 && Number.isSafeInteger(maxRateNum)
+        ? Math.floor(Number.MAX_SAFE_INTEGER / (4 * maxRateNum))
+        : 0;
+      byKey.set(entry.key, {
+        entry,
+        inPico,
+        outPico,
+        crPico,
+        cwPico,
+        inPicoNum: Number(inPico),
+        outPicoNum: Number(outPico),
+        crPicoNum: Number(crPico),
+        cwPicoNum: Number(cwPico),
+        maxSafeTokensPerChannel,
+      });
+    }
+  }
+  const compiled: CompiledPricingTable = { issues, valid: issues.length === 0, byKey };
+  if (cacheable) compiledCache.set(table, compiled);
+  return compiled;
+}
+
 export function findModel(table: PricingTable, key: string): PricingEntry | undefined {
-  if (typeof key !== 'string' || key.length === 0 || !table || !Array.isArray(table.models)) return undefined;
+  if (typeof key !== 'string' || key.length === 0 || !table || typeof table !== 'object') return undefined;
+  const hit = compiledCache.get(table);
+  if (hit && hit.valid) return hit.byKey.get(key)?.entry;
+  if (!Array.isArray(table.models)) return undefined;
   return table.models.find((m) => m && typeof m.key === 'string' && m.key === key);
 }

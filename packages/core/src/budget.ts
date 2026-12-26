@@ -1,6 +1,6 @@
-import { computeMonthlyPicoUsd, computeTokenUsageCost, usdToPico } from './cost';
+import { computeMonthlyPicoUsdFromRates, computeTokenUsageTotalPico, usdToPico } from './cost';
 import { MAX_DEPTH, nestingDepth } from './parse';
-import { findModel, validatePricing } from './pricing';
+import { compilePricingTable } from './pricing';
 import type { AuditReport, PricingTable, TokenUsage } from './types';
 
 export const DEFAULT_MAX_PAYLOAD_BYTES = 1_048_576;
@@ -98,12 +98,12 @@ export function evaluateMonthlyBudget(
       budgetPicoUsd: 0n,
     };
   }
-  const issues = validatePricing(pricingTable);
-  if (issues.length > 0) {
+  const compiled = compilePricingTable(pricingTable);
+  if (!compiled.valid) {
     return {
       allowed: false,
       reason: 'corrupted_pricing',
-      detail: `pricing table invalid: ${issues[0].key}: ${issues[0].problem}`,
+      detail: `pricing table invalid: ${compiled.issues[0].key}: ${compiled.issues[0].problem}`,
       monthlyPicoUsd: 0n,
       budgetPicoUsd,
     };
@@ -118,7 +118,7 @@ export function evaluateMonthlyBudget(
     };
   }
   const modelKey = report.cost?.modelKey ?? report.options?.modelKey;
-  const entry = typeof modelKey === 'string' ? findModel(pricingTable, modelKey) : undefined;
+  const entry = typeof modelKey === 'string' && modelKey.length > 0 ? compiled.byKey.get(modelKey) : undefined;
   if (!entry) {
     return {
       allowed: false,
@@ -137,7 +137,7 @@ export function evaluateMonthlyBudget(
       budgetPicoUsd,
     };
   }
-  const monthlyPicoUsd = computeMonthlyPicoUsd(report.totals.overheadTokens, entry, report.options);
+  const monthlyPicoUsd = computeMonthlyPicoUsdFromRates(report.totals.overheadTokens, entry, report.options);
   if (monthlyPicoUsd > budgetPicoUsd) {
     return {
       allowed: false,
@@ -245,7 +245,7 @@ export class McpBudgetGuard {
     if (this.budgetPicoUsd === null) {
       return this.deny('invalid_budget', 'guard configured with invalid budget');
     }
-    const cost = computeTokenUsageCost(usage, modelKey, this.pricingTable);
+    const cost = computeTokenUsageTotalPico(usage, modelKey, this.pricingTable);
     if (!cost.ok) {
       return this.deny(cost.reason, cost.detail);
     }
@@ -279,7 +279,7 @@ export class McpBudgetGuard {
     if (rawPayload.length > this.maxPayloadBytes || (rawPayload.length * 3 > this.maxPayloadBytes && utf8ByteLength(rawPayload) > this.maxPayloadBytes)) {
       return this.deny('payload_too_large', `payload exceeds ${this.maxPayloadBytes} bytes`);
     }
-    if (nestingDepth(rawPayload) > MAX_DEPTH) {
+    if (rawPayload.length > MAX_DEPTH && nestingDepth(rawPayload) > MAX_DEPTH) {
       return this.deny('nesting_too_deep', `JSON nesting depth exceeds ${MAX_DEPTH}`);
     }
     let parsed: unknown;
@@ -309,7 +309,7 @@ export class McpBudgetGuard {
       if (!extracted.ok) {
         return this.deny(extracted.reason, extracted.detail);
       }
-      const cost = computeTokenUsageCost(extracted.usage, extracted.modelKey, this.pricingTable);
+      const cost = computeTokenUsageTotalPico(extracted.usage, extracted.modelKey, this.pricingTable);
       if (!cost.ok) {
         return this.deny(cost.reason, cost.detail);
       }

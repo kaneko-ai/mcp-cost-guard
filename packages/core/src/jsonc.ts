@@ -1,83 +1,115 @@
 /**
  * Minimal JSONC support: strips // and /* *\/ comments and trailing commas
  * outside of string literals, so configs copied from editors still parse.
- * Linear time, no regex backtracking, safe on arbitrary input.
+ * Linear time, no regex backtracking, zero-allocation fast path for plain JSON.
  */
+function needsJsoncStrip(input: string): boolean {
+  const n = input.length;
+  let inString = false;
+  for (let i = 0; i < n; i++) {
+    const ch = input.charCodeAt(i);
+    if (inString) {
+      if (ch === 92 /* \\ */) i++;
+      else if (ch === 34 /* " */) inString = false;
+      continue;
+    }
+    if (ch === 34 /* " */) {
+      inString = true;
+    } else if (ch === 47 /* / */) {
+      const next = i + 1 < n ? input.charCodeAt(i + 1) : 0;
+      if (next === 47 /* / */ || next === 42 /* * */) return true;
+    } else if (ch === 44 /* , */) {
+      let j = i + 1;
+      while (j < n) {
+        const ws = input.charCodeAt(j);
+        if (ws === 32 || ws === 9 || ws === 10 || ws === 13 || ws === 12 || ws === 11) j++;
+        else break;
+      }
+      if (j < n) {
+        const next = input.charCodeAt(j);
+        if (next === 125 /* } */ || next === 93 /* ] */) return true;
+      }
+    }
+  }
+  return false;
+}
+
 export function stripJsonc(input: string): string {
-  let out = '';
+  if (!needsJsoncStrip(input)) return input;
+  const parts: string[] = [];
+  let start = 0;
   let i = 0;
   const n = input.length;
   let inString = false;
   while (i < n) {
-    const ch = input[i];
+    const ch = input.charCodeAt(i);
     if (inString) {
-      out += ch;
-      if (ch === '\\' && i + 1 < n) {
-        out += input[i + 1];
+      if (ch === 92 /* \\ */ && i + 1 < n) {
         i += 2;
         continue;
       }
-      if (ch === '"') inString = false;
+      if (ch === 34 /* " */) inString = false;
       i++;
       continue;
     }
-    if (ch === '"') {
+    if (ch === 34 /* " */) {
       inString = true;
-      out += ch;
       i++;
       continue;
     }
-    if (ch === '/' && input[i + 1] === '/') {
-      // line comment: keep the newline so line numbers stay stable
+    if (ch === 47 /* / */ && i + 1 < n && input.charCodeAt(i + 1) === 47 /* / */) {
+      parts.push(input.slice(start, i));
       i += 2;
-      while (i < n && input[i] !== '\n') i++;
+      while (i < n && input.charCodeAt(i) !== 10 /* \n */) i++;
+      start = i;
       continue;
     }
-    if (ch === '/' && input[i + 1] === '*') {
+    if (ch === 47 /* / */ && i + 1 < n && input.charCodeAt(i + 1) === 42 /* * */) {
+      parts.push(input.slice(start, i));
       i += 2;
-      while (i < n && !(input[i] === '*' && input[i + 1] === '/')) {
-        if (input[i] === '\n') out += '\n';
+      while (i < n && !(input.charCodeAt(i) === 42 && i + 1 < n && input.charCodeAt(i + 1) === 47)) {
+        if (input.charCodeAt(i) === 10 /* \n */) parts.push('\n');
         i++;
       }
       i += 2;
+      start = i;
       continue;
     }
-    out += ch;
     i++;
   }
-  return removeTrailingCommas(out);
+  if (start < n) parts.push(input.slice(start));
+  return removeTrailingCommas(parts.join(''));
 }
 
 function removeTrailingCommas(input: string): string {
-  let out = '';
+  const n = input.length;
+  let parts: string[] | null = null;
+  let start = 0;
   let inString = false;
-  for (let i = 0; i < input.length; i++) {
-    const ch = input[i];
+  for (let i = 0; i < n; i++) {
+    const ch = input.charCodeAt(i);
     if (inString) {
-      out += ch;
-      if (ch === '\\' && i + 1 < input.length) {
-        out += input[++i];
-      } else if (ch === '"') {
-        inString = false;
-      }
+      if (ch === 92 /* \\ */ && i + 1 < n) i++;
+      else if (ch === 34 /* " */) inString = false;
       continue;
     }
-    if (ch === '"') {
+    if (ch === 34 /* " */) {
       inString = true;
-      out += ch;
       continue;
     }
-    if (ch === ',') {
+    if (ch === 44 /* , */) {
       let j = i + 1;
-      while (j < input.length && /\s/.test(input[j])) j++;
-      if (input[j] === '}' || input[j] === ']') {
-        out += ' '; // preserve column positions
-        continue;
+      while (j < n && /\s/.test(input[j])) j++;
+      if (j < n && (input.charCodeAt(j) === 125 /* } */ || input.charCodeAt(j) === 93 /* ] */)) {
+        if (!parts) parts = [];
+        parts.push(input.slice(start, i), ' ');
+        start = i + 1;
       }
     }
-    out += ch;
   }
-  return out;
+  if (!parts) return input;
+  if (start < n) parts.push(input.slice(start));
+  return parts.join('');
 }
 
 /** Convert a 0-based character offset into a 1-based line/column. */
@@ -86,7 +118,7 @@ export function offsetToLineCol(text: string, offset: number): { line: number; c
   let column = 1;
   const end = Math.min(Math.max(0, offset), text.length);
   for (let i = 0; i < end; i++) {
-    if (text[i] === '\n') {
+    if (text.charCodeAt(i) === 10 /* \n */) {
       line++;
       column = 1;
     } else {

@@ -12,18 +12,21 @@ export function nestingDepth(text: string): number {
   let depth = 0;
   let max = 0;
   let inString = false;
-  for (let i = 0; i < text.length; i++) {
-    const ch = text[i];
+  const n = text.length;
+  for (let i = 0; i < n; i++) {
+    const ch = text.charCodeAt(i);
     if (inString) {
-      if (ch === '\\') i++;
-      else if (ch === '"') inString = false;
+      if (ch === 92 /* \\ */) i++;
+      else if (ch === 34 /* " */) inString = false;
       continue;
     }
-    if (ch === '"') inString = true;
-    else if (ch === '{' || ch === '[') {
+    if (ch === 34 /* " */) inString = true;
+    else if (ch === 123 /* { */ || ch === 91 /* [ */) {
       depth++;
       if (depth > max) max = depth;
-    } else if (ch === '}' || ch === ']') depth = Math.max(0, depth - 1);
+    } else if (ch === 125 /* } */ || ch === 93 /* ] */) {
+      if (depth > 0) depth--;
+    }
   }
   return max;
 }

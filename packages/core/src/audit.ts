@@ -1,7 +1,7 @@
 import { sizeServer } from './catalog';
-import { computeCost, formatInt, formatUsd, normalizeCostOptions } from './cost';
+import { computeCost, computeCostCompiled, formatInt, formatUsd, normalizeCostOptions } from './cost';
 import { parseConfig } from './parse';
-import { findModel } from './pricing';
+import { compilePricingTable, findModel } from './pricing';
 import { analyzeRedundancy } from './redundancy';
 import { scanAll } from './security';
 import { CHARS_PER_TOKEN } from './tokens';
@@ -18,11 +18,16 @@ import type {
 
 const SEVERITY_ORDER: Record<Severity, number> = { high: 0, medium: 1, low: 2, info: 3 };
 
+function asciiCompare(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
 export function sortFindings(findings: Finding[]): Finding[] {
+  if (findings.length <= 1) return findings.slice();
   return [...findings].sort(
     (a, b) =>
       SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity] ||
-      a.ruleId.localeCompare(b.ruleId) ||
+      asciiCompare(a.ruleId, b.ruleId) ||
       a.server.localeCompare(b.server) ||
       a.title.localeCompare(b.title),
   );
@@ -38,29 +43,45 @@ export interface AuditData {
  */
 export function audit(input: string, options: Partial<AuditOptions>, data: AuditData): AuditReport {
   const costOpts = normalizeCostOptions(options);
-  const modelKey = options.modelKey && findModel(data.pricing, options.modelKey) ? options.modelKey : data.pricing.models[0].key;
+  const compiledPricing = compilePricingTable(data.pricing);
+  const selectedCompiled = compiledPricing.valid
+    ? (options.modelKey && compiledPricing.byKey.get(options.modelKey)) || compiledPricing.byKey.get(data.pricing.models[0].key)
+    : undefined;
+  const selected = selectedCompiled
+    ? selectedCompiled.entry
+    : (options.modelKey && findModel(data.pricing, options.modelKey)) || data.pricing.models[0];
+  const modelKey = selected.key;
   const opts: AuditOptions = { ...costOpts, modelKey };
 
   const parse = parseConfig(input);
   const sizes = parse.servers.map((s) => sizeServer(s, data.catalog));
   const active = sizes.filter((z) => !z.disabled);
-  const schemaTokens = active.reduce((a, z) => a + z.tokens, 0);
-  const tools = active.reduce((a, z) => a + z.tools, 0);
+  let schemaTokens = 0;
+  let tools = 0;
+  for (let i = 0; i < active.length; i++) {
+    schemaTokens += active[i].tokens;
+    tools += active[i].tools;
+  }
   const redundancy = analyzeRedundancy(parse.servers, sizes, data.catalog);
   const findings = sortFindings(scanAll(parse.servers, sizes));
 
-  const costFor = (key: string): CostBreakdown => {
-    const p = findModel(data.pricing, key)!;
-    const sys = tools > 0 ? (p.tool_system_prompt_tokens ?? 0) : 0;
-    return computeCost(schemaTokens + sys, redundancy.redundantTokens, p, costOpts);
-  };
-  const costByModel = data.pricing.models.map((m) => costFor(m.key));
-  const cost = costByModel.find((c) => c.modelKey === modelKey) ?? null;
-  const selected = findModel(data.pricing, modelKey)!;
+  const models = data.pricing.models;
+  const costByModel: CostBreakdown[] = new Array(models.length);
+  let cost: CostBreakdown | null = null;
+  for (let i = 0; i < models.length; i++) {
+    const m = models[i];
+    const sys = tools > 0 ? (m.tool_system_prompt_tokens ?? 0) : 0;
+    const cm = compiledPricing.valid ? compiledPricing.byKey.get(m.key) : undefined;
+    const cb = cm
+      ? computeCostCompiled(schemaTokens + sys, redundancy.redundantTokens, cm, costOpts)
+      : computeCost(schemaTokens + sys, redundancy.redundantTokens, m, costOpts);
+    costByModel[i] = cb;
+    if (m.key === modelKey) cost = cb;
+  }
   const systemPromptTokens = tools > 0 ? (selected.tool_system_prompt_tokens ?? 0) : 0;
 
   const severityCounts: Record<Severity, number> = { high: 0, medium: 0, low: 0, info: 0 };
-  for (const f of findings) severityCounts[f.severity]++;
+  for (let i = 0; i < findings.length; i++) severityCounts[findings[i].severity]++;
 
   const formula: FormulaStep[] = [];
   if (cost) {

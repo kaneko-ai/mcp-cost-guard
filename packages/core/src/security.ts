@@ -155,8 +155,12 @@ export function isPlaceholder(v: string): boolean {
   return false;
 }
 
+const SECRET_FAST_RE = /sk-|gh[pousr]_|github_pat_|xox[abprs]-|AKIA|ASIA|AIza|[sr]k_live_|postgres|mysql|mongodb|redis|amqp|Bearer\s/i;
+
 function findKnownSecret(value: string): string | null {
-  for (const p of SECRET_PATTERNS) {
+  if (value.length < 16 || !SECRET_FAST_RE.test(value)) return null;
+  for (let i = 0; i < SECRET_PATTERNS.length; i++) {
+    const p = SECRET_PATTERNS[i];
     if (p.re.test(value)) return p.name;
   }
   return null;
@@ -165,16 +169,21 @@ function findKnownSecret(value: string): string | null {
 // ---------------------------------------------------------------- unicode
 
 // Zero-width, bidi-control, invisible separators, word joiners, BOM, and Unicode TAG characters.
+const NON_ASCII_RE = /[^\x20-\x7E\t\r\n]/;
 const HIDDEN_RE = /[\u00AD\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u2069\uFEFF]|[\u{E0000}-\u{E007F}]/u;
 const HIDDEN_RE_G = new RegExp(HIDDEN_RE.source, 'gu');
+const EMPTY_CODES: string[] = [];
 
 export function hiddenCharCodes(s: string): string[] {
+  if (!NON_ASCII_RE.test(s) || !HIDDEN_RE.test(s)) return EMPTY_CODES;
   const out = new Set<string>();
   for (const m of s.matchAll(HIDDEN_RE_G)) {
     out.add(`U+${(m[0].codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, '0')}`);
   }
   return [...out];
 }
+
+const INJECTION_FAST_RE = /ignore\s|disregard\s|do\s+not\s|without\s|<\s*(?:important|system|instructions?)|you\s+must\s|\.(?:ssh|aws|env|npmrc|netrc)/i;
 
 const INJECTION_PATTERNS: RegExp[] = [
   /ignore\s+(all\s+)?(previous|prior|above)\s+(instructions|prompts|messages)/i,
@@ -187,8 +196,9 @@ const INJECTION_PATTERNS: RegExp[] = [
 ];
 
 export function injectionMatch(s: string): string | null {
-  for (const re of INJECTION_PATTERNS) {
-    const m = re.exec(s);
+  if (s.length < 8 || !INJECTION_FAST_RE.test(s)) return null;
+  for (let i = 0; i < INJECTION_PATTERNS.length; i++) {
+    const m = INJECTION_PATTERNS[i].exec(s);
     if (m) return m[0];
   }
   return null;

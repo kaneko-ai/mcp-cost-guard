@@ -1,4 +1,4 @@
-import { findModel, validatePricing } from './pricing';
+import { compilePricingTable, type CompiledModelEntry } from './pricing';
 import type { CostBreakdown, CostOptions, PricingEntry, PricingTable, TokenUsage } from './types';
 
 export const PICO_PER_USD = 1_000_000_000_000n;
@@ -109,8 +109,21 @@ export function effectiveInputPrice(p: PricingEntry, cacheHitRate: number): numb
 
 const CACHE_RATE_DENOM = 1_000_000n;
 
+function effectiveInputPicoFromCompiled(c: CompiledModelEntry, cacheHitRate: number): { num: bigint; denom: bigint } {
+  if (cacheHitRate <= 0) return { num: c.inPico, denom: 1n };
+  if (cacheHitRate >= 1) return { num: c.crPico, denom: 1n };
+  const hScaled = BigInt(Math.round(cacheHitRate * 1_000_000));
+  if (hScaled === 0n) return { num: c.inPico, denom: 1n };
+  if (hScaled === CACHE_RATE_DENOM) return { num: c.crPico, denom: 1n };
+  const num = (CACHE_RATE_DENOM - hScaled) * c.inPico + hScaled * c.crPico;
+  return { num, denom: CACHE_RATE_DENOM };
+}
+
 function effectiveInputPicoPerToken(p: PricingEntry, cacheHitRate: number): { num: bigint; denom: bigint } {
-  const hScaled = BigInt(Math.round(clamp(cacheHitRate, 0, 1) * 1_000_000));
+  const h = clamp(cacheHitRate, 0, 1);
+  if (h === 0) return { num: ratePer1MToPicoPerToken(p.input_per_1m_usd), denom: 1n };
+  if (h === 1) return { num: ratePer1MToPicoPerToken(p.cached_input_per_1m_usd ?? p.input_per_1m_usd), denom: 1n };
+  const hScaled = BigInt(Math.round(h * 1_000_000));
   const inPico = ratePer1MToPicoPerToken(p.input_per_1m_usd);
   const cachedPico = ratePer1MToPicoPerToken(p.cached_input_per_1m_usd ?? p.input_per_1m_usd);
   const num = (CACHE_RATE_DENOM - hScaled) * inPico + hScaled * cachedPico;
@@ -119,7 +132,22 @@ function effectiveInputPicoPerToken(p: PricingEntry, cacheHitRate: number): { nu
 
 function divCeil(num: bigint, denom: bigint): bigint {
   if (num <= 0n) return 0n;
+  if (denom === 1n) return num;
   return (num + denom - 1n) / denom;
+}
+
+/**
+ * Exact integer pico-USD monthly cost calculation using optional precompiled rates.
+ */
+export function computeMonthlyPicoUsdFromRates(
+  overheadTokens: number,
+  compiled: CompiledModelEntry,
+  options: Partial<CostOptions>,
+): bigint {
+  const o = normalizeCostOptions(options);
+  const T = BigInt(Math.max(0, Math.floor(Number.isFinite(overheadTokens) ? overheadTokens : 0)));
+  const { num, denom } = effectiveInputPicoFromCompiled(compiled, o.cacheHitRate);
+  return divCeil(T * num * BigInt(o.requestsPerDay) * BigInt(o.daysPerMonth), denom);
 }
 
 /**
@@ -134,6 +162,61 @@ export function computeMonthlyPicoUsd(
   const T = BigInt(Math.max(0, Math.floor(Number.isFinite(overheadTokens) ? overheadTokens : 0)));
   const { num, denom } = effectiveInputPicoPerToken(pricing, o.cacheHitRate);
   return divCeil(T * num * BigInt(o.requestsPerDay) * BigInt(o.daysPerMonth), denom);
+}
+
+/** Internal fast path for audit() when rates are already compiled. */
+export function computeCostCompiled(
+  overheadTokens: number,
+  redundantTokens: number,
+  compiled: CompiledModelEntry,
+  o: CostOptions,
+): CostBreakdown {
+  const pricing = compiled.entry;
+  const T = Math.max(0, Math.floor(Number.isFinite(overheadTokens) ? overheadTokens : 0));
+  const R = Math.min(T, Math.max(0, Math.floor(Number.isFinite(redundantTokens) ? redundantTokens : 0)));
+  const pEff = effectiveInputPrice(pricing, o.cacheHitRate);
+  const { num, denom } = effectiveInputPicoFromCompiled(compiled, o.cacheHitRate);
+  const bigT = BigInt(T);
+  const bigR = BigInt(R);
+  const bigReq = BigInt(o.requestsPerDay);
+  const bigDays = BigInt(o.daysPerMonth);
+  const reqDays = bigReq * bigDays;
+
+  let perReqPico: bigint;
+  let dailyPico: bigint;
+  let monthlyPico: bigint;
+  let monthlyRedundantPico: bigint;
+  if (denom === 1n) {
+    perReqPico = bigT * num;
+    dailyPico = perReqPico * bigReq;
+    monthlyPico = perReqPico * reqDays;
+    monthlyRedundantPico = bigR * num * reqDays;
+  } else {
+    const half = denom / 2n;
+    const tNum = bigT * num;
+    perReqPico = (tNum + half) / denom;
+    dailyPico = (tNum * bigReq + half) / denom;
+    monthlyPico = (tNum * reqDays + half) / denom;
+    monthlyRedundantPico = (bigR * num * reqDays + half) / denom;
+  }
+
+  const monthlyTokensBig = bigT * reqDays;
+  const monthlyTokens = monthlyTokensBig > BigInt(Number.MAX_SAFE_INTEGER) ? Number.MAX_SAFE_INTEGER : Number(monthlyTokensBig);
+
+  return {
+    modelKey: pricing.key,
+    model: pricing.model,
+    provider: pricing.provider,
+    overheadTokens: T,
+    effectiveInputPricePer1M: pEff,
+    perRequestUsd: picoToUsd(perReqPico),
+    dailyUsd: picoToUsd(dailyPico),
+    monthlyUsd: picoToUsd(monthlyPico),
+    monthlyRedundantUsd: picoToUsd(monthlyRedundantPico),
+    monthlyTokens,
+    source_url: pricing.source_url,
+    fetched_at: pricing.fetched_at,
+  };
 }
 
 /**
@@ -203,36 +286,38 @@ export type TokenUsageCostResult =
       detail: string;
     };
 
-function validateChannel(name: string, value: unknown): { ok: true; tokens: bigint } | { ok: false; detail: string } {
-  if (value === undefined) return { ok: true, tokens: 0n };
-  if (typeof value !== 'number' || !Number.isFinite(value) || Object.is(value, -0)) {
-    return { ok: false, detail: `${name} must be a non-negative finite integer` };
-  }
-  if (!Number.isInteger(value) || value < 0 || value > MAX_TOKENS_PER_CHANNEL) {
-    return { ok: false, detail: `${name} must be an integer in [0, ${MAX_TOKENS_PER_CHANNEL}]` };
-  }
-  return { ok: true, tokens: BigInt(value) };
+function isValidTokenCount(value: unknown): value is number {
+  return (
+    typeof value === 'number' &&
+    Number.isFinite(value) &&
+    Number.isInteger(value) &&
+    value >= 0 &&
+    !Object.is(value, -0) &&
+    value <= MAX_TOKENS_PER_CHANNEL
+  );
 }
 
 /**
  * Exact 4-channel usage cost calculation in integer pico-USD (Fail-Closed).
- * Never throws on malformed token counts, unknown models, or corrupted pricing tables.
+ * Uses exact JS safe-integer multiplication when within entry.maxSafeTokensPerChannel,
+ * seamlessly falling back to BigInt for arbitrarily large token counts.
  */
 export function computeTokenUsageCost(
   usage: TokenUsage,
   modelKey: string,
   pricingTable: PricingTable,
 ): TokenUsageCostResult {
-  const issues = validatePricing(pricingTable);
-  if (issues.length > 0) {
+  const compiled = compilePricingTable(pricingTable);
+  if (!compiled.valid) {
+    const first = compiled.issues[0];
     return {
       ok: false,
       reason: 'corrupted_pricing',
-      detail: `pricing validation failed (${issues.length} issue(s)): ${issues[0].key}: ${issues[0].problem}`,
+      detail: `pricing validation failed (${compiled.issues.length} issue(s)): ${first.key}: ${first.problem}`,
     };
   }
-  const entry = findModel(pricingTable, modelKey);
-  if (!entry) {
+  const c = typeof modelKey === 'string' && modelKey.length > 0 ? compiled.byKey.get(modelKey) : undefined;
+  if (!c) {
     return {
       ok: false,
       reason: 'unknown_model',
@@ -242,29 +327,52 @@ export function computeTokenUsageCost(
   if (!usage || typeof usage !== 'object' || Array.isArray(usage)) {
     return { ok: false, reason: 'invalid_tokens', detail: 'usage must be a plain object' };
   }
-  const inV = validateChannel('inputTokens', usage.inputTokens);
-  if (!inV.ok) return { ok: false, reason: 'invalid_tokens', detail: inV.detail };
-  const outV = validateChannel('outputTokens', usage.outputTokens);
-  if (!outV.ok) return { ok: false, reason: 'invalid_tokens', detail: outV.detail };
-  const crV = validateChannel('cacheReadTokens', usage.cacheReadTokens);
-  if (!crV.ok) return { ok: false, reason: 'invalid_tokens', detail: crV.detail };
-  const cwV = validateChannel('cacheWriteTokens', usage.cacheWriteTokens);
-  if (!cwV.ok) return { ok: false, reason: 'invalid_tokens', detail: cwV.detail };
 
-  const inRate = ratePer1MToPicoPerToken(entry.input_per_1m_usd);
-  const outRate = ratePer1MToPicoPerToken(entry.output_per_1m_usd);
-  const crRate = ratePer1MToPicoPerToken(entry.cached_input_per_1m_usd ?? entry.input_per_1m_usd);
-  const cwRate = ratePer1MToPicoPerToken(entry.cache_write_per_1m_usd ?? entry.input_per_1m_usd);
+  const rawIn = usage.inputTokens;
+  const rawOut = usage.outputTokens;
+  const rawCr = usage.cacheReadTokens;
+  const rawCw = usage.cacheWriteTokens;
 
-  const inputPicoUsd = inV.tokens * inRate;
-  const outputPicoUsd = outV.tokens * outRate;
-  const cacheReadPicoUsd = crV.tokens * crRate;
-  const cacheWritePicoUsd = cwV.tokens * cwRate;
+  const tIn = rawIn === undefined ? 0 : rawIn;
+  if (!isValidTokenCount(tIn)) return { ok: false, reason: 'invalid_tokens', detail: `inputTokens must be an integer in [0, ${MAX_TOKENS_PER_CHANNEL}]` };
+  const tOut = rawOut === undefined ? 0 : rawOut;
+  if (!isValidTokenCount(tOut)) return { ok: false, reason: 'invalid_tokens', detail: `outputTokens must be an integer in [0, ${MAX_TOKENS_PER_CHANNEL}]` };
+  const tCr = rawCr === undefined ? 0 : rawCr;
+  if (!isValidTokenCount(tCr)) return { ok: false, reason: 'invalid_tokens', detail: `cacheReadTokens must be an integer in [0, ${MAX_TOKENS_PER_CHANNEL}]` };
+  const tCw = rawCw === undefined ? 0 : rawCw;
+  if (!isValidTokenCount(tCw)) return { ok: false, reason: 'invalid_tokens', detail: `cacheWriteTokens must be an integer in [0, ${MAX_TOKENS_PER_CHANNEL}]` };
+
+  const lim = c.maxSafeTokensPerChannel;
+  if (tIn <= lim && tOut <= lim && tCr <= lim && tCw <= lim) {
+    const inNum = tIn * c.inPicoNum;
+    const outNum = tOut * c.outPicoNum;
+    const crNum = tCr * c.crPicoNum;
+    const cwNum = tCw * c.cwPicoNum;
+    const totalNum = inNum + outNum + crNum + cwNum;
+    const totalPicoUsd = BigInt(totalNum);
+    return {
+      ok: true,
+      modelKey: c.entry.key,
+      inputPicoUsd: BigInt(inNum),
+      outputPicoUsd: BigInt(outNum),
+      cacheReadPicoUsd: BigInt(crNum),
+      cacheWritePicoUsd: BigInt(cwNum),
+      totalPicoUsd,
+      totalMicroUsdCeil: picoToMicroCeil(totalPicoUsd),
+      totalUsd: totalNum / 1e12,
+      verificationStatus: c.entry.verification_status,
+    };
+  }
+
+  const inputPicoUsd = BigInt(tIn) * c.inPico;
+  const outputPicoUsd = BigInt(tOut) * c.outPico;
+  const cacheReadPicoUsd = BigInt(tCr) * c.crPico;
+  const cacheWritePicoUsd = BigInt(tCw) * c.cwPico;
   const totalPicoUsd = inputPicoUsd + outputPicoUsd + cacheReadPicoUsd + cacheWritePicoUsd;
 
   return {
     ok: true,
-    modelKey: entry.key,
+    modelKey: c.entry.key,
     inputPicoUsd,
     outputPicoUsd,
     cacheReadPicoUsd,
@@ -272,7 +380,48 @@ export function computeTokenUsageCost(
     totalPicoUsd,
     totalMicroUsdCeil: picoToMicroCeil(totalPicoUsd),
     totalUsd: picoToUsd(totalPicoUsd),
-    verificationStatus: entry.verification_status,
+    verificationStatus: c.entry.verification_status,
+  };
+}
+
+/** Fast internal total-only pico-USD evaluator used by McpBudgetGuard (avoids per-channel BigInt allocations). */
+export function computeTokenUsageTotalPico(
+  usage: TokenUsage,
+  modelKey: string,
+  pricingTable: PricingTable,
+): { ok: true; totalPicoUsd: bigint } | { ok: false; reason: TokenUsageErrorReason; detail: string } {
+  const compiled = compilePricingTable(pricingTable);
+  if (!compiled.valid) {
+    const first = compiled.issues[0];
+    return {
+      ok: false,
+      reason: 'corrupted_pricing',
+      detail: `pricing validation failed (${compiled.issues.length} issue(s)): ${first.key}: ${first.problem}`,
+    };
+  }
+  const c = typeof modelKey === 'string' && modelKey.length > 0 ? compiled.byKey.get(modelKey) : undefined;
+  if (!c) {
+    return { ok: false, reason: 'unknown_model', detail: `unknown model "${String(modelKey)}"` };
+  }
+  if (!usage || typeof usage !== 'object' || Array.isArray(usage)) {
+    return { ok: false, reason: 'invalid_tokens', detail: 'usage must be a plain object' };
+  }
+  const tIn = usage.inputTokens === undefined ? 0 : usage.inputTokens;
+  if (!isValidTokenCount(tIn)) return { ok: false, reason: 'invalid_tokens', detail: `inputTokens must be an integer in [0, ${MAX_TOKENS_PER_CHANNEL}]` };
+  const tOut = usage.outputTokens === undefined ? 0 : usage.outputTokens;
+  if (!isValidTokenCount(tOut)) return { ok: false, reason: 'invalid_tokens', detail: `outputTokens must be an integer in [0, ${MAX_TOKENS_PER_CHANNEL}]` };
+  const tCr = usage.cacheReadTokens === undefined ? 0 : usage.cacheReadTokens;
+  if (!isValidTokenCount(tCr)) return { ok: false, reason: 'invalid_tokens', detail: `cacheReadTokens must be an integer in [0, ${MAX_TOKENS_PER_CHANNEL}]` };
+  const tCw = usage.cacheWriteTokens === undefined ? 0 : usage.cacheWriteTokens;
+  if (!isValidTokenCount(tCw)) return { ok: false, reason: 'invalid_tokens', detail: `cacheWriteTokens must be an integer in [0, ${MAX_TOKENS_PER_CHANNEL}]` };
+
+  const lim = c.maxSafeTokensPerChannel;
+  if (tIn <= lim && tOut <= lim && tCr <= lim && tCw <= lim) {
+    return { ok: true, totalPicoUsd: BigInt(tIn * c.inPicoNum + tOut * c.outPicoNum + tCr * c.crPicoNum + tCw * c.cwPicoNum) };
+  }
+  return {
+    ok: true,
+    totalPicoUsd: BigInt(tIn) * c.inPico + BigInt(tOut) * c.outPico + BigInt(tCr) * c.crPico + BigInt(tCw) * c.cwPico,
   };
 }
 
@@ -284,12 +433,30 @@ export function roundUsd(x: number, digits = 2): number {
   return x < 0 ? -r : r;
 }
 
+/** Fast ASCII en-US integer grouping without Intl/toLocaleString overhead. */
+function formatGroupedDigits(digits: string): string {
+  const len = digits.length;
+  if (len <= 3) return digits;
+  const first = len % 3 || 3;
+  let out = digits.slice(0, first);
+  for (let i = first; i < len; i += 3) {
+    out += ',' + digits.slice(i, i + 3);
+  }
+  return out;
+}
+
 export function formatUsd(x: number): string {
   const v = Number.isFinite(x) ? x : 0;
   if (v !== 0 && Math.abs(v) < 0.01) return `$${v.toFixed(4)}`;
-  return `$${roundUsd(v, 2).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const rounded = roundUsd(v, 2);
+  const neg = rounded < 0;
+  const fixed = Math.abs(rounded).toFixed(2);
+  const dot = fixed.indexOf('.');
+  return `${neg ? '$-' : '$'}${formatGroupedDigits(fixed.slice(0, dot))}${fixed.slice(dot)}`;
 }
 
 export function formatInt(n: number): string {
-  return Math.round(Number.isFinite(n) ? n : 0).toLocaleString('en-US');
+  const v = Math.round(Number.isFinite(n) ? n : 0);
+  if (v === 0) return '0';
+  return v < 0 ? `-${formatGroupedDigits(String(-v))}` : formatGroupedDigits(String(v));
 }

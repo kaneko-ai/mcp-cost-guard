@@ -11,6 +11,8 @@ import type { ToolDef } from './types';
  */
 export const CHARS_PER_TOKEN = 4;
 
+const toolTokenCache = new WeakMap<ToolDef, number>();
+
 export function estimateTokens(text: string): number {
   if (!text) return 0;
   return Math.ceil(text.length / CHARS_PER_TOKEN);
@@ -26,11 +28,18 @@ export function serializeTool(tool: ToolDef): string {
 }
 
 export function estimateToolTokens(tool: ToolDef): number {
-  return estimateTokens(serializeTool(tool));
+  const frozen = Object.isFrozen(tool);
+  if (frozen) {
+    const hit = toolTokenCache.get(tool);
+    if (hit !== undefined) return hit;
+  }
+  const tokens = estimateTokens(serializeTool(tool));
+  if (frozen) toolTokenCache.set(tool, tokens);
+  return tokens;
 }
 
 export function estimateToolsTokens(tools: ToolDef[]): number {
   let sum = 0;
-  for (const t of tools) sum += estimateToolTokens(t);
+  for (let i = 0; i < tools.length; i++) sum += estimateToolTokens(tools[i]);
   return sum;
 }

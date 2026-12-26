@@ -1,6 +1,32 @@
 import { estimateToolsTokens } from './tokens';
 import type { CatalogProfile, ServerCatalog, ServerEntry, ServerSize } from './types';
 
+interface CompiledCatalogNeedle {
+  profile: CatalogProfile;
+  needle: string;
+}
+
+const catalogCache = new WeakMap<ServerCatalog, CompiledCatalogNeedle[]>();
+
+function getCompiledNeedles(catalog: ServerCatalog): CompiledCatalogNeedle[] {
+  const cacheable = Object.isFrozen(catalog);
+  if (cacheable) {
+    const hit = catalogCache.get(catalog);
+    if (hit) return hit;
+  }
+  const compiled: CompiledCatalogNeedle[] = [];
+  for (let i = 0; i < catalog.servers.length; i++) {
+    const profile = catalog.servers[i];
+    for (let j = 0; j < profile.match.length; j++) {
+      compiled.push({ profile, needle: profile.match[j].toLowerCase() });
+    }
+  }
+  // Sort longest first so the very first match is guaranteed to be the longest.
+  compiled.sort((a, b) => b.needle.length - a.needle.length);
+  if (cacheable) catalogCache.set(catalog, compiled);
+  return compiled;
+}
+
 /** The string we match catalog patterns against: command + args + url. */
 export function serverFingerprint(s: ServerEntry): string {
   return [s.command ?? '', ...s.args, s.url ?? ''].join(' ').toLowerCase();
@@ -8,19 +34,12 @@ export function serverFingerprint(s: ServerEntry): string {
 
 export function matchProfile(s: ServerEntry, catalog: ServerCatalog): CatalogProfile | null {
   const fp = serverFingerprint(s);
-  let best: CatalogProfile | null = null;
-  let bestLen = 0;
-  for (const p of catalog.servers) {
-    for (const m of p.match) {
-      const needle = m.toLowerCase();
-      // Longest match wins so "mcp-server-git" beats nothing and specific beats generic.
-      if (needle.length > bestLen && fp.includes(needle)) {
-        best = p;
-        bestLen = needle.length;
-      }
-    }
+  const needles = getCompiledNeedles(catalog);
+  for (let i = 0; i < needles.length; i++) {
+    const item = needles[i];
+    if (fp.includes(item.needle)) return item.profile;
   }
-  return best;
+  return null;
 }
 
 export function sizeServer(s: ServerEntry, catalog: ServerCatalog): ServerSize {

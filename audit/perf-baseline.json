@@ -1,0 +1,39 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-12-26T05:51:55.266Z",
+  "node_version": "v22.23.5",
+  "runs": 5,
+  "workload_requests": 10000,
+  "breakdown_counts": {
+    "jsonrpc_intercept": 6000,
+    "cost_and_format": 3000,
+    "audit_and_budget": 1000
+  },
+  "samples_ms": [
+    1276.54,
+    1208.791,
+    1201.801,
+    1199.4,
+    1208.538
+  ],
+  "median_ms": 1208.538,
+  "min_ms": 1199.4,
+  "max_ms": 1276.54,
+  "ops_per_sec": 8274,
+  "stage_medians_ms": {
+    "jsonrpc_intercept": 383.884,
+    "cost_and_format": 318.071,
+    "audit_and_budget": 500.361
+  },
+  "json_parse_floor": {
+    "samples_ms": [
+      25.12,
+      21.595,
+      19.175,
+      19.644,
+      20.178
+    ],
+    "median_ms": 20.178
+  },
+  "output_digest_sha256": "a610abe3717e18a19ba0c68c00c20d359f9750c6e34b21e8bcf9e0f72eed2da5"
+}
