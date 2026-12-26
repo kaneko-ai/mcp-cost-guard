@@ -13,6 +13,8 @@ Plaintext technical reference co-located with source code (Vercel `vgpu` D6 disc
 - `src/data/server_catalog.json` - Heuristic server size catalog (25 profiles + overlap categories).
 - `src/data/presets.ts` - 3 measured exact `tools/list` presets (`minimal-3`, `ide-12`, `bloated-40`) and 3 config audit presets (`lean`, `bloated`, `risky`).
 - `examples/` - Byte-identical JSON fixtures matching web presets (`minimal-3.json`, `ide-12.json`, `bloated-40.json`, `lean.json`, `bloated.json`).
+- `fixtures/mcp-corpus-20/` - 20 unique synthetic MCP `tools/list` and config fixtures (3 to 100 tools) measured by `npm run bench:corpus -- --check`.
+- `scripts/sync-agent-docs.mjs` - Single-SSOT generator and `diff=0` CI checker (`npm run check:docs`) for `AGENT_DOCS.md`, `llms.txt`, and `public/llms.txt`.
 - `llms.txt` / `public/llms.txt` - Concise machine-readable index served at `/llms.txt` (byte-identical).
 
 ## 2. CLI Commands and Flags
@@ -38,6 +40,12 @@ Audit flags (defaults shown):
 | `--max-monthly` | `<usd>` | unset | Exit `1` if monthly estimate > budget (Fail-Closed pico-USD). |
 | `--no-color` | flag | false | Disable ANSI escape codes. |
 
+Corpus benchmark harness (dev tooling):
+
+```
+npm run bench:corpus -- --check [--format json|table] [--input <path>]
+```
+
 ## 3. Exit Codes
 
 | Code | Meaning |
@@ -48,7 +56,7 @@ Audit flags (defaults shown):
 
 ## 4. Machine-Verifiable JSON Schema Contract
 
-The JSON block below is verified in CI by `packages/cli/test/agent-docs-parity.test.ts` against live CLI output, `audit()`, exported limits, `RULES`, `PRESETS`, `DOCS`, and `model_pricing.json`.
+The JSON block below is generated from live runtime exports by `scripts/sync-agent-docs.mjs` and verified in CI (`diff=0`) by `packages/cli/test/agent-docs-parity.test.ts` and `npm run check:docs`.
 
 <!-- AGENT_SCHEMA_CONTRACT_START -->
 ```json

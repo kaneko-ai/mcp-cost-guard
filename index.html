@@ -14,11 +14,11 @@
   <body class="bg-paper text-ink font-sans antialiased">
     <a href="#main" class="skip-link">Skip to content</a>
     <header class="border-b border-rule">
-      <div class="wrap flex items-center justify-between gap-4 py-2 sm:py-3">
-        <a href="/" class="font-mono text-sm font-semibold tracking-tight text-ink no-underline">mcp-cost-guard</a>
-        <nav class="flex items-center gap-4 text-sm" aria-label="Primary">
-          <a href="#method" class="link">Method</a>
-          <a href="#cli" class="link">CLI</a>
+      <div class="wrap flex items-center justify-between gap-2 py-0 sm:py-2">
+        <a href="/" class="nav-hit font-mono text-sm font-semibold tracking-tight text-ink no-underline">mcp-cost-guard</a>
+        <nav class="flex items-center gap-1 sm:gap-4 text-sm" aria-label="Primary">
+          <a href="#method" class="link nav-hit">Method</a>
+          <a href="#cli" class="link nav-hit">CLI</a>
           <span class="hidden sm:inline font-mono text-xs text-muted">client-side · no upload</span>
         </nav>
       </div>
@@ -27,10 +27,10 @@
     <main id="main" class="wrap">
       <section class="hero" aria-labelledby="h1">
         <div class="hero-intro">
-          <h1 id="h1" class="font-serif text-[1.4rem] leading-[1.12] sm:text-5xl sm:leading-[1.05] font-semibold tracking-tight">
+          <h1 id="h1" class="font-serif text-[1.2rem] leading-[1.1] sm:text-5xl sm:leading-[1.05] font-semibold tracking-tight">
             Your MCP servers bill you on every request.
           </h1>
-          <p class="mt-1 sm:mt-4 max-w-[38rem] text-[0.82rem] leading-snug sm:text-lg text-muted">
+          <p class="mt-0.5 sm:mt-4 max-w-[38rem] text-[0.74rem] leading-[1.2] sm:text-lg text-muted">
             Tool schemas ride along with every prompt.
             <span class="hidden sm:inline">Compare real 3-, 12-, and 40-tool servers instantly or paste your own config.</span>
           </p>
@@ -43,7 +43,7 @@
               <span class="preset-row-label">Exact tools/list</span>
               <button type="button" class="preset" data-preset="minimal-3" aria-pressed="false">3-tool minimal</button>
               <button type="button" class="preset" data-preset="ide-12" aria-pressed="false">12-tool IDE</button>
-              <button type="button" class="preset" data-preset="bloated-40" aria-pressed="true">40-tool bloated</button>
+              <button type="button" class="preset" data-preset="bloated-40" aria-pressed="true"><svg class="state-icon" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>40-tool bloated</span></button>
             </div>
             <div class="preset-row">
               <span class="preset-row-label">Config audits</span>
@@ -68,14 +68,14 @@
             aria-describedby="parse-status"
             placeholder='{ "mcpServers": { "filesystem": { "command": "npx", "args": ["..."] } } }'
           ></textarea>
-          <p id="parse-status" class="mt-1 min-h-[1.25rem] font-mono text-xs text-muted" role="status" aria-live="polite">parsed as mcpServers · 1 server</p>
+          <div id="parse-status" class="status-slot font-mono text-xs text-muted" data-state="success" role="status" aria-live="polite"><svg class="status-icon" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="6"/><path d="M5.2 8.2l1.8 1.8 3.8-3.8"/></svg><span class="status-text"><strong>Valid:</strong> parsed as mcpServers · 1 server</span></div>
         </div>
 
         <aside class="hero-readout" aria-labelledby="readout-label">
           <div class="readout">
             <p id="readout-label" class="eyebrow">Tool-schema cost / month</p>
             <p id="monthly-cost" class="readout-number" data-testid="monthly-cost">$248.15</p>
-            <p id="readout-sub" class="min-h-[1rem] font-mono text-[0.7rem] sm:text-xs text-muted">Claude Sonnet 5.6 · 200/day · 30d · 0% cache</p>
+            <p id="readout-sub" class="min-h-[0.9rem] font-mono text-[0.66rem] sm:text-xs text-muted tabular-nums">Claude Sonnet 5.6 · 200/day · 30d · 0% cache</p>
             <div class="table-scroll preset-compare-wrap">
               <table class="data preset-compare" id="preset-compare" aria-label="Instant preset comparison">
                 <thead>
@@ -88,7 +88,7 @@
                 <tbody>
                   <tr><td><button type="button" class="compare-pick" data-preset="minimal-3" aria-pressed="false">3-tool</button></td><td class="n">536</td><td class="n">$6.43</td></tr>
                   <tr><td><button type="button" class="compare-pick" data-preset="ide-12" aria-pressed="false">12-tool</button></td><td class="n">2,230</td><td class="n">$26.76</td></tr>
-                  <tr class="is-active"><td><button type="button" class="compare-pick" data-preset="bloated-40" aria-pressed="true">40-tool</button></td><td class="n">20,679</td><td class="n">$248.15</td></tr>
+                  <tr class="is-active"><td><button type="button" class="compare-pick" data-preset="bloated-40" aria-pressed="true"><svg class="state-icon" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>40-tool</span></button></td><td class="n">20,679</td><td class="n">$248.15</td></tr>
                 </tbody>
               </table>
             </div>
@@ -135,7 +135,7 @@
       <section class="section" aria-labelledby="servers-h">
         <h2 id="servers-h" class="h2">Per-server breakdown</h2>
         <p class="lede">Where the tokens come from. <em>Exact</em> rows were measured from an attached <code>tools</code> list; the rest are estimates from a size profile.</p>
-        <div class="table-scroll"><table class="data" id="servers-table"></table></div>
+        <div class="table-scroll servers-scroll"><table class="data" id="servers-table"></table></div>
       </section>
 
       <section class="section" aria-labelledby="findings-h">

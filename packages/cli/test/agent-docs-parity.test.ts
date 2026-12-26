@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -146,5 +147,14 @@ describe('AGENT_DOCS.md and llms.txt schema parity (vgpu D6)', () => {
     for (const key of contract.cliAuditJsonKeys) {
       expect(llms).toContain(`\`${key}\``);
     }
+  });
+
+  it('keeps AGENT_DOCS.md, llms.txt, and public/llms.txt at diff=0 against live SSOT generator', () => {
+    const r = spawnSync(process.execPath, [resolve(ROOT, 'scripts/sync-agent-docs.mjs'), '--check'], {
+      cwd: ROOT,
+      encoding: 'utf8',
+    });
+    expect(r.status, r.stdout + r.stderr).toBe(0);
+    expect(r.stdout).toContain('diff=0');
   });
 });

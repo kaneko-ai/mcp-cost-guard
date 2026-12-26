@@ -10,6 +10,7 @@ Full agent reference and machine-verifiable JSON contract: AGENT_DOCS.md
 - `mcp-cost-guard models`
 - `mcp-cost-guard docs [list | find <query> | cat <topic>]`
 - `mcp-cost-guard --help` | `mcp-cost-guard --version`
+- `npm run bench:corpus -- --check` (20-fixture synthetic MCP corpus benchmark, 3-100 tools)
 
 ## Exit Codes
 
@@ -41,6 +42,7 @@ Limits: 2000000 UTF-8 bytes (`MAX_INPUT_BYTES`), 500 servers (`MAX_SERVERS`), 20
 
 - Measured `tools/list`: `minimal-3` (`examples/minimal-3.json`), `ide-12` (`examples/ide-12.json`), `bloated-40` (`examples/bloated-40.json`)
 - Config audits: `lean` (`examples/lean.json`), `bloated` (`examples/bloated.json`), `risky`
+- Benchmark corpus: `fixtures/mcp-corpus-20/` (20 unique fixtures, 3-100 tools)
 
 ## Key Source Paths
 
@@ -49,4 +51,5 @@ Limits: 2000000 UTF-8 bytes (`MAX_INPUT_BYTES`), 500 servers (`MAX_SERVERS`), 20
 - Core engine: `packages/core/src/index.ts` (`audit`, `parseConfig`, `computeTokenUsageCost`, `evaluateMonthlyBudget`, `McpBudgetGuard`)
 - Web tool: `index.html`, `src/main.ts`, `src/data/presets.ts`
 - Pricing data: `src/data/model_pricing.json` (schema_version 2, 12 models, `verification_status`)
+- SSOT sync gate: `scripts/sync-agent-docs.mjs` (`npm run check:docs`)
 - Docs topics: `quickstart`, `method`, `exact`, `caching`, `pricing`, `rules`, `ci`, `fail-closed`, `limits`

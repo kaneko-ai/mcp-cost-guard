@@ -30,7 +30,8 @@
     "check:licenses": "node scripts/license-check.mjs",
     "check:pricing": "vitest run packages/core/test/pricing.test.ts",
     "bench:corpus": "node scripts/bench-corpus.mjs",
-    "ci": "npm run typecheck && npm test && npm run check:opsec && npm run lint:dist && npm run check:licenses && npm run bench:corpus -- --check && npm run build && npm run test:e2e"
+    "check:docs": "node scripts/sync-agent-docs.mjs --check",
+    "ci": "npm run typecheck && npm test && npm run check:opsec && npm run lint:dist && npm run check:licenses && npm run check:docs && npm run bench:corpus -- --check && npm run build && npm run test:e2e"
   },
   "devDependencies": {
     "@playwright/test": "^1.66.1",
