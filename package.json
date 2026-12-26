@@ -10,6 +10,8 @@
   "files": [
     "bin/",
     "README.md",
+    "AGENT_DOCS.md",
+    "llms.txt",
     "LICENSE"
   ],
   "engines": {

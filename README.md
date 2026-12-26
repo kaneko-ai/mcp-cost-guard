@@ -37,6 +37,8 @@ mcp-cost-guard docs [find <query> | cat <topic>]     # quickstart, method, exact
 
 Exit codes: `0` ok, `1` gate failed (`--fail-on` / `--max-monthly`), `2` usage or parse error.
 
+Agent-readable specifications (commands, exit codes, limits, JSON output schema): [`AGENT_DOCS.md`](AGENT_DOCS.md) and [`llms.txt`](llms.txt) (also served at `/llms.txt`).
+
 ## How the numbers are calculated
 
 ```
