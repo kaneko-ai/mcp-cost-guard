@@ -1,0 +1,42 @@
+{
+  "name": "mcp-cost-guard",
+  "version": "0.1.0",
+  "description": "Estimate the context-token tax, monthly API cost, redundancy and static security risks of an MCP server configuration. Client-side web tool + CLI.",
+  "license": "MIT",
+  "type": "module",
+  "bin": {
+    "mcp-cost-guard": "bin/mcp-cost-guard.mjs"
+  },
+  "files": [
+    "bin/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build && node scripts/build-cli.mjs",
+    "build:cli": "node scripts/build-cli.mjs",
+    "preview": "vite preview --port 4173 --strictPort",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "typecheck": "tsc --noEmit",
+    "check:opsec": "node scripts/opsec-check.mjs",
+    "check:licenses": "node scripts/license-check.mjs",
+    "check:pricing": "vitest run packages/core/test/pricing.test.ts",
+    "ci": "npm run typecheck && npm test && npm run check:opsec && npm run check:licenses && npm run build && npm run test:e2e"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@types/node": "^22.20.8",
+    "autoprefixer": "^10.7.1",
+    "esbuild": "^0.28.2",
+    "postcss": "^8.5.35",
+    "tailwindcss": "^3.4.19",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6",
+    "vitest": "^3.2.7"
+  }
+}

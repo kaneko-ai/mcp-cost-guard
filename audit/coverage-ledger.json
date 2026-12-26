@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "audit_date": "2026-12-26",
+  "attack_surfaces": [
+    "negative_tokens",
+    "model_spoofing",
+    "concurrency_race",
+    "jsonrpc_giant_payload",
+    "proto_pollution_injection",
+    "config_pricing_tampering"
+  ],
+  "total_files": 26,
+  "covered_files": 26,
+  "coverage_percent": 100,
+  "files": [
+    { "path": "packages/cli/src/bin.ts", "surfaces": ["jsonrpc_giant_payload", "config_pricing_tampering"], "status": "inspected" },
+    { "path": "packages/cli/src/cli.ts", "surfaces": ["negative_tokens", "model_spoofing", "jsonrpc_giant_payload", "config_pricing_tampering"], "status": "inspected" },
+    { "path": "packages/cli/src/docs.ts", "surfaces": ["negative_tokens", "config_pricing_tampering"], "status": "inspected" },
+    { "path": "packages/core/src/audit.ts", "surfaces": ["negative_tokens", "model_spoofing", "config_pricing_tampering"], "status": "inspected" },
+    { "path": "packages/core/src/budget.ts", "surfaces": ["negative_tokens", "model_spoofing", "concurrency_race", "jsonrpc_giant_payload", "config_pricing_tampering"], "status": "inspected" },
+    { "path": "packages/core/src/catalog.ts", "surfaces": ["proto_pollution_injection", "jsonrpc_giant_payload"], "status": "inspected" },
+    { "path": "packages/core/src/cost.ts", "surfaces": ["negative_tokens", "model_spoofing", "config_pricing_tampering"], "status": "inspected" },
+    { "path": "packages/core/src/data.ts", "surfaces": ["config_pricing_tampering", "proto_pollution_injection"], "status": "inspected" },
+    { "path": "packages/core/src/index.ts", "surfaces": ["config_pricing_tampering"], "status": "inspected" },
+    { "path": "packages/core/src/jsonc.ts", "surfaces": ["jsonrpc_giant_payload", "proto_pollution_injection"], "status": "inspected" },
+    { "path": "packages/core/src/parse.ts", "surfaces": ["jsonrpc_giant_payload", "proto_pollution_injection"], "status": "inspected" },
+    { "path": "packages/core/src/pricing.ts", "surfaces": ["model_spoofing", "config_pricing_tampering"], "status": "inspected" },
+    { "path": "packages/core/src/redundancy.ts", "surfaces": ["proto_pollution_injection", "jsonrpc_giant_payload"], "status": "inspected" },
+    { "path": "packages/core/src/security.ts", "surfaces": ["proto_pollution_injection", "jsonrpc_giant_payload"], "status": "inspected" },
+    { "path": "packages/core/src/tokens.ts", "surfaces": ["negative_tokens", "jsonrpc_giant_payload"], "status": "inspected" },
+    { "path": "packages/core/src/types.ts", "surfaces": ["negative_tokens", "config_pricing_tampering"], "status": "inspected" },
+    { "path": "scripts/bench-hotpath.mjs", "surfaces": ["concurrency_race", "config_pricing_tampering"], "status": "inspected" },
+    { "path": "scripts/build-cli.mjs", "surfaces": ["config_pricing_tampering"], "status": "inspected" },
+    { "path": "scripts/license-check.mjs", "surfaces": ["config_pricing_tampering"], "status": "inspected" },
+    { "path": "scripts/opsec-check.mjs", "surfaces": ["proto_pollution_injection", "config_pricing_tampering"], "status": "inspected" },
+    { "path": "src/config.ts", "surfaces": ["proto_pollution_injection"], "status": "inspected" },
+    { "path": "src/data/model_pricing.json", "surfaces": ["config_pricing_tampering", "model_spoofing"], "status": "inspected" },
+    { "path": "src/data/presets.ts", "surfaces": ["proto_pollution_injection"], "status": "inspected" },
+    { "path": "src/data/server_catalog.json", "surfaces": ["config_pricing_tampering"], "status": "inspected" },
+    { "path": "src/main.ts", "surfaces": ["proto_pollution_injection", "negative_tokens"], "status": "inspected" },
+    { "path": "src/styles.css", "surfaces": ["proto_pollution_injection"], "status": "inspected" }
+  ]
+}

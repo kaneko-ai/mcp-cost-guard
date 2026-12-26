@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "timestamp_utc": "2026-12-26T05:53:45.415Z",
+  "node_version": "v22.23.5",
+  "runs": 5,
+  "workload_requests": 10000,
+  "breakdown_counts": {
+    "jsonrpc_intercept": 6000,
+    "cost_and_format": 3000,
+    "audit_and_budget": 1000
+  },
+  "samples_ms": [
+    175.52,
+    116.836,
+    116.156,
+    108.344,
+    89.87
+  ],
+  "median_ms": 116.156,
+  "min_ms": 89.87,
+  "max_ms": 175.52,
+  "ops_per_sec": 86091,
+  "stage_medians_ms": {
+    "jsonrpc_intercept": 26.3,
+    "cost_and_format": 3.999,
+    "audit_and_budget": 83.705
+  },
+  "json_parse_floor": {
+    "samples_ms": [
+      20.974,
+      21.115,
+      18.576,
+      36.372,
+      24.615
+    ],
+    "median_ms": 21.115
+  },
+  "output_digest_sha256": "a610abe3717e18a19ba0c68c00c20d359f9750c6e34b21e8bcf9e0f72eed2da5",
+  "comparison": {
+    "baseline_file": "audit/perf-baseline.json",
+    "baseline_median_ms": 1208.538,
+    "speedup_factor": 10.4,
+    "diff_count": 0,
+    "parity_status": "0-DIFF_PASS"
+  }
+}

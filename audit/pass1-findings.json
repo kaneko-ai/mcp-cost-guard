@@ -1,0 +1,151 @@
+{
+  "schema_version": 1,
+  "pass": "pass1-finder",
+  "audit_date": "2026-12-26",
+  "findings": [
+    {
+      "id": "ADV-001",
+      "category": "proto_pollution_injection",
+      "severity": "high",
+      "file": "packages/core/src/parse.ts",
+      "symbol": "toStringRecord",
+      "title": "__proto__ keys silently dropped by Object.prototype setter, bypassing MCG002/MCG004/MCG005",
+      "hypothesis": "Assigning out[k] when k is '__proto__' invokes the inherited setter instead of creating an enumerable own property, so secrets or injection strings inside env.__proto__ or headers.__proto__ never appear in Object.entries()."
+    },
+    {
+      "id": "ADV-002",
+      "category": "jsonrpc_giant_payload",
+      "severity": "medium",
+      "file": "packages/core/src/parse.ts",
+      "symbol": "parseConfig",
+      "title": "MAX_INPUT_BYTES enforced UTF-16 code unit length instead of UTF-8 byte length",
+      "hypothesis": "A string containing 900,000 three-byte CJK or symbol characters has length 900,000 <= 2,000,000 while encoding to 2,700,000 UTF-8 bytes."
+    },
+    {
+      "id": "ADV-003",
+      "category": "proto_pollution_injection",
+      "severity": "high",
+      "file": "packages/core/src/security.ts",
+      "symbol": "scanServer (MCG006)",
+      "title": "Naive string split on http URLs allows userinfo loopback spoofing and mis-parses IPv6 loopback",
+      "hypothesis": "Splitting after http:// on [/:?#] treats localhost in URL userinfo before a remote host as loopback (bypassing MCG006), and turns [::1]:8080 into host '[' (false positive)."
+    },
+    {
+      "id": "ADV-004",
+      "category": "proto_pollution_injection",
+      "severity": "high",
+      "file": "packages/core/src/security.ts",
+      "symbol": "scanServer (MCG002)",
+      "title": "Basic Auth credentials embedded in URL userinfo are not flagged by MCG002",
+      "hypothesis": "MCG002 inspects query-string keys and known token prefixes, leaving arbitrary username:password userinfo credentials in http/https URLs undetected."
+    },
+    {
+      "id": "ADV-005",
+      "category": "config_pricing_tampering",
+      "severity": "medium",
+      "file": "packages/core/src/pricing.ts",
+      "symbol": "validatePricing",
+      "title": "Date.parse accepts calendar-invalid ISO dates such as 2026-02-29",
+      "hypothesis": "V8 rolls invalid calendar dates like 2026-02-29 forward to 2026-03-01 instead of returning NaN, allowing forged dates past validatePricing."
+    },
+    {
+      "id": "ADV-006",
+      "category": "config_pricing_tampering",
+      "severity": "high",
+      "file": "packages/core/src/pricing.ts",
+      "symbol": "validatePricing",
+      "title": "Pricing schema lacked table metadata, cache_write, as_of, verification_status, and URL userinfo checks",
+      "hypothesis": "Corrupted tables with wrong currency/unit, missing cache_write_per_1m_usd, missing verification_status, or embedded URL credentials could pass v1 validation."
+    },
+    {
+      "id": "ADV-007",
+      "category": "config_pricing_tampering",
+      "severity": "medium",
+      "file": "packages/core/src/data.ts",
+      "symbol": "defaultPricing",
+      "title": "Exported default pricing and catalog tables were mutable at runtime",
+      "hypothesis": "In-process code could mutate defaultPricing.models[0].input_per_1m_usd to 0, silently disabling budget enforcement."
+    },
+    {
+      "id": "ADV-008",
+      "category": "negative_tokens",
+      "severity": "medium",
+      "file": "packages/cli/src/cli.ts",
+      "symbol": "parseNumber / cmdAudit",
+      "title": "CLI --max-monthly used floating-point comparison and parseNumber accepted blank string and -0",
+      "hypothesis": "Number('') coerces to 0, Object.is(-0, -0) passes n < 0, and raw IEEE 754 float comparison can mis-evaluate exact budget boundaries."
+    },
+    {
+      "id": "ADV-009",
+      "category": "concurrency_race",
+      "severity": "high",
+      "file": "packages/core/src/budget.ts",
+      "symbol": "McpBudgetGuard.interceptAsync",
+      "title": "Concurrent Promise.all requests risk TOCTOU budget overshoot without synchronous reservation",
+      "hypothesis": "Checking remaining budget before an await and deducting after completion allows N parallel calls to collectively exceed the configured budget."
+    },
+    {
+      "id": "ADV-010",
+      "category": "config_pricing_tampering",
+      "severity": "low",
+      "file": "src/data/model_pricing.json",
+      "symbol": "models[9..11]",
+      "title": "Google model pricing URL redirects via HTTP 301 and has announced 2027-01-12 cache-write changes",
+      "hypothesis": "Without human verification status tracking, automated consumers might assume unverified redirect/implicit-cache rows are fully verified."
+    },
+    {
+      "id": "ADV-011",
+      "category": "negative_tokens",
+      "severity": "low",
+      "file": "packages/core/src/cost.ts",
+      "symbol": "computeTokenUsageCost",
+      "title": "Long-context and 1h/12h cache-write pricing tiers are not auto-selected by prompt length",
+      "hypothesis": "Requests exceeding 100K (Haiku 5.5) or 272K (OpenAI short-context cap) may cost more than the standard short-context tier."
+    },
+    {
+      "id": "ADV-012",
+      "category": "concurrency_race",
+      "severity": "low",
+      "file": "packages/core/src/budget.ts",
+      "symbol": "McpBudgetGuard",
+      "title": "In-memory spend ledger does not coordinate across separate OS processes or containers",
+      "hypothesis": "Horizontal replicas each instantiate their own spentPicoUsd counter unless backed by shared atomic storage."
+    },
+    {
+      "id": "ADV-013",
+      "category": "model_spoofing",
+      "severity": "high",
+      "file": "packages/core/src/pricing.ts",
+      "symbol": "findModel / compilePricingTable",
+      "title": "Prototype property names (__proto__, constructor, toString, valueOf) might resolve as models",
+      "hypothesis": "If model lookup used plain-object bracket access, prototype keys could bypass unknown-model rejection."
+    },
+    {
+      "id": "ADV-014",
+      "category": "jsonrpc_giant_payload",
+      "severity": "medium",
+      "file": "packages/core/src/jsonc.ts",
+      "symbol": "stripJsonc / SECRET_PATTERNS",
+      "title": "Potential ReDoS on 50,000-character malformed secret strings or unclosed comments",
+      "hypothesis": "Pathological repeated hyphens or unterminated block comments could stall event-loop processing."
+    },
+    {
+      "id": "ADV-015",
+      "category": "proto_pollution_injection",
+      "severity": "high",
+      "file": "src/main.ts",
+      "symbol": "renderServers / renderFindings",
+      "title": "HTML injection / DOM XSS via attacker-controlled server names or tool descriptions",
+      "hypothesis": "Pasting an MCP config containing script/img tags into the browser tool could execute arbitrary JavaScript via innerHTML."
+    },
+    {
+      "id": "ADV-016",
+      "category": "negative_tokens",
+      "severity": "medium",
+      "file": "packages/core/src/cost.ts",
+      "symbol": "computeCost / computeTokenUsageCost",
+      "title": "Extreme token counts (100M tokens per channel) might overflow or lose integer precision",
+      "hypothesis": "Multiplying 100,000,000 tokens by micro-dollar rates and monthly multipliers in IEEE 754 floats could lose precision or exceed MAX_SAFE_INTEGER."
+    }
+  ]
+}
