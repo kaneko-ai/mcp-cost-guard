@@ -1,4 +1,4 @@
-import type { PricingEntry, PricingTable } from './types';
+import type { PricingEntry, PricingTable, ScheduledPricingOverride } from './types';
 
 export interface PricingIssue {
   key: string;
@@ -8,9 +8,12 @@ export interface PricingIssue {
 export const REQUIRED_CURRENCY = 'USD';
 export const REQUIRED_UNIT = 'per 1M tokens';
 export const MAX_PRICE_PER_1M_USD = 10_000;
+export const GOOGLE_CACHE_WRITE_CUTOVER_DATE = '2027-01-12';
+export const GOOGLE_CACHE_WRITE_MULTIPLIER = 1.25;
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const VALID_VERIFICATION_STATUS = new Set(['verified', 'needs_human_verification']);
+const MAX_CACHE_WRITE_MULTIPLIER = 100;
 
 function isPlainObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -18,6 +21,43 @@ function isPlainObject(v: unknown): v is Record<string, unknown> {
 
 function isValidPrice(n: unknown): n is number {
   return typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= MAX_PRICE_PER_1M_USD;
+}
+
+function parseNonNegativeDecimal(n: number): { digits: bigint; exp10: number } {
+  const s = n.toString();
+  const m = /^(\d+)(?:\.(\d+))?(?:[eE]([+-]?\d+))?$/.exec(s);
+  if (!m) throw new RangeError(`Cannot parse non-negative decimal "${s}"`);
+  const frac = m[2] ?? '';
+  const exp = m[3] ? Number(m[3]) : 0;
+  return {
+    digits: BigInt(m[1] + frac),
+    exp10: exp - frac.length,
+  };
+}
+
+function formatScaledBigInt(digits: bigint, exp10: number): string {
+  if (digits === 0n) return '0';
+  if (exp10 >= 0) return `${digits.toString()}${'0'.repeat(exp10)}`;
+  const raw = digits.toString();
+  const fracLen = -exp10;
+  if (raw.length <= fracLen) {
+    return `0.${'0'.repeat(fracLen - raw.length)}${raw}`;
+  }
+  const split = raw.length - fracLen;
+  return `${raw.slice(0, split)}.${raw.slice(split)}`;
+}
+
+/** Exact non-negative decimal multiplication without IEEE-754 binary float drift. */
+function multiplyRateExact(baseRate: number, multiplier: number): number {
+  if (baseRate === 0 || multiplier === 0) return 0;
+  const a = parseNonNegativeDecimal(baseRate);
+  const b = parseNonNegativeDecimal(multiplier);
+  return Number(formatScaledBigInt(a.digits * b.digits, a.exp10 + b.exp10));
+}
+
+/** Current UTC calendar date formatted as YYYY-MM-DD. */
+export function getCurrentUtcIsoDate(now: Date = new Date()): string {
+  return now.toISOString().slice(0, 10);
 }
 
 /** Strict calendar-valid YYYY-MM-DD check (rejects 2026-02-29, 2026-02-31, 2026-13-45). */
@@ -36,6 +76,143 @@ function isValidHttpsUrl(s: unknown): s is string {
   } catch (err) {
     if (err instanceof TypeError) return false;
     throw err;
+  }
+}
+
+function validateScheduledRates(
+  rawSchedule: unknown,
+  key: string,
+  baseInput: number | null,
+  baseOutput: number | null,
+  baseCached: number | null,
+  baseWrite: number | null,
+  issues: PricingIssue[],
+): void {
+  if (rawSchedule === undefined) return;
+  if (!Array.isArray(rawSchedule)) {
+    issues.push({ key, problem: 'scheduled_rates must be an array' });
+    return;
+  }
+
+  let prevDate: string | null = null;
+  let effInput = baseInput;
+  let effOutput = baseOutput;
+  let effCached = baseCached;
+  let effWrite = baseWrite;
+
+  for (let i = 0; i < rawSchedule.length; i++) {
+    const rawItem = rawSchedule[i];
+    if (!isPlainObject(rawItem)) {
+      issues.push({ key, problem: `scheduled_rates[${i}] must be an object` });
+      continue;
+    }
+    const s = rawItem as Partial<ScheduledPricingOverride>;
+    if (!isValidIsoDate(s.effective_date)) {
+      issues.push({ key, problem: 'scheduled effective_date must be an ISO date (YYYY-MM-DD)' });
+      continue;
+    }
+    if (prevDate !== null && s.effective_date <= prevDate) {
+      issues.push({ key, problem: 'scheduled_rates effective_date values must be strictly ascending and unique' });
+    }
+    prevDate = s.effective_date;
+
+    const hasInput = Object.hasOwn(rawItem, 'input_per_1m_usd') && s.input_per_1m_usd !== undefined;
+    const hasOutput = Object.hasOwn(rawItem, 'output_per_1m_usd') && s.output_per_1m_usd !== undefined;
+    const hasCached = Object.hasOwn(rawItem, 'cached_input_per_1m_usd') && s.cached_input_per_1m_usd !== undefined;
+    const hasWrite = Object.hasOwn(rawItem, 'cache_write_per_1m_usd') && s.cache_write_per_1m_usd !== undefined;
+    const hasMult = Object.hasOwn(rawItem, 'cache_write_input_multiplier') && s.cache_write_input_multiplier !== undefined;
+
+    if (!hasInput && !hasOutput && !hasCached && !hasWrite && !hasMult) {
+      issues.push({ key, problem: `scheduled_rates[${i}] must specify at least one rate override or multiplier` });
+      continue;
+    }
+
+    if (hasInput) {
+      if (!isValidPrice(s.input_per_1m_usd)) {
+        issues.push({ key, problem: 'scheduled input_per_1m_usd must be a finite number in [0, 10000]' });
+        effInput = null;
+      } else {
+        effInput = s.input_per_1m_usd;
+      }
+    }
+
+    if (hasOutput) {
+      if (!isValidPrice(s.output_per_1m_usd)) {
+        issues.push({ key, problem: 'scheduled output_per_1m_usd must be a finite number in [0, 10000]' });
+        effOutput = null;
+      } else {
+        effOutput = s.output_per_1m_usd;
+      }
+    }
+
+    if (hasCached) {
+      if (s.cached_input_per_1m_usd === null) {
+        effCached = null;
+      } else if (!isValidPrice(s.cached_input_per_1m_usd)) {
+        issues.push({ key, problem: 'scheduled cached_input_per_1m_usd must be null or a finite number in [0, 10000]' });
+        effCached = null;
+      } else {
+        effCached = s.cached_input_per_1m_usd;
+      }
+    }
+
+    let multNum: number | null = null;
+    if (hasMult) {
+      if (
+        typeof s.cache_write_input_multiplier !== 'number' ||
+        !Number.isFinite(s.cache_write_input_multiplier) ||
+        s.cache_write_input_multiplier <= 0 ||
+        s.cache_write_input_multiplier > MAX_CACHE_WRITE_MULTIPLIER
+      ) {
+        issues.push({
+          key,
+          problem: `scheduled cache_write_input_multiplier must be a finite number in (0, ${MAX_CACHE_WRITE_MULTIPLIER}]`,
+        });
+      } else {
+        multNum = s.cache_write_input_multiplier;
+      }
+    }
+
+    if (hasWrite) {
+      if (s.cache_write_per_1m_usd === null) {
+        if (multNum !== null) {
+          issues.push({ key, problem: 'scheduled cache_write_per_1m_usd cannot be null when cache_write_input_multiplier is set' });
+        }
+        effWrite = null;
+      } else if (!isValidPrice(s.cache_write_per_1m_usd)) {
+        issues.push({ key, problem: `scheduled cache_write_per_1m_usd must be null or a finite number in [0, ${MAX_PRICE_PER_1M_USD}]` });
+        effWrite = null;
+      } else {
+        effWrite = s.cache_write_per_1m_usd;
+        if (multNum !== null && effInput !== null) {
+          const expected = multiplyRateExact(effInput, multNum);
+          if (Math.abs(effWrite - expected) > 1e-9) {
+            issues.push({
+              key,
+              problem: 'scheduled cache_write_per_1m_usd must match input_per_1m_usd * cache_write_input_multiplier',
+            });
+          }
+        }
+      }
+    } else if (multNum !== null && effInput !== null) {
+      const computedWrite = multiplyRateExact(effInput, multNum);
+      if (!isValidPrice(computedWrite)) {
+        issues.push({ key, problem: `scheduled cache_write_per_1m_usd must be null or a finite number in [0, ${MAX_PRICE_PER_1M_USD}]` });
+        effWrite = null;
+      } else {
+        effWrite = computedWrite;
+      }
+    }
+
+    if (effInput !== null && effCached !== null && effCached > effInput) {
+      issues.push({ key, problem: 'scheduled cached_input_per_1m_usd must not exceed input_per_1m_usd' });
+    }
+    if (effWrite !== null && effCached !== null && effWrite < effCached) {
+      issues.push({ key, problem: 'scheduled cache_write_per_1m_usd must not be less than cached_input_per_1m_usd' });
+    }
+    if (effOutput !== null && !isValidPrice(effOutput)) {
+      issues.push({ key, problem: 'scheduled output_per_1m_usd must be a finite number in [0, 10000]' });
+    }
   }
 }
 
@@ -82,6 +259,7 @@ export function validatePricing(table: PricingTable): PricingIssue[] {
     } else if (m.input_per_1m_usd > MAX_PRICE_PER_1M_USD) {
       issues.push({ key, problem: `input_per_1m_usd must be <= ${MAX_PRICE_PER_1M_USD}` });
     }
+    const outputOk = isValidPrice(m.output_per_1m_usd);
     if (typeof m.output_per_1m_usd !== 'number' || !Number.isFinite(m.output_per_1m_usd) || m.output_per_1m_usd < 0) {
       issues.push({ key, problem: 'output_per_1m_usd must be a finite number >= 0' });
     } else if (m.output_per_1m_usd > MAX_PRICE_PER_1M_USD) {
@@ -104,15 +282,29 @@ export function validatePricing(table: PricingTable): PricingIssue[] {
     }
 
     const writeRaw = Object.hasOwn(raw, 'cache_write_per_1m_usd') ? m.cache_write_per_1m_usd : undefined;
+    let writeNum: number | null = null;
     if (writeRaw === undefined) {
       issues.push({ key, problem: 'cache_write_per_1m_usd must be null or a finite number >= 0' });
     } else if (writeRaw !== null) {
       if (!isValidPrice(writeRaw)) {
         issues.push({ key, problem: `cache_write_per_1m_usd must be null or a finite number in [0, ${MAX_PRICE_PER_1M_USD}]` });
-      } else if (cachedNum !== null && writeRaw < cachedNum) {
-        issues.push({ key, problem: 'cache_write_per_1m_usd must not be less than cached_input_per_1m_usd' });
+      } else {
+        writeNum = writeRaw;
+        if (cachedNum !== null && writeRaw < cachedNum) {
+          issues.push({ key, problem: 'cache_write_per_1m_usd must not be less than cached_input_per_1m_usd' });
+        }
       }
     }
+
+    validateScheduledRates(
+      Object.hasOwn(raw, 'scheduled_rates') ? raw.scheduled_rates : undefined,
+      key,
+      inputOk ? m.input_per_1m_usd! : null,
+      outputOk ? m.output_per_1m_usd! : null,
+      cachedNum,
+      writeNum,
+      issues,
+    );
 
     if (m.tool_system_prompt_tokens !== null && m.tool_system_prompt_tokens !== undefined) {
       if (!Number.isInteger(m.tool_system_prompt_tokens) || m.tool_system_prompt_tokens < 0) {
@@ -133,6 +325,66 @@ export function validatePricing(table: PricingTable): PricingIssue[] {
     }
   }
   return issues;
+}
+
+/**
+ * Resolve a PricingEntry's active rates for an inclusive UTC ISO date (YYYY-MM-DD).
+ * Defaults to the current UTC date when `effectiveDate` is omitted.
+ */
+export function resolvePricingEntry(entry: PricingEntry, effectiveDate?: string): PricingEntry {
+  const date = effectiveDate === undefined ? getCurrentUtcIsoDate() : effectiveDate;
+  if (!isValidIsoDate(date)) {
+    throw new RangeError(`Invalid effectiveDate "${String(date)}"`);
+  }
+  const schedule = entry.scheduled_rates;
+  if (!Array.isArray(schedule) || schedule.length === 0) return entry;
+
+  let resolvedInput = entry.input_per_1m_usd;
+  let resolvedOutput = entry.output_per_1m_usd;
+  let resolvedCached = entry.cached_input_per_1m_usd;
+  let resolvedWrite = entry.cache_write_per_1m_usd;
+  let changed = false;
+
+  for (let i = 0; i < schedule.length; i++) {
+    const s = schedule[i];
+    if (!s || typeof s !== 'object' || s.effective_date > date) continue;
+    changed = true;
+    if (Object.hasOwn(s, 'input_per_1m_usd') && s.input_per_1m_usd !== undefined) {
+      resolvedInput = s.input_per_1m_usd;
+    }
+    if (Object.hasOwn(s, 'output_per_1m_usd') && s.output_per_1m_usd !== undefined) {
+      resolvedOutput = s.output_per_1m_usd;
+    }
+    if (Object.hasOwn(s, 'cached_input_per_1m_usd') && s.cached_input_per_1m_usd !== undefined) {
+      resolvedCached = s.cached_input_per_1m_usd;
+    }
+    if (Object.hasOwn(s, 'cache_write_per_1m_usd') && s.cache_write_per_1m_usd !== undefined) {
+      resolvedWrite = s.cache_write_per_1m_usd;
+    } else if (s.cache_write_input_multiplier !== undefined) {
+      resolvedWrite = multiplyRateExact(resolvedInput, s.cache_write_input_multiplier);
+    }
+  }
+
+  if (!changed) return entry;
+  return {
+    ...entry,
+    input_per_1m_usd: resolvedInput,
+    output_per_1m_usd: resolvedOutput,
+    cached_input_per_1m_usd: resolvedCached,
+    cache_write_per_1m_usd: resolvedWrite,
+  };
+}
+
+/** Resolve all model entries in a PricingTable for an inclusive UTC ISO date (YYYY-MM-DD). */
+export function resolvePricingTable(table: PricingTable, effectiveDate?: string): PricingTable {
+  const date = effectiveDate === undefined ? getCurrentUtcIsoDate() : effectiveDate;
+  if (!isValidIsoDate(date)) {
+    throw new RangeError(`Invalid effectiveDate "${String(date)}"`);
+  }
+  return {
+    ...table,
+    models: table.models.map((entry) => resolvePricingEntry(entry, date)),
+  };
 }
 
 function decimalToPicoPerToken(ratePer1M: number): bigint {
@@ -168,7 +420,16 @@ export interface CompiledPricingTable {
   byKey: Map<string, CompiledModelEntry>;
 }
 
-const compiledCache = new WeakMap<PricingTable, CompiledPricingTable>();
+const compiledCache = new WeakMap<PricingTable, Map<string, CompiledPricingTable>>();
+
+function isDeepFrozenArrayOfObjects(val: unknown): boolean {
+  if (!Array.isArray(val) || !Object.isFrozen(val)) return false;
+  for (let i = 0; i < val.length; i++) {
+    const item = val[i];
+    if (!item || typeof item !== 'object' || !Object.isFrozen(item)) return false;
+  }
+  return true;
+}
 
 function isDeepFrozenPricing(table: PricingTable): boolean {
   if (!isPlainObject(table) || !Object.isFrozen(table)) return false;
@@ -176,26 +437,38 @@ function isDeepFrozenPricing(table: PricingTable): boolean {
   for (let i = 0; i < table.models.length; i++) {
     const m = table.models[i];
     if (!m || typeof m !== 'object' || !Object.isFrozen(m)) return false;
+    if (m.scheduled_rates !== undefined && !isDeepFrozenArrayOfObjects(m.scheduled_rates)) return false;
   }
   return true;
 }
 
 /**
- * Validate and compile a pricing table into O(1) lookup Map with precomputed pico-USD rates.
- * Results are cached via WeakMap ONLY when the table, models array, and every entry are frozen.
+ * Validate and compile a pricing table into O(1) lookup Map with precomputed pico-USD rates
+ * resolved for `effectiveDate` (defaults to current UTC date YYYY-MM-DD).
+ * Results are cached via WeakMap keyed by (table, effectiveDate) ONLY when deeply frozen.
  */
-export function compilePricingTable(table: PricingTable): CompiledPricingTable {
+export function compilePricingTable(table: PricingTable, effectiveDate?: string): CompiledPricingTable {
   if (!table || typeof table !== 'object') {
     return { issues: [{ key: '(table)', problem: 'pricing table must be an object' }], valid: false, byKey: new Map() };
   }
-  const hit = compiledCache.get(table);
+  const date = effectiveDate === undefined ? getCurrentUtcIsoDate() : effectiveDate;
+  if (!isValidIsoDate(date)) {
+    return {
+      issues: [{ key: '(effectiveDate)', problem: 'effectiveDate must be a calendar-valid ISO date (YYYY-MM-DD)' }],
+      valid: false,
+      byKey: new Map(),
+    };
+  }
+  const byDate = compiledCache.get(table);
+  const hit = byDate?.get(date);
   if (hit) return hit;
+
   const cacheable = isDeepFrozenPricing(table);
   const issues = validatePricing(table);
   const byKey = new Map<string, CompiledModelEntry>();
   if (issues.length === 0) {
     for (let i = 0; i < table.models.length; i++) {
-      const entry = table.models[i];
+      const entry = resolvePricingEntry(table.models[i], date);
       const inPico = decimalToPicoPerToken(entry.input_per_1m_usd);
       const outPico = decimalToPicoPerToken(entry.output_per_1m_usd);
       const crPico = decimalToPicoPerToken(entry.cached_input_per_1m_usd ?? entry.input_per_1m_usd);
@@ -220,14 +493,28 @@ export function compilePricingTable(table: PricingTable): CompiledPricingTable {
     }
   }
   const compiled: CompiledPricingTable = { issues, valid: issues.length === 0, byKey };
-  if (cacheable) compiledCache.set(table, compiled);
+  if (cacheable) {
+    let map = byDate;
+    if (!map) {
+      map = new Map<string, CompiledPricingTable>();
+      compiledCache.set(table, map);
+    }
+    map.set(date, compiled);
+  }
   return compiled;
 }
 
-export function findModel(table: PricingTable, key: string): PricingEntry | undefined {
+export function findModel(table: PricingTable, key: string, effectiveDate?: string): PricingEntry | undefined {
   if (typeof key !== 'string' || key.length === 0 || !table || typeof table !== 'object') return undefined;
-  const hit = compiledCache.get(table);
+  if (effectiveDate !== undefined) {
+    const compiled = compilePricingTable(table, effectiveDate);
+    if (!compiled.valid) return undefined;
+    return compiled.byKey.get(key)?.entry;
+  }
+  const date = getCurrentUtcIsoDate();
+  const hit = compiledCache.get(table)?.get(date);
   if (hit && hit.valid) return hit.byKey.get(key)?.entry;
   if (!Array.isArray(table.models)) return undefined;
-  return table.models.find((m) => m && typeof m.key === 'string' && m.key === key);
+  const raw = table.models.find((m) => m && typeof m.key === 'string' && m.key === key);
+  return raw ? resolvePricingEntry(raw, date) : undefined;
 }

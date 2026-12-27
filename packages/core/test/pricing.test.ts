@@ -1,8 +1,19 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import pricing from '../../../src/data/model_pricing.json';
-import { validatePricing } from '../src/pricing';
+import { McpBudgetGuard } from '../src/budget';
+import { computeTokenUsageCost } from '../src/cost';
+import { defaultPricing } from '../src/data';
+import {
+  GOOGLE_CACHE_WRITE_CUTOVER_DATE,
+  GOOGLE_CACHE_WRITE_MULTIPLIER,
+  compilePricingTable,
+  findModel,
+  resolvePricingEntry,
+  resolvePricingTable,
+  validatePricing,
+} from '../src/pricing';
 import type { PricingTable } from '../src/types';
 
 const table = pricing as PricingTable;
@@ -148,5 +159,162 @@ describe('validatePricing rejects bad entries', () => {
       expect(m.as_of).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(['verified', 'needs_human_verification']).toContain(m.verification_status);
     }
+  });
+});
+
+describe('2027-01-12 Google 1.25x cache-write effectiveDate engine', () => {
+  it('switches gemini-4-carbon and gemini-4-neon exactly between 2027-01-11 and 2027-01-12', () => {
+    expect(GOOGLE_CACHE_WRITE_CUTOVER_DATE).toBe('2027-01-12');
+    expect(GOOGLE_CACHE_WRITE_MULTIPLIER).toBe(1.25);
+
+    const beforeCarbon = findModel(defaultPricing, 'gemini-4-carbon', '2027-01-11')!;
+    const afterCarbon = findModel(defaultPricing, 'gemini-4-carbon', '2027-01-12')!;
+    const beforeNeon = findModel(defaultPricing, 'gemini-4-neon', '2027-01-11')!;
+    const afterNeon = findModel(defaultPricing, 'gemini-4-neon', '2027-01-12')!;
+
+    expect(beforeCarbon.cache_write_per_1m_usd).toBeNull();
+    expect(afterCarbon.cache_write_per_1m_usd).toBe(5);
+    expect(beforeNeon.cache_write_per_1m_usd).toBeNull();
+    expect(afterNeon.cache_write_per_1m_usd).toBe(3.75);
+
+    const carbonPre = computeTokenUsageCost({ cacheWriteTokens: 1_000_000 }, 'gemini-4-carbon', defaultPricing, { effectiveDate: '2027-01-11' });
+    const carbonPost = computeTokenUsageCost({ cacheWriteTokens: 1_000_000 }, 'gemini-4-carbon', defaultPricing, { effectiveDate: '2027-01-12' });
+    const neonPre = computeTokenUsageCost({ cacheWriteTokens: 1_000_000 }, 'gemini-4-neon', defaultPricing, { effectiveDate: '2027-01-11' });
+    const neonPost = computeTokenUsageCost({ cacheWriteTokens: 1_000_000 }, 'gemini-4-neon', defaultPricing, { effectiveDate: '2027-01-12' });
+
+    expect(carbonPre.ok && carbonPre.cacheWritePicoUsd).toBe(4_000_000_000_000n);
+    expect(carbonPre.ok && carbonPre.totalUsd).toBe(4);
+    expect(carbonPost.ok && carbonPost.cacheWritePicoUsd).toBe(5_000_000_000_000n);
+    expect(carbonPost.ok && carbonPost.totalUsd).toBe(5);
+
+    expect(neonPre.ok && neonPre.cacheWritePicoUsd).toBe(3_000_000_000_000n);
+    expect(neonPre.ok && neonPre.totalUsd).toBe(3);
+    expect(neonPost.ok && neonPost.cacheWritePicoUsd).toBe(3_750_000_000_000n);
+    expect(neonPost.ok && neonPost.totalUsd).toBe(3.75);
+  });
+
+  it('keeps pre/post non-boundary dates stable and leaves non-scheduled models unchanged', () => {
+    expect(findModel(defaultPricing, 'gemini-4-carbon', '2026-12-27')!.cache_write_per_1m_usd).toBeNull();
+    expect(findModel(defaultPricing, 'gemini-4-carbon', '2027-01-13')!.cache_write_per_1m_usd).toBe(5);
+    expect(findModel(defaultPricing, 'gemini-4-neon', '2027-12-31')!.cache_write_per_1m_usd).toBe(3.75);
+
+    const resolvedPre = resolvePricingTable(defaultPricing, '2027-01-11');
+    const resolvedPost = resolvePricingTable(defaultPricing, '2027-01-12');
+    for (const key of ['claude-sonnet-5.6', 'claude-opus-5.6', 'gpt-6.2-sol', 'gemini-helium']) {
+      const a = resolvedPre.models.find((m) => m.key === key)!;
+      const b = resolvedPost.models.find((m) => m.key === key)!;
+      expect(b.input_per_1m_usd).toBe(a.input_per_1m_usd);
+      expect(b.output_per_1m_usd).toBe(a.output_per_1m_usd);
+      expect(b.cached_input_per_1m_usd).toBe(a.cached_input_per_1m_usd);
+      expect(b.cache_write_per_1m_usd).toBe(a.cache_write_per_1m_usd);
+    }
+  });
+
+  it('rolls over automatically at 2027-01-12T00:00:00.000Z when effectiveDate is omitted', () => {
+    vi.useFakeTimers();
+    try {
+      vi.setSystemTime(new Date('2027-01-11T23:59:59.999Z'));
+      const c1 = computeTokenUsageCost({ cacheWriteTokens: 1_000_000 }, 'gemini-4-carbon', defaultPricing);
+      const n1 = computeTokenUsageCost({ cacheWriteTokens: 1_000_000 }, 'gemini-4-neon', defaultPricing);
+      expect(c1.ok && c1.totalUsd).toBe(4);
+      expect(n1.ok && n1.totalUsd).toBe(3);
+
+      vi.advanceTimersByTime(1);
+      const c2 = computeTokenUsageCost({ cacheWriteTokens: 1_000_000 }, 'gemini-4-carbon', defaultPricing);
+      const n2 = computeTokenUsageCost({ cacheWriteTokens: 1_000_000 }, 'gemini-4-neon', defaultPricing);
+      expect(c2.ok && c2.totalUsd).toBe(5);
+      expect(n2.ok && n2.totalUsd).toBe(3.75);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('enforces McpBudgetGuard cutover boundaries and ignores untrusted JSON-RPC effectiveDate', () => {
+    const preGuard = new McpBudgetGuard({ budgetUsd: 4, pricingTable: defaultPricing, effectiveDate: '2027-01-11' });
+    const preOk = preGuard.evaluateUsage('gemini-4-carbon', { cacheWriteTokens: 1_000_000 });
+    expect(preOk.allowed).toBe(true);
+    expect(preOk.remainingPicoUsd).toBe(0n);
+
+    const postGuard4 = new McpBudgetGuard({ budgetUsd: 4, pricingTable: defaultPricing, effectiveDate: '2027-01-12' });
+    const postDenied = postGuard4.evaluateUsage('gemini-4-carbon', { cacheWriteTokens: 1_000_000 });
+    expect(postDenied.allowed).toBe(false);
+    expect(postDenied.reason).toBe('budget_exceeded');
+    expect(postDenied.costPicoUsd).toBe(5_000_000_000_000n);
+
+    const spoofAttempt = JSON.stringify({
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'tools/call',
+      params: {
+        model: 'gemini-4-carbon',
+        effectiveDate: '2027-01-11',
+        usage: { cacheWriteTokens: 1_000_000 },
+      },
+    });
+    const spoofRes = postGuard4.interceptJsonRpc(spoofAttempt);
+    expect(spoofRes.allowed).toBe(false);
+    expect(spoofRes.reason).toBe('budget_exceeded');
+    expect(spoofRes.costPicoUsd).toBe(5_000_000_000_000n);
+
+    const postGuard5 = new McpBudgetGuard({ budgetUsd: 5, pricingTable: defaultPricing, effectiveDate: '2027-01-12' });
+    expect(postGuard5.evaluateUsage('gemini-4-carbon', { cacheWriteTokens: 1_000_000 }).allowed).toBe(true);
+    const plusOne = postGuard5.evaluateUsage('gemini-4-carbon', { cacheWriteTokens: 1 });
+    expect(plusOne.allowed).toBe(false);
+    expect(plusOne.reason).toBe('budget_exceeded');
+    expect(plusOne.costPicoUsd).toBe(5_000_000n);
+  });
+
+  it('supports multiplier-only scheduled_rates without IEEE-754 float drift', () => {
+    const base = {
+      ...table.models[0],
+      key: 'mult-only',
+      input_per_1m_usd: 1.5,
+      output_per_1m_usd: 7.5,
+      cached_input_per_1m_usd: 0.075,
+      cache_write_per_1m_usd: null,
+      scheduled_rates: [
+        {
+          effective_date: '2027-01-12',
+          cache_write_input_multiplier: 1.25,
+        },
+      ],
+    };
+    const customTable: PricingTable = { ...table, models: [base] };
+    expect(validatePricing(customTable)).toEqual([]);
+    expect(resolvePricingEntry(base, '2027-01-11').cache_write_per_1m_usd).toBeNull();
+    expect(resolvePricingEntry(base, '2027-01-12').cache_write_per_1m_usd).toBe(1.875);
+  });
+
+  it('fails closed on invalid effectiveDate and malformed scheduled_rates', () => {
+    for (const badDate of ['2027-02-29', '2027-1-12', '', 'not-a-date']) {
+      expect(compilePricingTable(defaultPricing, badDate).valid).toBe(false);
+      const res = computeTokenUsageCost({ inputTokens: 100 }, 'gemini-4-carbon', defaultPricing, { effectiveDate: badDate });
+      expect(res.ok).toBe(false);
+      if (!res.ok) expect(res.reason).toBe('corrupted_pricing');
+      expect(() => resolvePricingEntry(defaultPricing.models[0], badDate)).toThrow(RangeError);
+    }
+
+    const base = table.models.find((m) => m.key === 'gemini-4-carbon')!;
+    const runSched = (scheduled_rates: unknown) =>
+      validatePricing({ ...table, models: [{ ...base, scheduled_rates } as never] }).map((i) => i.problem);
+
+    expect(
+      runSched([
+        { effective_date: '2027-01-12', cache_write_per_1m_usd: 5 },
+        { effective_date: '2027-01-11', cache_write_per_1m_usd: 4 },
+      ]),
+    ).toContain('scheduled_rates effective_date values must be strictly ascending and unique');
+    expect(
+      runSched([
+        { effective_date: '2027-01-12', cache_write_per_1m_usd: 5 },
+        { effective_date: '2027-01-12', cache_write_per_1m_usd: 6 },
+      ]),
+    ).toContain('scheduled_rates effective_date values must be strictly ascending and unique');
+    expect(
+      runSched([{ effective_date: '2027-01-12', cache_write_input_multiplier: 1.25, cache_write_per_1m_usd: 4.5 }]),
+    ).toContain('scheduled cache_write_per_1m_usd must match input_per_1m_usd * cache_write_input_multiplier');
+    expect(runSched([{ effective_date: '2027-01-12', cache_write_per_1m_usd: -1 }])).toContain(
+      'scheduled cache_write_per_1m_usd must be null or a finite number in [0, 10000]',
+    );
   });
 });

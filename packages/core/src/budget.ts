@@ -1,7 +1,7 @@
 import { computeMonthlyPicoUsdFromRates, computeTokenUsageTotalPico, usdToPico } from './cost';
 import { MAX_DEPTH, nestingDepth, utf8ByteLength } from './parse';
 import { compilePricingTable } from './pricing';
-import type { AuditReport, PricingTable, TokenUsage } from './types';
+import type { AuditReport, PricingEvalOptions, PricingTable, TokenUsage } from './types';
 
 export const DEFAULT_MAX_PAYLOAD_BYTES = 1_048_576;
 export const DEFAULT_MAX_BATCH_SIZE = 32;
@@ -41,6 +41,8 @@ export interface McpBudgetGuardOptions {
   pricingTable: PricingTable;
   maxPayloadBytes?: number;
   maxBatchSize?: number;
+  /** Optional pinned UTC ISO date (YYYY-MM-DD) for scheduled_rates resolution; never read from JSON-RPC payloads. */
+  effectiveDate?: string;
 }
 
 function safeUsdToPico(usd: unknown): bigint | null {
@@ -176,6 +178,7 @@ export class McpBudgetGuard {
   private readonly budgetPicoUsd: bigint | null;
   private readonly maxPayloadBytes: number;
   private readonly maxBatchSize: number;
+  private readonly effectiveDate?: string;
   private spentPicoUsd: bigint = 0n;
 
   constructor(options: McpBudgetGuardOptions) {
@@ -189,6 +192,7 @@ export class McpBudgetGuard {
       typeof options.maxBatchSize === 'number' && Number.isInteger(options.maxBatchSize) && options.maxBatchSize > 0
         ? options.maxBatchSize
         : DEFAULT_MAX_BATCH_SIZE;
+    this.effectiveDate = options.effectiveDate;
   }
 
   get spentPico(): bigint {
@@ -220,11 +224,13 @@ export class McpBudgetGuard {
   /**
    * Evaluate and atomically reserve usage cost if within budget.
    */
-  evaluateUsage(modelKey: string, usage: TokenUsage): BudgetDecision {
+  evaluateUsage(modelKey: string, usage: TokenUsage, evalOptions?: PricingEvalOptions): BudgetDecision {
     if (this.budgetPicoUsd === null) {
       return this.deny('invalid_budget', 'guard configured with invalid budget');
     }
-    const cost = computeTokenUsageTotalPico(usage, modelKey, this.pricingTable);
+    const cost = computeTokenUsageTotalPico(usage, modelKey, this.pricingTable, {
+      effectiveDate: evalOptions?.effectiveDate ?? this.effectiveDate,
+    });
     if (!cost.ok) {
       return this.deny(cost.reason, cost.detail);
     }
@@ -288,7 +294,9 @@ export class McpBudgetGuard {
       if (!extracted.ok) {
         return this.deny(extracted.reason, extracted.detail);
       }
-      const cost = computeTokenUsageTotalPico(extracted.usage, extracted.modelKey, this.pricingTable);
+      const cost = computeTokenUsageTotalPico(extracted.usage, extracted.modelKey, this.pricingTable, {
+        effectiveDate: this.effectiveDate,
+      });
       if (!cost.ok) {
         return this.deny(cost.reason, cost.detail);
       }

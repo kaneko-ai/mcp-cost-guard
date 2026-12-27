@@ -157,6 +157,14 @@
       "output_per_1m_usd": 20,
       "cached_input_per_1m_usd": 0.2,
       "cache_write_per_1m_usd": null,
+      "scheduled_rates": [
+        {
+          "effective_date": "2027-01-12",
+          "cache_write_input_multiplier": 1.25,
+          "cache_write_per_1m_usd": 5,
+          "note": "Announced Google 1.25x base-input cache-write surcharge effective 2027-01-12 (5m minimum TTL; opt-out via cache_control mode=off)."
+        }
+      ],
       "tool_system_prompt_tokens": null,
       "tier_note": "Paid tier, Standard, 1M context. Implicit caching only (>= 4,096 tok, 95% off, no write fee through 2027-01-11; 1.25x input write fee scheduled 2027-01-12).",
       "source_url": "https://aistudio.google.com/docs/pricing",
@@ -173,6 +181,14 @@
       "output_per_1m_usd": 15,
       "cached_input_per_1m_usd": 0.15,
       "cache_write_per_1m_usd": null,
+      "scheduled_rates": [
+        {
+          "effective_date": "2027-01-12",
+          "cache_write_input_multiplier": 1.25,
+          "cache_write_per_1m_usd": 3.75,
+          "note": "Announced Google 1.25x base-input cache-write surcharge effective 2027-01-12 (5m minimum TTL; opt-out via cache_control mode=off)."
+        }
+      ],
       "tool_system_prompt_tokens": null,
       "tier_note": "Paid tier, Standard, 1M context. Implicit caching only (>= 4,096 tok, 95% off, no write fee through 2027-01-11; 1.25x input write fee scheduled 2027-01-12).",
       "source_url": "https://aistudio.google.com/docs/pricing",

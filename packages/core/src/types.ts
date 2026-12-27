@@ -54,6 +54,23 @@ export type PriceUnit = 'per 1M tokens';
 
 export type VerificationStatus = 'verified' | 'needs_human_verification';
 
+export interface ScheduledPricingOverride {
+  /** Inclusive UTC ISO date (YYYY-MM-DD) when this scheduled rate override takes effect. */
+  effective_date: string;
+  /** Optional multiplier applied to resolved input_per_1m_usd for cache_write_per_1m_usd (e.g. 1.25). */
+  cache_write_input_multiplier?: number;
+  input_per_1m_usd?: number;
+  output_per_1m_usd?: number;
+  cached_input_per_1m_usd?: number | null;
+  cache_write_per_1m_usd?: number | null;
+  note?: string;
+}
+
+export interface PricingEvalOptions {
+  /** Inclusive UTC ISO date (YYYY-MM-DD) used to resolve scheduled_rates; defaults to current UTC date. */
+  effectiveDate?: string;
+}
+
 export interface PricingEntry {
   key: string;
   model: string;
@@ -63,6 +80,7 @@ export interface PricingEntry {
   output_per_1m_usd: number;
   cached_input_per_1m_usd: number | null;
   cache_write_per_1m_usd: number | null;
+  scheduled_rates?: ScheduledPricingOverride[];
   tool_system_prompt_tokens: number | null;
   tier_note?: string;
   source_url: string;
