@@ -71,6 +71,22 @@ export interface PricingEvalOptions {
   effectiveDate?: string;
 }
 
+export type PendingApprovalField =
+  | 'input_per_1m_usd'
+  | 'output_per_1m_usd'
+  | 'cached_input_per_1m_usd'
+  | 'cache_write_per_1m_usd'
+  | 'scheduled_cache_write_per_1m_usd';
+
+export interface PendingPriceApproval {
+  field: PendingApprovalField;
+  candidate_value_per_1m_usd: number;
+  effective_date?: string;
+  approved: boolean;
+  /** Must include "[APPROVAL_PENDING approved=false]" while unapproved. */
+  comment: string;
+}
+
 export interface PricingEntry {
   key: string;
   model: string;
@@ -81,6 +97,7 @@ export interface PricingEntry {
   cached_input_per_1m_usd: number | null;
   cache_write_per_1m_usd: number | null;
   scheduled_rates?: ScheduledPricingOverride[];
+  pending_approvals?: PendingPriceApproval[];
   tool_system_prompt_tokens: number | null;
   tier_note?: string;
   source_url: string;

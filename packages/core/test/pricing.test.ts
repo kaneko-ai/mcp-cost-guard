@@ -1,11 +1,14 @@
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
-import { describe, expect, it, vi } from 'vitest';
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, resolve } from 'node:path';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import pricing from '../../../src/data/model_pricing.json';
 import { McpBudgetGuard } from '../src/budget';
-import { computeTokenUsageCost } from '../src/cost';
+import { computeTokenUsageCost, effectiveInputPrice } from '../src/cost';
 import { defaultPricing } from '../src/data';
 import {
+  APPROVAL_PENDING_TAG,
   GOOGLE_CACHE_WRITE_CUTOVER_DATE,
   GOOGLE_CACHE_WRITE_MULTIPLIER,
   compilePricingTable,
@@ -18,6 +21,12 @@ import type { PricingTable } from '../src/types';
 
 const table = pricing as PricingTable;
 const VERIFICATION_JSON = resolve(__dirname, '../../../audit/pricing-verification-2026-12-27.json');
+const APPROVALS_SCRIPT = resolve(__dirname, '../../../scripts/check-pricing-approvals.mjs');
+const tempDirs: string[] = [];
+
+afterEach(() => {
+  while (tempDirs.length) rmSync(tempDirs.pop()!, { recursive: true, force: true });
+});
 
 describe('model_pricing.json integrity (CI gate)', () => {
   it('passes the validator with zero issues', () => {
@@ -51,7 +60,7 @@ describe('model_pricing.json integrity (CI gate)', () => {
     expect(byKey['claude-opus-5.6'].tool_system_prompt_tokens).toBe(285);
     expect([byKey['gpt-6.2-sol'].input_per_1m_usd, byKey['gpt-6.2-sol'].cached_input_per_1m_usd]).toEqual([2, 0.1]);
     expect([byKey['gemini-4-carbon'].input_per_1m_usd, byKey['gemini-4-carbon'].output_per_1m_usd]).toEqual([4, 20]);
-    expect(byKey['gemini-helium'].cached_input_per_1m_usd).toBe(0.075);
+    expect(byKey['gemini-helium'].cached_input_per_1m_usd).toBeNull();
   });
 });
 
@@ -316,5 +325,88 @@ describe('2027-01-12 Google 1.25x cache-write effectiveDate engine', () => {
     expect(runSched([{ effective_date: '2027-01-12', cache_write_per_1m_usd: -1 }])).toContain(
       'scheduled cache_write_per_1m_usd must be null or a finite number in [0, 10000]',
     );
+  });
+});
+
+describe('pending_approvals quarantine and CI check', () => {
+  it('isolates gemini-helium $0.075 cached_input and $1.875 scheduled cache-write with conservative $1.50/1M fallback', () => {
+    const helium = defaultPricing.models.find((m) => m.key === 'gemini-helium')!;
+    expect(helium.cached_input_per_1m_usd).toBeNull();
+    expect(helium.cache_write_per_1m_usd).toBeNull();
+    expect(helium.scheduled_rates).toBeUndefined();
+    expect(helium.pending_approvals).toHaveLength(2);
+
+    for (const p of helium.pending_approvals!) {
+      expect(p.approved).toBe(false);
+      expect(p.comment).toContain(APPROVAL_PENDING_TAG);
+    }
+    expect(helium.pending_approvals!.map((p) => [p.field, p.candidate_value_per_1m_usd])).toEqual([
+      ['cached_input_per_1m_usd', 0.075],
+      ['scheduled_cache_write_per_1m_usd', 1.875],
+    ]);
+
+    expect(effectiveInputPrice(helium, 1)).toBe(1.5);
+    const usage = computeTokenUsageCost({ cacheReadTokens: 1_000_000 }, 'gemini-helium', defaultPricing);
+    expect(usage.ok && usage.cacheReadPicoUsd).toBe(1_500_000_000_000n);
+    expect(usage.ok && usage.totalUsd).toBe(1.5);
+  });
+
+  it('rejects unapproved leaks, missing APPROVAL_PENDING tags, and unmigrated approved=true entries', () => {
+    const helium = table.models.find((m) => m.key === 'gemini-helium')!;
+    const runHelium = (patch: Record<string, unknown>) =>
+      validatePricing({ ...table, models: [{ ...helium, ...patch } as never] }).map((i) => i.problem);
+
+    expect(runHelium({ cached_input_per_1m_usd: 0.075 })).toContain(
+      'unapproved pending cached_input_per_1m_usd must not be active while approved=false',
+    );
+    expect(
+      runHelium({
+        scheduled_rates: [{ effective_date: '2027-01-12', cache_write_per_1m_usd: 1.875 }],
+      }),
+    ).toContain('unapproved pending scheduled_cache_write_per_1m_usd must not leak into scheduled_rates while approved=false');
+    expect(
+      runHelium({
+        pending_approvals: [
+          {
+            field: 'cached_input_per_1m_usd',
+            candidate_value_per_1m_usd: 0.075,
+            approved: false,
+            comment: 'Missing approval tag',
+          },
+        ],
+      }),
+    ).toContain(`unapproved pending_approvals entry must carry "${APPROVAL_PENDING_TAG}" comment`);
+    expect(
+      runHelium({
+        pending_approvals: [
+          {
+            field: 'cached_input_per_1m_usd',
+            candidate_value_per_1m_usd: 0.075,
+            approved: true,
+            comment: 'Approved but not migrated',
+          },
+        ],
+      }),
+    ).toContain('approved pending_approvals entry must be promoted to active pricing field and removed from pending_approvals');
+  });
+
+  it('passes scripts/check-pricing-approvals.mjs on live repo and fails closed on leaks', () => {
+    const ok = spawnSync(process.execPath, [APPROVALS_SCRIPT], { encoding: 'utf8' });
+    expect(ok.status, ok.stdout + ok.stderr).toBe(0);
+    expect(ok.stdout).toContain('0 leaks');
+
+    const dir = mkdtempSync(join(tmpdir(), 'mcg-approvals-'));
+    tempDirs.push(dir);
+    const leaked = structuredClone(table);
+    const helium = leaked.models.find((m) => m.key === 'gemini-helium')!;
+    helium.cached_input_per_1m_usd = 0.075;
+    const leakedPath = join(dir, 'pricing.json');
+    const todoPath = join(dir, 'todo.md');
+    writeFileSync(leakedPath, JSON.stringify(leaked, null, 2));
+    writeFileSync(todoPath, '- [ ] Human review sign-off on `gemini-helium` candidate `0.075`\n');
+
+    const bad = spawnSync(process.execPath, [APPROVALS_SCRIPT, '--pricing', leakedPath, '--todo', todoPath], { encoding: 'utf8' });
+    expect(bad.status).toBe(1);
+    expect(bad.stderr).toContain('is active while approved=false');
   });
 });

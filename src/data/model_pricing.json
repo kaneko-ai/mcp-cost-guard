@@ -203,10 +203,25 @@
       "unit": "per 1M tokens",
       "input_per_1m_usd": 1.5,
       "output_per_1m_usd": 7.5,
-      "cached_input_per_1m_usd": 0.075,
+      "cached_input_per_1m_usd": null,
       "cache_write_per_1m_usd": null,
+      "pending_approvals": [
+        {
+          "field": "cached_input_per_1m_usd",
+          "candidate_value_per_1m_usd": 0.075,
+          "approved": false,
+          "comment": "[APPROVAL_PENDING approved=false] Official table lists $0.075/1M (95% implicit cache discount on $1.50/1M); isolated pending human sign-off while active field stays null ($1.50/1M conservative fallback)."
+        },
+        {
+          "field": "scheduled_cache_write_per_1m_usd",
+          "candidate_value_per_1m_usd": 1.875,
+          "effective_date": "2027-01-12",
+          "approved": false,
+          "comment": "[APPROVAL_PENDING approved=false] Re-check on 2027-01-12 whether Gemini 4 1.25x cache-write surcharge ($1.875/1M) applies to gemini-helium before moving into scheduled_rates."
+        }
+      ],
       "tool_system_prompt_tokens": null,
-      "tier_note": "Paid tier, Standard, 1M context. Implicit caching only (>= 4,096 tok, 95% off, no write fee through 2027-01-11; re-check 2027-01-12 Gemini 4 write-fee scope).",
+      "tier_note": "Paid tier, Standard, 1M context. Implicit caching only (>= 4,096 tok). Candidate $0.075/1M cached read and 2027-01-12 $1.875/1M cache-write scope are isolated in pending_approvals (approved=false); conservative $1.50/1M fallback is used until human sign-off.",
       "source_url": "https://aistudio.google.com/docs/pricing",
       "fetched_at": "2026-12-27",
       "as_of": "2026-12-27",

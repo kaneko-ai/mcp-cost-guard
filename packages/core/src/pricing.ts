@@ -1,4 +1,4 @@
-import type { PricingEntry, PricingTable, ScheduledPricingOverride } from './types';
+import type { PendingApprovalField, PendingPriceApproval, PricingEntry, PricingTable, ScheduledPricingOverride } from './types';
 
 export interface PricingIssue {
   key: string;
@@ -10,10 +10,18 @@ export const REQUIRED_UNIT = 'per 1M tokens';
 export const MAX_PRICE_PER_1M_USD = 10_000;
 export const GOOGLE_CACHE_WRITE_CUTOVER_DATE = '2027-01-12';
 export const GOOGLE_CACHE_WRITE_MULTIPLIER = 1.25;
+export const APPROVAL_PENDING_TAG = '[APPROVAL_PENDING approved=false]';
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const VALID_VERIFICATION_STATUS = new Set(['verified', 'needs_human_verification']);
 const MAX_CACHE_WRITE_MULTIPLIER = 100;
+const VALID_PENDING_FIELDS = new Set<PendingApprovalField>([
+  'input_per_1m_usd',
+  'output_per_1m_usd',
+  'cached_input_per_1m_usd',
+  'cache_write_per_1m_usd',
+  'scheduled_cache_write_per_1m_usd',
+]);
 
 function isPlainObject(v: unknown): v is Record<string, unknown> {
   return typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -216,6 +224,109 @@ function validateScheduledRates(
   }
 }
 
+function validatePendingApprovals(
+  rawPending: unknown,
+  entry: Partial<PricingEntry>,
+  key: string,
+  inputOk: boolean,
+  issues: PricingIssue[],
+): void {
+  if (rawPending === undefined) return;
+  if (!Array.isArray(rawPending)) {
+    issues.push({ key, problem: 'pending_approvals must be an array' });
+    return;
+  }
+
+  const seen = new Set<string>();
+  const schedule = Array.isArray(entry.scheduled_rates) ? entry.scheduled_rates : [];
+
+  for (let i = 0; i < rawPending.length; i++) {
+    const rawItem = rawPending[i];
+    if (!isPlainObject(rawItem)) {
+      issues.push({ key, problem: `pending_approvals[${i}] must be an object` });
+      continue;
+    }
+    const p = rawItem as Partial<PendingPriceApproval>;
+    if (typeof p.field !== 'string' || !VALID_PENDING_FIELDS.has(p.field as PendingApprovalField)) {
+      issues.push({ key, problem: `pending_approvals[${i}] field must be a valid pricing field` });
+      continue;
+    }
+    if (p.field === 'scheduled_cache_write_per_1m_usd') {
+      if (!isValidIsoDate(p.effective_date)) {
+        issues.push({ key, problem: 'pending scheduled_cache_write_per_1m_usd requires an ISO effective_date (YYYY-MM-DD)' });
+      }
+    } else if (p.effective_date !== undefined && !isValidIsoDate(p.effective_date)) {
+      issues.push({ key, problem: 'pending effective_date must be an ISO date (YYYY-MM-DD)' });
+    }
+
+    const dedupeKey = `${p.field}@${p.effective_date ?? ''}`;
+    if (seen.has(dedupeKey)) {
+      issues.push({ key, problem: 'duplicate pending_approvals entry' });
+    }
+    seen.add(dedupeKey);
+
+    if (!isValidPrice(p.candidate_value_per_1m_usd)) {
+      issues.push({ key, problem: `pending candidate_value_per_1m_usd must be a finite number in [0, ${MAX_PRICE_PER_1M_USD}]` });
+    } else if (p.field === 'cached_input_per_1m_usd' && inputOk && p.candidate_value_per_1m_usd > entry.input_per_1m_usd!) {
+      issues.push({ key, problem: 'pending cached_input_per_1m_usd must not exceed input_per_1m_usd' });
+    }
+
+    if (typeof p.approved !== 'boolean') {
+      issues.push({ key, problem: 'pending_approvals approved flag must be a boolean' });
+      continue;
+    }
+    if (p.approved === true) {
+      issues.push({
+        key,
+        problem: 'approved pending_approvals entry must be promoted to active pricing field and removed from pending_approvals',
+      });
+      continue;
+    }
+    if (typeof p.comment !== 'string' || !p.comment.includes(APPROVAL_PENDING_TAG)) {
+      issues.push({
+        key,
+        problem: `unapproved pending_approvals entry must carry "${APPROVAL_PENDING_TAG}" comment`,
+      });
+    }
+
+    const cand = p.candidate_value_per_1m_usd;
+    if (p.field === 'cached_input_per_1m_usd') {
+      if (entry.cached_input_per_1m_usd === cand) {
+        issues.push({ key, problem: 'unapproved pending cached_input_per_1m_usd must not be active while approved=false' });
+      }
+      if (schedule.some((s) => s && typeof s === 'object' && s.cached_input_per_1m_usd === cand)) {
+        issues.push({ key, problem: 'unapproved pending cached_input_per_1m_usd must not be active while approved=false' });
+      }
+    } else if (p.field === 'cache_write_per_1m_usd') {
+      if (entry.cache_write_per_1m_usd === cand) {
+        issues.push({ key, problem: 'unapproved pending cache_write_per_1m_usd must not be active while approved=false' });
+      }
+    } else if (p.field === 'input_per_1m_usd') {
+      if (entry.input_per_1m_usd === cand) {
+        issues.push({ key, problem: 'unapproved pending input_per_1m_usd must not be active while approved=false' });
+      }
+    } else if (p.field === 'output_per_1m_usd') {
+      if (entry.output_per_1m_usd === cand) {
+        issues.push({ key, problem: 'unapproved pending output_per_1m_usd must not be active while approved=false' });
+      }
+    } else if (p.field === 'scheduled_cache_write_per_1m_usd' && p.effective_date) {
+      const leaked = schedule.some(
+        (s) =>
+          s &&
+          typeof s === 'object' &&
+          s.effective_date === p.effective_date &&
+          (s.cache_write_per_1m_usd !== undefined || s.cache_write_input_multiplier !== undefined),
+      );
+      if (leaked) {
+        issues.push({
+          key,
+          problem: 'unapproved pending scheduled_cache_write_per_1m_usd must not leak into scheduled_rates while approved=false',
+        });
+      }
+    }
+  }
+}
+
 /**
  * Validate the pricing table strictly. Returns a list of problems (empty = valid).
  * CI and Fail-Closed budget guards reject any table with one or more issues.
@@ -303,6 +414,14 @@ export function validatePricing(table: PricingTable): PricingIssue[] {
       outputOk ? m.output_per_1m_usd! : null,
       cachedNum,
       writeNum,
+      issues,
+    );
+
+    validatePendingApprovals(
+      Object.hasOwn(raw, 'pending_approvals') ? raw.pending_approvals : undefined,
+      { ...m, cached_input_per_1m_usd: cachedNum, cache_write_per_1m_usd: writeNum },
+      key,
+      inputOk,
       issues,
     );
 
@@ -438,6 +557,7 @@ function isDeepFrozenPricing(table: PricingTable): boolean {
     const m = table.models[i];
     if (!m || typeof m !== 'object' || !Object.isFrozen(m)) return false;
     if (m.scheduled_rates !== undefined && !isDeepFrozenArrayOfObjects(m.scheduled_rates)) return false;
+    if (m.pending_approvals !== undefined && !isDeepFrozenArrayOfObjects(m.pending_approvals)) return false;
   }
   return true;
 }
