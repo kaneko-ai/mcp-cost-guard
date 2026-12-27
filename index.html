@@ -3,10 +3,10 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>MCP Cost Guard: what your MCP tool schemas cost per month</title>
+    <title>MCP Cost Guard: 30-second MCP cost &amp; 2027-01-12 cutover check</title>
     <meta
       name="description"
-      content="Paste an mcpServers config or tools/list JSON and see, in your browser, how many tokens your MCP tool definitions add to every request, what that costs per month, which servers overlap, and which entries are risky."
+      content="See in 30 seconds how much your connected AI plugins cost per month, check the 2027-01-12 1.25x (5m TTL) and 2.0x (1h TTL) cache-write surcharge, spot duplicate tools, and flag risky configs offline with zero uploads."
     />
     <meta name="color-scheme" content="light" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
@@ -17,9 +17,10 @@
       <div class="wrap flex items-center justify-between gap-2 py-0 sm:py-2">
         <a href="/" class="nav-hit font-mono text-sm font-semibold tracking-tight text-ink no-underline">mcp-cost-guard</a>
         <nav class="flex items-center gap-1 sm:gap-4 text-sm" aria-label="Primary">
-          <a href="#method" class="link nav-hit">Method</a>
+          <a href="#cutover" class="link nav-hit">Cutover</a>
+          <a href="#offer" class="link nav-hit">Kit</a>
           <a href="#cli" class="link nav-hit">CLI</a>
-          <span class="hidden sm:inline font-mono text-xs text-muted">client-side · no upload</span>
+          <span class="hidden sm:inline font-mono text-xs text-muted">0 uploads · offline</span>
         </nav>
       </div>
     </header>
@@ -28,25 +29,25 @@
       <section class="hero" aria-labelledby="h1">
         <div class="hero-intro">
           <h1 id="h1" class="font-serif text-[1.2rem] leading-[1.1] sm:text-5xl sm:leading-[1.05] font-semibold tracking-tight">
-            Your MCP servers bill you on every request.
+            Your MCP plugins bill you on every message.
           </h1>
-          <p class="mt-0.5 sm:mt-4 max-w-[38rem] text-[0.74rem] leading-[1.2] sm:text-lg text-muted">
-            Tool schemas ride along with every prompt.
-            <span class="hidden sm:inline">Compare real 3-, 12-, and 40-tool servers instantly or paste your own config.</span>
+          <p class="mt-1 sm:mt-4 max-w-[38rem] text-[0.74rem] leading-[1.2] sm:text-lg text-muted">
+            Hidden tool menus re-send on every request. 0 bytes uploaded.
+            <span class="hidden sm:inline">Test real 3-, 12-, and 40-tool setups and the 2027-01-12 cache-write shift.</span>
           </p>
         </div>
 
         <div class="hero-presets" role="group" aria-label="Example configurations">
-          <span class="eyebrow hidden sm:block">Try a preset</span>
+          <span class="eyebrow hidden sm:block">Pick a preset</span>
           <div id="presets" class="presets-grid">
             <div class="preset-row">
-              <span class="preset-row-label">Exact tools/list</span>
+              <span class="preset-row-label">Real tool lists</span>
               <button type="button" class="preset" data-preset="minimal-3" aria-pressed="false">3-tool minimal</button>
               <button type="button" class="preset" data-preset="ide-12" aria-pressed="false">12-tool IDE</button>
               <button type="button" class="preset" data-preset="bloated-40" aria-pressed="true"><svg class="state-icon" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8.5l3 3 7-7"/></svg><span>40-tool bloated</span></button>
             </div>
             <div class="preset-row">
-              <span class="preset-row-label">Config audits</span>
+              <span class="preset-row-label">Sample configs</span>
               <button type="button" class="preset" data-preset="lean" aria-pressed="false">Lean 3-server</button>
               <button type="button" class="preset" data-preset="bloated" aria-pressed="false">Bloated 12-server</button>
               <button type="button" class="preset" data-preset="risky" aria-pressed="false">High-risk npx</button>
@@ -55,9 +56,9 @@
         </div>
 
         <div class="hero-input">
-          <label for="config" class="eyebrow flex items-baseline justify-between">
-            <span>mcpServers or tools/list JSON</span>
-            <span class="hidden sm:inline normal-case tracking-normal font-sans text-xs text-muted">claude_desktop_config.json · .cursor/mcp.json · .vscode/mcp.json</span>
+          <label for="config" class="eyebrow flex items-baseline justify-between gap-2">
+            <span>AI plugin setup (.cursor/mcp.json)</span>
+            <span class="hidden sm:inline normal-case tracking-normal font-sans text-xs text-muted">local browser check · secrets redacted</span>
           </label>
           <textarea
             id="config"
@@ -73,14 +74,14 @@
 
         <aside class="hero-readout" aria-labelledby="readout-label">
           <div class="readout">
-            <p id="readout-label" class="eyebrow">Tool-schema cost / month</p>
+            <p id="readout-label" class="eyebrow">Est. tool-menu cost / month (non-invoice)</p>
             <p id="monthly-cost" class="readout-number" data-testid="monthly-cost">$248.15</p>
-            <p id="readout-sub" class="min-h-[0.9rem] font-mono text-[0.66rem] sm:text-xs text-muted tabular-nums">Claude Sonnet 5.6 · 200/day · 30d · 0% cache</p>
+            <p id="readout-sub" class="min-h-[16px] font-mono text-[0.68rem] sm:text-xs text-muted tabular-nums">Claude Sonnet 5.6 · 200/day · 30d · 0% cache</p>
             <div class="table-scroll preset-compare-wrap">
               <table class="data preset-compare" id="preset-compare" aria-label="Instant preset comparison">
                 <thead>
                   <tr>
-                    <th>Measured preset</th>
+                    <th>Preset</th>
                     <th class="n">Tok/req</th>
                     <th class="n">$/mo</th>
                   </tr>
@@ -111,6 +112,14 @@
               <select id="model"></select>
             </label>
             <label class="ctl">
+              <span>Billing mode (5m 1.25x vs 1h 2.0x TTL)</span>
+              <select id="cutover-mode">
+                <option value="steady" selected>Steady-state (no cache-write fee)</option>
+                <option value="cutover-2027-01-12">2027-01-12 cutover: 5m TTL (1.25x write · 20.83% theoretical break-even)</option>
+                <option value="ttl-1h-2x">Extended agent 1h TTL (2.0x write · 51.28% theoretical break-even)</option>
+              </select>
+            </label>
+            <label class="ctl">
               <span>API requests / day <small class="text-muted">(each agent step = 1)</small></span>
               <span class="flex items-center gap-3">
                 <input id="requests-range" type="range" min="10" max="5000" step="10" value="200" aria-label="API requests per day slider" />
@@ -118,7 +127,7 @@
               </span>
             </label>
             <label class="ctl">
-              <span>Prompt-cache hit rate on tool schemas</span>
+              <span>Prompt-cache hit rate (reused tool menus)</span>
               <span class="flex items-center gap-3">
                 <input id="cache" type="range" min="0" max="100" step="5" value="0" aria-label="Cache hit rate percent" />
                 <output id="cache-out" for="cache" class="num-out">0%</output>
@@ -129,6 +138,66 @@
               <input id="days" type="number" min="0" max="31" step="1" value="30" class="num" />
             </label>
           </fieldset>
+        </div>
+      </section>
+
+      <section id="cutover" class="section" aria-labelledby="cutover-h">
+        <h2 id="cutover-h" class="h2">2027-01-12 cache-write cutover &amp; loss diagnosis</h2>
+        <p class="lede">On cold chats or after cache TTL expires, published 5m TTL (1.25x) and 1h TTL (2.0x) write rates charge more than uncached input until reuse crosses the theoretical break-even hit rate.</p>
+        <div id="cutover-card" class="cutover-card" data-boundary-state="normal">
+          <div class="cutover-head">
+            <div>
+              <div id="cutover-status" class="cutover-status"></div>
+              <p id="cutover-summary" class="mt-1 text-sm text-muted"></p>
+            </div>
+            <div class="text-left sm:text-right">
+              <p class="eyebrow">Delta vs uncached baseline</p>
+              <p id="cutover-delta" class="cutover-delta">$0.00</p>
+            </div>
+          </div>
+          <div id="cutover-bars" class="cutover-bars">
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span>Uncached standard input baseline</span>
+                <span id="bar-baseline-val" data-num>$248.15</span>
+              </div>
+              <div class="bar-track"><div id="bar-baseline" class="bar-fill" style="width:100%"></div></div>
+            </div>
+            <div class="bar-row">
+              <div class="bar-meta">
+                <span id="bar-active-label">Active billing mode</span>
+                <span id="bar-active-val" data-num>$248.15</span>
+              </div>
+              <div class="bar-track"><div id="bar-active" class="bar-fill bar-fill-active" style="width:100%"></div></div>
+            </div>
+          </div>
+          <p id="cutover-breakeven" class="mt-3 text-xs font-mono text-muted"></p>
+          <div id="case-presets" class="case-grid" role="group" aria-label="Anonymized generalized simulation cases"></div>
+          <div id="case-summary" class="case-summary"></div>
+          <div class="cutover-actions" role="group" aria-label="Quick cutover scenarios">
+            <button type="button" class="btn-primary" data-testid="run-cutover-cta" data-scenario="cold-cutover">Run 2027-01-12 cold miss check</button>
+            <button type="button" class="preset" data-scenario="warm-cache" aria-pressed="false">Simulate 80% cache hit</button>
+            <button type="button" class="preset" data-scenario="ttl-1h" aria-pressed="false">Simulate 1h TTL (2.0x)</button>
+            <button type="button" class="preset" data-scenario="zero-traffic" aria-pressed="false">Simulate $0 traffic</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="blueprint" class="section" aria-labelledby="blueprint-h">
+        <h2 id="blueprint-h" class="h2">Free 1-page reduction blueprint (2-tier offer boundary)</h2>
+        <p class="lede">Delete unused plugins yourself for $0 via the offline MIT CLI, or grab the one-time $19 verified defense pack for ready-to-apply 2027-01-12 configs. Multi-repo CI ($99/mo) is waitlist-only after 2027-01-20.</p>
+        <div class="table-scroll">
+          <table class="data">
+            <thead>
+              <tr><th>Step</th><th>Action before 2027-01-12</th><th>Free core (MIT, $0)</th><th>$19 one-time Kit (12/29-1/10)</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1. Measure</td><td>Export real <code>tools/list</code> JSON or paste config locally</td><td>Browser tool + single-repo CLI</td><td>Offline batch audit template pack</td></tr>
+              <tr><td>2. Filter</td><td>Disable implicit cache below break-even (<code>20.83%</code> 5m / <code>51.28%</code> 1h)</td><td>Cutover simulator + formula</td><td>Pre-built <code>mode=off</code> threshold presets</td></tr>
+              <tr><td>3. Pin &amp; Redact</td><td>Replace unpinned <code>npx -y</code> and plaintext secrets</td><td>MCG001-MCG008 static findings</td><td>Verified pinned starter <code>mcp.json</code> set</td></tr>
+              <tr><td>4. Verify</td><td>Back up config and cap spend with integer pico-USD exit 1</td><td><code>--max-monthly</code> CLI flag</td><td>Pre-cutover checklist &amp; rollback kit</td></tr>
+            </tbody>
+          </table>
         </div>
       </section>
 
@@ -162,7 +231,7 @@
           <h3>What the estimate does and does not include</h3>
           <ul>
             <li><strong>Included:</strong> tool names, descriptions and JSON input schemas that the client sends with each model request, plus the provider's documented tool-use system prompt where one is published.</li>
-            <li><strong>Not included:</strong> your own messages, tool <em>results</em>, output tokens, cache-write surcharges, batch or regional pricing modifiers.</li>
+            <li><strong>Theoretical break-even vs simulation vs invoice:</strong> 20.83% (5/24) and 21.74% (5/23) for 5m TTL (1.25x) plus 51.28% (20/39) and 52.63% (10/19) for 1h TTL (2.0x) are theoretical derivations from published multipliers, not live invoice measurements.</li>
             <li><strong>Token counts</strong> use <code>ceil(characters / 4)</code> on the serialised tool JSON. Provider tokenizers differ; expect roughly ±30%.</li>
             <li><strong>Estimated rows</strong> use hand-written size profiles (tools × tokens per tool). Attach a real <code>tools/list</code> response under a server's <code>"tools"</code> key for exact numbers.</li>
             <li><strong>Prices</strong> come from <code>model_pricing.json</code>; each row links to the provider page it was copied from and the date it was read.</li>
@@ -172,12 +241,24 @@
       </section>
 
       <section id="cli" class="section" aria-labelledby="cli-h">
-        <h2 id="cli-h" class="h2">Same engine on the command line</h2>
-        <pre class="code"><code>npx mcp-cost-guard audit ~/.cursor/mcp.json --model claude-sonnet-5.6 --requests 400
-npx mcp-cost-guard audit claude_desktop_config.json --json --fail-on high
-npx mcp-cost-guard docs find caching
-npx mcp-cost-guard docs cat method</code></pre>
-        <p class="lede">Exit code 1 when a finding at or above <code>--fail-on</code> is present, so it can gate a pre-commit hook.</p>
+        <h2 id="cli-h" class="h2">Same engine on the command line (offline &amp; pinned)</h2>
+        <pre class="code"><code># Back up first for instant rollback, then run the bundled offline CLI
+cp ~/.cursor/mcp.json ~/.cursor/mcp.json.bak
+node bin/mcp-cost-guard.mjs audit ~/.cursor/mcp.json --model gemini-4-carbon --requests 200
+node bin/mcp-cost-guard.mjs audit claude_desktop_config.json --json --fail-on high --max-monthly 100
+node bin/mcp-cost-guard.mjs docs find caching</code></pre>
+        <p class="lede">Exit code 1 when a finding at or above <code>--fail-on</code> or budget exceeds <code>--max-monthly</code>. Pricing tables and rules are bundled; zero outbound network calls.</p>
+      </section>
+
+      <section id="offer" class="section" aria-labelledby="offer-h">
+        <h2 id="offer-h" class="h2">Primary kit: 2027-01-12 Verified Cache-Defense Pack ($19 one-time)</h2>
+        <div class="offer-card">
+          <p class="eyebrow">Immediate solo &amp; small-team offer (2026-12-29 to 2027-01-10)</p>
+          <p id="offer-desc" class="mt-2 text-sm text-ink">Skip manual pruning trial-and-error. Get verified 2027-01-12 cache-control threshold configs, pinned starter <code>mcp.json</code> profiles, and a repeatable offline audit &amp; rollback pack for a flat $19 one-time (approx. 2,980 JPY).</p>
+          <div class="mt-4 flex flex-wrap items-center gap-3">
+            <a id="checkout-action" href="#cli" class="btn-primary" data-testid="primary-cta">12/29 release in preparation -- try the free offline CLI first ($19 one-time kit)</a>
+          </div>
+        </div>
       </section>
 
       <section class="section cta" aria-labelledby="cta-h">
@@ -188,7 +269,7 @@ npx mcp-cost-guard docs cat method</code></pre>
 
     <footer class="border-t border-rule mt-16">
       <div class="wrap py-6 text-xs text-muted flex flex-wrap gap-x-6 gap-y-2 justify-between">
-        <span>MCP Cost Guard · MIT licensed · Runs entirely in your browser.</span>
+        <span>MCP Cost Guard · MIT licensed · Runs entirely in your browser (CSP connect-src 'none').</span>
         <span>Estimates, not invoices. Verify prices on the linked provider pages.</span>
       </div>
     </footer>

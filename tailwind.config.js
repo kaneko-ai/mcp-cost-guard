@@ -4,14 +4,15 @@ export default {
   theme: {
     extend: {
       colors: {
-        paper: '#f6f4ee',
-        card: '#fffdf8',
-        ink: '#16150f',
-        muted: '#4f4b42',
+        paper: '#FFFFFF',
+        card: '#FFFFFF',
+        surfaceHover: '#F2F2F2',
+        ink: '#111111',
+        muted: '#575B5F',
         rule: '#D8DCE0',
-        borderStrong: '#5c584f',
-        accent: '#a8321b',
-        sev: { high: '#9c2417', medium: '#7a4f00', low: '#2f4d73', info: '#4f4b42' },
+        borderStrong: '#767D84',
+        accent: '#B42318',
+        sev: { high: '#B42318', medium: '#111111', low: '#575B5F', info: '#575B5F' },
       },
       fontFamily: {
         serif: ['ui-serif', 'Georgia', 'Cambria', '"Times New Roman"', 'serif'],
