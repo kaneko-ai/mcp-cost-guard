@@ -19,7 +19,7 @@ Supplementary caching boundary source: `https://aistudio.google.com/docs/caching
 | --- | --- | --- | --- | --- | --- | --- |
 | `gemini-4-carbon` | `USD / 1M tok` | `$4 -> $4` | `$20 -> $20` | `$0.20 -> $0.20` | `null -> null` | `needs_human_verification -> verified` |
 | `gemini-4-neon` | `USD / 1M tok` | `$3 -> $3` | `$15 -> $15` | `$0.15 -> $0.15` | `null -> null` | `needs_human_verification -> verified` |
-| `gemini-helium` | `USD / 1M tok` | `$1.50 -> $1.50` | `$7.50 -> $7.50` | `null -> $0.075` | `null -> null` | `needs_human_verification -> verified` |
+| `gemini-helium` | `USD / 1M tok` | `$1.50 -> $1.50` | `$7.50 -> $7.50` | `null -> null` (`0.075` quarantined in `pending_approvals`, `approved=false`) | `null -> null` | `needs_human_verification -> verified` |
 
 Notes on boundaries (Paid tier, Standard, unified 1M-token context window):
 - Output price includes thinking tokens; internal tool instructions and function declarations are billed when grounding.
@@ -30,17 +30,17 @@ Notes on boundaries (Paid tier, Standard, unified 1M-token context window):
 
 - [x] Verify HTTP 301 -> HTTP 200 redirect from `ai.google.dev` to canonical `https://aistudio.google.com/docs/pricing`.
 - [x] Record primary-source snapshot in `audit/pricing-verification-2026-12-27.json` (`VERIFIED_PRIMARY_SOURCE`).
-- [ ] Human review sign-off on `gemini-helium` `cached_input_per_1m_usd` change (`null` -> `0.075`).
-- [ ] Scheduled `2027-01-12` cutover: review announced 1.25x cache-write surcharge on Gemini 4 models (`gemini-4-carbon`: `$5.00/1M`, `gemini-4-neon`: `$3.75/1M`, default 5m minimum TTL, opt-out via `cache_control={"mode":"off"}`).
-- [ ] Scheduled `2027-01-12` check: confirm whether `gemini-helium` is included in the Gemini 4 1.25x cache-write surcharge (`$1.875/1M` if included).
+- [ ] Human review sign-off on `gemini-helium` `cached_input_per_1m_usd` candidate `0.075` (`[APPROVAL_PENDING approved=false]`; active field remains `null` fallback).
+- [x] Implement `effectiveDate`-driven `2027-01-12` 1.25x cache-write cutover in `packages/core/src/pricing.ts` for `gemini-4-carbon` (`$5.00/1M`) and `gemini-4-neon` (`$3.75/1M`) with boundary-date tests (`2027-01-11` / `2027-01-12`).
+- [ ] Scheduled `2027-01-12` check: confirm whether `gemini-helium` is included in the Gemini 4 1.25x cache-write surcharge (`$1.875/1M` quarantined with `[APPROVAL_PENDING approved=false]`).
 
 ## Affected Existing Vitest Tests (from 355 Baseline)
 
 1. `packages/core/test/pricing.test.ts :: model_pricing.json integrity (CI gate) > every source_url points at an official provider domain` (accepts canonical `aistudio.google.com` alongside `ai.google.dev`).
 2. `packages/core/test/pricing.test.ts :: validatePricing rejects bad entries > enforces exactly 12 models with 12 verified and 0 needs_human_verification` (updated from 9 verified / 3 needs_human_verification).
 3. `packages/cli/test/discoverability.test.ts :: CLI cold-start discoverability (vgpu rule) > models command displays verification_status for all 12 rows` (asserts all 12 rows show `verified`).
-4. `packages/core/test/budget-fail-closed.test.ts :: exact integer pico-USD math and 100M token overflow prevention > gemini-helium computes exact 4-channel cost at 100M tokens per channel without overflow` (exercises `cached_input_per_1m_usd: 0.075`).
-5. `packages/core/test/budget-fail-closed.test.ts :: Fail-Closed budget enforcement across all 12 models > gemini-helium allows exact budget limit and blocks limit + 1 cached token` (exercises `$0.075` exact 1M cached-token limit and blocks `1,000,001` tokens).
+4. `packages/core/test/budget-fail-closed.test.ts :: exact integer pico-USD math and 100M token overflow prevention > gemini-helium computes exact 4-channel cost at 100M tokens per channel without overflow` (exercises conservative `null -> $1.50/1M` fallback while `0.075` is quarantined).
+5. `packages/core/test/budget-fail-closed.test.ts :: Fail-Closed budget enforcement across all 12 models > gemini-helium allows exact budget limit and blocks limit + 1 cached token` (exercises conservative `$1.50/1M` 1M cached-token limit and blocks `1,000,001` tokens).
 
 ## Verified Anthropic & OpenAI Models (Reference, `2026-12-26`)
 

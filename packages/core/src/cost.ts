@@ -1,5 +1,5 @@
 import { compilePricingTable, type CompiledModelEntry } from './pricing';
-import type { CostBreakdown, CostOptions, PricingEntry, PricingTable, TokenUsage } from './types';
+import type { CostBreakdown, CostOptions, PricingEntry, PricingEvalOptions, PricingTable, TokenUsage } from './types';
 
 export const PICO_PER_USD = 1_000_000_000_000n;
 export const PICO_PER_MICRO_USD = 1_000_000n;
@@ -308,8 +308,16 @@ export function computeTokenUsageCost(
   usage: TokenUsage,
   modelKey: string,
   pricingTable: PricingTable,
+  options?: PricingEvalOptions,
 ): TokenUsageCostResult {
-  const compiled = compilePricingTable(pricingTable);
+  if (options !== undefined && (typeof options !== 'object' || options === null || Array.isArray(options))) {
+    return {
+      ok: false,
+      reason: 'corrupted_pricing',
+      detail: 'options must be an object',
+    };
+  }
+  const compiled = compilePricingTable(pricingTable, options?.effectiveDate);
   if (!compiled.valid) {
     const first = compiled.issues[0];
     return {
@@ -391,8 +399,16 @@ export function computeTokenUsageTotalPico(
   usage: TokenUsage,
   modelKey: string,
   pricingTable: PricingTable,
+  options?: PricingEvalOptions,
 ): { ok: true; totalPicoUsd: bigint } | { ok: false; reason: TokenUsageErrorReason; detail: string } {
-  const compiled = compilePricingTable(pricingTable);
+  if (options !== undefined && (typeof options !== 'object' || options === null || Array.isArray(options))) {
+    return {
+      ok: false,
+      reason: 'corrupted_pricing',
+      detail: 'options must be an object',
+    };
+  }
+  const compiled = compilePricingTable(pricingTable, options?.effectiveDate);
   if (!compiled.valid) {
     const first = compiled.issues[0];
     return {

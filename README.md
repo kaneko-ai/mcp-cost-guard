@@ -1,95 +1,109 @@
 # MCP Cost Guard
 
-Estimate what your MCP server configuration costs **per request** in tool-schema tokens, what that
-adds up to per month, which servers overlap, and which entries carry obvious static risks.
-Everything runs client-side or offline. No backend, no telemetry.
+Deterministic, offline CLI and client-side web tool that measures how many input tokens MCP tool schemas add to every turn of an agent loop, estimates monthly API cost, spots overlapping servers, and flags static security risks. Zero runtime dependencies, zero backend, CSP `connect-src 'none'`.
 
-- **Web tool**: static Vite + TypeScript + Tailwind app. Paste a config, get results instantly.
-- **Core engine** (`packages/core`): pure TypeScript, zero runtime dependencies, deterministic.
-- **CLI** (`packages/cli`): same engine, for terminals and CI.
+## 1. The Problem
 
-## Quick start
+Most MCP clients serialize every enabled tool's name, prose description, and JSON Schema into every single model request of an agent loop. Even when a tool is never called, its full schema sits in the prompt prefix on every step, burning input budget and crowding out context window capacity before conversation history even begins.
+
+## 2. Measured Cost Difference
+
+Running `node bin/mcp-cost-guard.mjs audit` against three measured `tools/list` fixtures priced at `$2/1M` input and `$0.10/1M` cached input (`claude-sonnet-5.6`, `285`-token tool system prompt, `200` requests/day over `30` days):
+
+| Fixture | Basis | Tools | Schema tok | Total tok/req | Monthly (0% cache) | Monthly (90% cache) |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| `examples/minimal-3.json` | exact | 3 | 251 | 536 | **$6.43** | **$0.93** |
+| `examples/ide-12.json` | exact | 12 | 1,945 | 2,230 | **$26.76** | **$3.88** |
+| `examples/bloated-40.json` | exact | 40 | 20,394 | 20,679 | **$248.15** | **$35.98** |
+
+Multi-server config audits show the same compounding effect (plus category overlap):
+- `examples/lean.json` (3 servers, est.): `4,965` tok/req -> `$59.58/mo` uncached (`$8.64/mo` at 90% cache).
+- `examples/bloated.json` (12 servers, est.): `43,395` tok/req -> `$520.74/mo` uncached (`$48.96/mo` from overlapping categories, `$75.51/mo` at 90% cache).
+
+Across the 20-fixture synthetic MCP benchmark corpus (`fixtures/mcp-corpus-20/`, `3` to `100` tools across `tools-list`, JSON-RPC `result.tools`, `mcpServers`, `vscode-servers`, and `vscode-settings`), schema overhead spans `197` to `29,586` tokens (median `3,897`) with `100%` reproducibility and `100%` core parity verified via the isolated `npx` tarball dry-run harness.
+
+## 3. 30-Second Demo
 
 ```bash
-npm ci
-npm run dev          # web tool at the Vite dev URL
-npm run build        # typecheck + static build to dist/ + CLI bundle to bin/
-node bin/mcp-cost-guard.mjs audit examples/bloated.json
+npm ci && npm run build
+node bin/mcp-cost-guard.mjs audit examples/minimal-3.json
+node bin/mcp-cost-guard.mjs audit examples/bloated-40.json --fail-on high --max-monthly 100
+npm run check:npx    # packs npm tarball and runs isolated npx dry-run on 20 MCP fixtures
+npm run dev          # local static browser calculator (CSP connect-src 'none', zero uploads)
 ```
 
-Once published to npm the CLI is also available as `npx mcp-cost-guard audit <file>`
-(not yet published; see `ISSUES.md`).
+## 4. Honest Limitations
 
-## Supported input
+- **Tokenizer heuristic (`ceil(chars / 4)`):** Roughly `+/-30%` relative to vendor tokenizers. No vendor tokenizer is bundled so the CLI and web app stay zero-dependency and offline.
+- **Catalog estimates (`est.`):** Configs without an attached `"tools"` array fall back to a 25-server hand-maintained catalog (`src/data/server_catalog.json`). Attach a server's `tools/list` output to switch to exact schema measurement.
+- **Deferred tool loading:** Clients that search or defer tool definitions send fewer tokens per turn than these worst-case upper bounds.
+- **Cache-write billing & approval quarantine:** Steady-state monthly estimates exclude TTL cache-write surcharges. Programmatic 4-channel `computeTokenUsageCost` and `McpBudgetGuard` compute exact integer pico-USD including `effectiveDate`-scheduled `2027-01-12` Google `1.25x` cache writes (`gemini-4-carbon`, `gemini-4-neon`), while unapproved candidate rates (`gemini-helium` `$0.075/1M` cached read and `2027-01-12` `$1.875/1M` cache-write scope) remain quarantined under `[APPROVAL_PENDING approved=false]` and use conservative full-input fallbacks (`$1.50/1M`) until human sign-off.
+- **Static analysis only:** Rules `MCG001`-`MCG008` inspect configuration and schema text only; they do not execute servers or detect malicious runtime behavior behind clean metadata.
+- **Pre-publish `npx` status:** `npx mcp-cost-guard` from the public npm registry requires `npm publish`; until published, run `node bin/mcp-cost-guard.mjs` or `npm run check:npx` (see [KNOWN_GAPS.md](KNOWN_GAPS.md)).
 
-`mcpServers` (Claude Desktop `claude_desktop_config.json`, Cursor `.cursor/mcp.json`, most
-clients), VS Code `servers` / `mcp.servers`, or a bare name → server map. JSONC comments and
-trailing commas are accepted. Limits: 2 MB input, 500 servers, nesting depth 64.
+---
 
-## CLI
+## Supported Input Formats
 
-```
+`mcpServers` (Claude Desktop `claude_desktop_config.json`, Cursor `.cursor/mcp.json`, Claude Code), VS Code `servers` / `mcp.servers`, bare name-to-server maps, or raw MCP `tools/list` payloads (`{"tools":[...]}` and JSON-RPC `result.tools`). JSONC comments and trailing commas are supported. Limits: 2 MB UTF-8 input, 500 servers, 500 tools per server, nesting depth 64.
+
+## CLI & Exit Codes
+
+```text
 mcp-cost-guard audit <file|-> [--model <key>] [--requests <n>] [--days <n>] [--cache <0..1>]
-                               [--json] [--fail-on high|medium|low] [--max-monthly <usd>]
+                              [--json] [--fail-on high|medium|low] [--max-monthly <usd>] [--no-color]
 mcp-cost-guard models
-mcp-cost-guard docs [find <query> | cat <topic>]     # quickstart, method, exact, caching, pricing, rules, ci, limits
+mcp-cost-guard docs [list | find <query> | cat <topic>]
+mcp-cost-guard --help | --version
 ```
 
-Exit codes: `0` ok, `1` gate failed (`--fail-on` / `--max-monthly`), `2` usage or parse error.
+Exit codes: `0` ok, `1` gate failed (`--fail-on` or Fail-Closed `--max-monthly` pico-USD denial), `2` usage or parse error.
 
-Agent-readable specifications (commands, exit codes, limits, JSON output schema): [`AGENT_DOCS.md`](AGENT_DOCS.md) and [`llms.txt`](llms.txt) (also served at `/llms.txt`).
+Agent-readable specifications (commands, exit codes, limits, JSON schema contract): [AGENT_DOCS.md](AGENT_DOCS.md) and [llms.txt](llms.txt) (also served byte-identically at `/llms.txt`).
 
-## How the numbers are calculated
+## Calculation Formula
 
-```
-T_schema = Σ servers: exact → ceil(len(JSON.stringify(tool)) / 4)  (when a "tools" array is present)
-                      else  → est_tools × est_tokens_per_tool    (catalog profile, labelled "est.")
+```text
+T_schema = sum servers: exact -> ceil(len(JSON.stringify(tool)) / 4)  (when "tools" array is present)
+                        else  -> est_tools * est_tokens_per_tool      (catalog profile, labeled "est.")
 T        = T_schema + T_sys            (documented provider tool-use system prompt, else 0)
-P_eff    = (1 − h) · P_input + h · P_cached          per 1M tokens, h = cache hit rate
-monthly  = T · P_eff / 1e6 · requests_per_day · days
+P_eff    = (1 - h) * P_input + h * P_cached          per 1M tokens, h = cache hit rate
+monthly  = T * P_eff / 1e6 * requests_per_day * days
 ```
 
-The same breakdown is rendered in the UI under "How this is calculated". Estimates without a
-`tools` array are heuristics (about ±30%). Add the server's `tools/list` output as a `"tools"`
-array on that server entry to switch it to exact mode.
-
-## Security rules
+## Security Rules (`MCG001`-`MCG008`)
 
 | ID | Check |
-|----|-------|
-| MCG001 | `npx -y` / `uvx` / `docker` package without a pinned version (or `@latest`) |
-| MCG002 | plaintext secret in `env`, `args`, `headers` or URL (value redacted in output) |
-| MCG003 | filesystem root that is too broad (`/`, `~`, home, drive root) |
-| MCG004 | zero-width / bidi / tag characters, unexpected non-ASCII |
-| MCG005 | prompt-injection phrasing in names or descriptions |
-| MCG006 | remote server over plain HTTP (non-localhost) |
-| MCG007 | shell wrapper (`sh -c`, `cmd /c`), `curl … \| sh` |
-| MCG008 | more than 40 tools loaded on every request |
+| --- | --- |
+| MCG001 | `npx` / `bunx` / `pnpx` / `npm exec` / `pnpm dlx` / `uvx` / `pipx` / `docker` without a pinned version or digest |
+| MCG002 | Plaintext secret in `env`, `args`, `headers`, or URL (query/fragment/userinfo; value redacted in output) |
+| MCG003 | Filesystem root that is too broad (`/`, `//`, `~`, home, drive/system root, traversal, `--root=`) |
+| MCG004 | Zero-width, bidi, TAG, variation-selector characters, or unexpected non-ASCII args |
+| MCG005 | Prompt-injection phrasing in names, descriptions, or metadata |
+| MCG006 | Remote server over unencrypted `http://` or `ws://` (loopback allowed; malformed fails closed) |
+| MCG007 | Shell wrapper (`sh -c`, `bash -c`, `cmd /c`), `curl ... \| sh` |
+| MCG008 | More than 40 active tools loaded on every request |
 
-Severities and fix hints: `mcp-cost-guard docs cat rules`.
+Severities and fix hints: `node bin/mcp-cost-guard.mjs docs cat rules`.
 
-## Pricing data policy
+## Pricing & License Governance
 
-All prices live in [`src/data/model_pricing.json`](src/data/model_pricing.json). Every row must
-carry `source_url` and `fetched_at`; `npm run check:pricing` and the unit tests fail otherwise.
-Nothing is fetched at runtime. To update, edit the file, bump `fetched_at`, and run `npm test`.
+- Pricing table: [src/data/model_pricing.json](src/data/model_pricing.json) (`schema_version: 2`, 12 models, credential-free official HTTPS `source_url`, strict calendar-valid `fetched_at`/`as_of`, `verification_status`, `scheduled_rates` with `effectiveDate` cutover, and `pending_approvals` quarantine enforced by `npm run check:pricing`).
+- Third-party licenses: [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md) (generated from `package-lock.json` and cross-checked against `node_modules/` by `npm run check:licenses`; `0` runtime dependencies, `0` unmitigated copyleft packages).
+- Open external/policy-gated items: [KNOWN_GAPS.md](KNOWN_GAPS.md).
 
-## Deploying (Cloudflare Pages)
+## Deploying (Cloudflare Pages, Manual CLI Only)
 
-- Build command: `npm run build`
-- Output directory: `dist`
-- Optional env var: `VITE_APIFY_ACTOR_URL` — target of the small secondary link under the results.
-  While unset (or left at the placeholder in `.env.example`) the link renders as plain text.
-- `public/_headers` ships a strict CSP (`connect-src 'none'`).
+Automated production deployment is disabled. Manual build/deploy steps and post-deploy smoke checks are documented in [docs/deploy-checklist-2026-12-28.md](docs/deploy-checklist-2026-12-28.md). `public/_headers` enforces strict CSP (`connect-src 'none'`).
 
-## Quality gates
+## Quality Gates
 
 ```bash
-npm run ci   # typecheck, unit + fuzz tests, OPSEC scan, license scan, build, then Playwright
-npm run test:e2e   # Playwright only: at 375×812 and 1280×800 (overflow, contrast, above-the-fold, layout)
+npm run ci          # typecheck, Vitest, check:pricing, check:opsec, lint:dist, check:licenses, check:docs, bench:corpus, build, check:npx, Playwright E2E
+npm run check:docs  # verifies diff=0 across AGENT_DOCS.md, llms.txt, and public/llms.txt
+npm run test:e2e    # Chromium + WebKit (375x667, 390x844, 1280x800; overflow, contrast, CLS <= 0.01, a11y)
 ```
 
 ## License
 
-MIT. Runtime has no third-party dependencies; dev dependencies are MIT/Apache-2.0/ISC/BSD
-(verified by `npm run check:licenses`).
+MIT. Shipped runtime artifacts contain zero third-party dependencies; all direct and transitive devDependencies are audited in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md).

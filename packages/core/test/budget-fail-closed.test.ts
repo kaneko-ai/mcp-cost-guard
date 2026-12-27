@@ -10,6 +10,7 @@ import {
   usdToPico,
 } from '../src/cost';
 import { defaultData, defaultPricing } from '../src/data';
+import { resolvePricingEntry } from '../src/pricing';
 import type { PricingTable } from '../src/types';
 
 function makeCorruptedPricing(): PricingTable {
@@ -38,6 +39,7 @@ describe('exact integer pico-USD math and 100M token overflow prevention', () =>
   it.each(defaultPricing.models.map((m) => [m.key, m] as const))(
     '%s computes exact 4-channel cost at 100M tokens per channel without overflow',
     (key, m) => {
+      const resolved = resolvePricingEntry(m);
       const tokens = 100_000_000;
       const res = computeTokenUsageCost(
         { inputTokens: tokens, outputTokens: tokens, cacheReadTokens: tokens, cacheWriteTokens: tokens },
@@ -46,10 +48,10 @@ describe('exact integer pico-USD math and 100M token overflow prevention', () =>
       );
       expect(res.ok).toBe(true);
       if (!res.ok) return;
-      const expectedIn = 100n * BigInt(Math.round(m.input_per_1m_usd * 1_000_000)) * 1_000_000n;
-      const expectedOut = 100n * BigInt(Math.round(m.output_per_1m_usd * 1_000_000)) * 1_000_000n;
-      const expectedCr = 100n * BigInt(Math.round((m.cached_input_per_1m_usd ?? m.input_per_1m_usd) * 1_000_000)) * 1_000_000n;
-      const expectedCw = 100n * BigInt(Math.round((m.cache_write_per_1m_usd ?? m.input_per_1m_usd) * 1_000_000)) * 1_000_000n;
+      const expectedIn = 100n * BigInt(Math.round(resolved.input_per_1m_usd * 1_000_000)) * 1_000_000n;
+      const expectedOut = 100n * BigInt(Math.round(resolved.output_per_1m_usd * 1_000_000)) * 1_000_000n;
+      const expectedCr = 100n * BigInt(Math.round((resolved.cached_input_per_1m_usd ?? resolved.input_per_1m_usd) * 1_000_000)) * 1_000_000n;
+      const expectedCw = 100n * BigInt(Math.round((resolved.cache_write_per_1m_usd ?? resolved.input_per_1m_usd) * 1_000_000)) * 1_000_000n;
       expect(res.inputPicoUsd).toBe(expectedIn);
       expect(res.outputPicoUsd).toBe(expectedOut);
       expect(res.cacheReadPicoUsd).toBe(expectedCr);

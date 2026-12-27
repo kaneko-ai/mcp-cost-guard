@@ -54,6 +54,39 @@ export type PriceUnit = 'per 1M tokens';
 
 export type VerificationStatus = 'verified' | 'needs_human_verification';
 
+export interface ScheduledPricingOverride {
+  /** Inclusive UTC ISO date (YYYY-MM-DD) when this scheduled rate override takes effect. */
+  effective_date: string;
+  /** Optional multiplier applied to resolved input_per_1m_usd for cache_write_per_1m_usd (e.g. 1.25). */
+  cache_write_input_multiplier?: number;
+  input_per_1m_usd?: number;
+  output_per_1m_usd?: number;
+  cached_input_per_1m_usd?: number | null;
+  cache_write_per_1m_usd?: number | null;
+  note?: string;
+}
+
+export interface PricingEvalOptions {
+  /** Inclusive UTC ISO date (YYYY-MM-DD) used to resolve scheduled_rates; defaults to current UTC date. */
+  effectiveDate?: string;
+}
+
+export type PendingApprovalField =
+  | 'input_per_1m_usd'
+  | 'output_per_1m_usd'
+  | 'cached_input_per_1m_usd'
+  | 'cache_write_per_1m_usd'
+  | 'scheduled_cache_write_per_1m_usd';
+
+export interface PendingPriceApproval {
+  field: PendingApprovalField;
+  candidate_value_per_1m_usd: number;
+  effective_date?: string;
+  approved: boolean;
+  /** Must include "[APPROVAL_PENDING approved=false]" while unapproved. */
+  comment: string;
+}
+
 export interface PricingEntry {
   key: string;
   model: string;
@@ -63,6 +96,8 @@ export interface PricingEntry {
   output_per_1m_usd: number;
   cached_input_per_1m_usd: number | null;
   cache_write_per_1m_usd: number | null;
+  scheduled_rates?: ScheduledPricingOverride[];
+  pending_approvals?: PendingPriceApproval[];
   tool_system_prompt_tokens: number | null;
   tier_note?: string;
   source_url: string;

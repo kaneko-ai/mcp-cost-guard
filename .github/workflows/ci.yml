@@ -31,6 +31,8 @@ jobs:
       - run: npm run check:docs
       - run: npm run bench:corpus -- --check
       - run: npm run build
+      - run: npm run check:npx
+      - run: git diff --exit-code -- AGENT_DOCS.md llms.txt public/llms.txt THIRD_PARTY_LICENSES.md
       - run: npx playwright install --with-deps chromium webkit
       - run: npm run test:e2e
         env:
