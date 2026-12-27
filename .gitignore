@@ -6,3 +6,11 @@ playwright-report/
 dist_handoff/
 *.log
 .DS_Store
+.env
+.env.*
+!.env.example
+sources/internal_only/
+shared_intel/grok_reports/
+sandbox/
+.dead_letter/
+audit/screenshots/
