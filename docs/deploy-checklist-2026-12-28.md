@@ -1,6 +1,6 @@
-# Cloudflare Pages Launch Checklist (2026-12-28, Human Execution Only)
+# Cloudflare Pages Launch Checklist (Manual Execution on/after 2026-12-29)
 
-No automated production deployment is enabled in CI or agent workflows. Run the commands below manually on `2026-12-28` only after merging the Wave 3 PR and reviewing the sign-off items in `audit/pricing-verification-todo.md`.
+No automated production deployment is enabled in CI or agent workflows. Run the commands below manually on or after `2026-12-29` only after reviewing and merging PR #3 and PR #4, and checking the sign-off items in `audit/pricing-verification-todo.md` and `KNOWN_GAPS.md`.
 
 ## 1. Pre-Deploy Verification Gate
 

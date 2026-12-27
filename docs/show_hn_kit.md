@@ -10,24 +10,22 @@ Title: `Show HN: MCP Cost Guard - Estimate per-request token tax of MCP tool sch
 
 <!-- channel:show-hn-top -->
 ```text
-I built MCP Cost Guard, an offline CLI and static browser calculator that estimates how many input tokens MCP tool schemas add to every turn of an agent loop.
+MCP clients serialize every enabled tool's name, description, and JSON Schema into every model request of an agent loop, adding a silent per-turn token tax even when tools go unused. I built MCP Cost Guard, a zero-dependency offline CLI and static browser calculator (CSP connect-src 'none', zero uploads) to measure that overhead and flag static config risks before execution.
 
-Most MCP clients serialize every enabled tool's name, description, and JSON Schema into every model request. Comparing three measured tools/list fixtures on a $2/1M-input model at 200 req/day over 30 days:
+Comparing three measured tools/list fixtures on a $2/1M-input model ($0.10/1M cached) at 200 req/day over 30 days:
 - 3-tool minimal (examples/minimal-3.json): 536 tok/req, $6.43/mo ($0.93/mo at 90% cache)
 - 12-tool IDE (examples/ide-12.json): 2,230 tok/req, $26.76/mo ($3.88/mo at 90% cache)
 - 40-tool bloated (examples/bloated-40.json): 20,679 tok/req, $248.15/mo ($35.98/mo at 90% cache)
 
-A 12-server heuristic config (examples/bloated.json) hits 43,395 tok/req and $520.74/mo uncached ($48.96/mo from overlapping categories), dropping to $75.51/mo at 90% caching. A 20-fixture synthetic corpus spanning 3 to 100 tools (fixtures/mcp-corpus-20/, checked with deterministic tokenizer chars/4) spans 197 to 29,586 schema tokens (median 3,897).
+A 12-server heuristic config (examples/bloated.json) reaches 43,395 tok/req and $520.74/mo uncached ($48.96/mo from overlapping categories), dropping to $75.51/mo at 90% caching. Across a 20-fixture synthetic corpus spanning 3 to 100 tools (fixtures/mcp-corpus-20/), schema size ranges from 197 to 29,586 tokens (median 3,897) with 100% reproducible dry-run output.
 
-The page runs purely client-side with CSP connect-src 'none' (no uploads, no backend). It also runs offline static checks (MCG001-MCG008) for unpinned npx/uvx/docker specs, redacted plaintext secrets, overly broad filesystem roots, invisible Unicode, prompt-injection strings, plain http/ws remotes, and shell pipes.
-
-Reproduce locally:
+30-second local demo (also flags static risks MCG001-MCG008: unpinned npx/uvx/docker specs, redacted plaintext secrets, broad filesystem roots, hidden Unicode, prompt-injection strings, plain http/ws remotes, and shell pipes):
 npm ci && npm run build
 node bin/mcp-cost-guard.mjs audit examples/bloated-40.json
 node bin/mcp-cost-guard.mjs audit examples/bloated.json --cache 0.9
-npm run bench:corpus -- --check --format table
+npm run check:npx -- --format table
 
-Limitations up front: token counts use ceil(chars / 4) (about +/-30% vs vendor tokenizers), configs without a tools array fall back to a 25-server heuristic catalog labeled est., deferred tool loading is not modeled, and static rules do not inspect runtime behavior. MIT licensed, zero runtime dependencies. Corrections from measured tools/list dumps are welcome.
+Honest constraints: token counts use ceil(chars / 4) (about +/-30% vs vendor tokenizers), configs without a tools array fall back to a 25-server heuristic catalog labeled est., deferred tool loading is not modeled (treat outputs as upper bounds), unapproved provider rates remain quarantined at conservative fallbacks, and static rules do not inspect runtime behavior. MIT licensed, zero runtime dependencies. Corrections from measured tools/list dumps are welcome.
 ```
 
 ### TOP 2: English X Post 1 - Measured Tool-Schema Tax (1-Tap Copy)

@@ -110,7 +110,7 @@ function checkLicenseRules(id, lic, isDirect, sourceLabel, problems) {
   }
 }
 
-function renderReport(entries, lockNodeCount, directRuntimeCount, directDevCount, installedCount) {
+function renderReport(entries, lockNodeCount, directRuntimeCount, directDevCount) {
   const counts = new Map();
   for (const e of entries) {
     const k = e.license || '(none)';
@@ -144,7 +144,7 @@ function renderReport(entries, lockNodeCount, directRuntimeCount, directDevCount
     `| Direct devDependencies | \`${directDevCount}\` |`,
     `| Unique packages audited (direct + transitive) | \`${entries.length}\` |`,
     `| Lockfile package nodes audited | \`${lockNodeCount}\` |`,
-    `| Installed \`node_modules\` packages verified | \`${installedCount}\` |`,
+    '| Installed `node_modules` cross-check | `Verified against lockfile (OS-independent)` |',
     '| Unmitigated copyleft / GPL / AGPL / LGPL / SSPL / BUSL / non-commercial | `0` |',
     `| Inventory SHA-256 | \`${sha256}\` |`,
     '',

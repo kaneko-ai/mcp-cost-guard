@@ -129,18 +129,40 @@ describe('AGENT_DOCS.md and llms.txt schema parity (vgpu D6)', () => {
     expect(runCli(['audit', 'missing.json']).code).toBe(2);
   });
 
-  it('llms.txt advertises all commands, flags, exit codes, security rules, and top-level JSON keys', () => {
+  it('llms.txt advertises all commands, flags, exit codes, formats, limits, presets, topics, security rules, and top-level JSON keys', () => {
     const contract = loadContract();
     const llms = readFileSync(resolve(ROOT, 'llms.txt'), 'utf8');
-    for (const cmd of ['audit', 'models', 'docs', '--help', '--version']) {
+    const agentDocs = readFileSync(resolve(ROOT, 'AGENT_DOCS.md'), 'utf8');
+    for (const cmd of ['audit', 'models', 'docs', '--help', '--version', 'npm run check:npx']) {
       expect(llms).toContain(cmd);
+      expect(agentDocs).toContain(cmd);
     }
     for (const flag of ['--model', '--requests', '--days', '--cache', '--json', '--fail-on', '--max-monthly', '--no-color']) {
       expect(llms).toContain(flag);
+      expect(agentDocs).toContain(flag);
     }
     for (const code of ['`0`', '`1`', '`2`']) {
       expect(llms).toContain(code);
+      expect(agentDocs).toContain(code);
     }
+    for (const fmt of contract.configFormats) {
+      expect(llms).toContain(`\`${fmt}\``);
+      expect(agentDocs).toContain(`\`${fmt}\``);
+    }
+    for (const key of ['MAX_INPUT_BYTES', 'MAX_SERVERS', 'MAX_TOOLS_PER_SERVER', 'MAX_DEPTH'] as const) {
+      expect(llms).toContain(`${contract.limits[key]}`);
+      expect(llms).toContain(key);
+    }
+    for (const preset of contract.presetIds) {
+      expect(llms).toContain(`\`${preset}\``);
+    }
+    for (const topic of contract.docsTopics) {
+      expect(llms).toContain(`\`${topic}\``);
+    }
+    expect(llms).toContain(`${contract.models.length} models`);
+    expect(agentDocs).toContain(`${contract.models.length} models`);
+    expect(llms).toContain('THIRD_PARTY_LICENSES.md');
+    expect(agentDocs).toContain('THIRD_PARTY_LICENSES.md');
     for (const rule of contract.securityRules) {
       expect(llms).toContain(rule);
     }

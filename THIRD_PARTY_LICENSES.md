@@ -17,7 +17,7 @@ Do not edit manually; run `npm run licenses:generate` after changing dependencie
 | Direct devDependencies | `9` |
 | Unique packages audited (direct + transitive) | `205` |
 | Lockfile package nodes audited | `209` |
-| Installed `node_modules` packages verified | `129` |
+| Installed `node_modules` cross-check | `Verified against lockfile (OS-independent)` |
 | Unmitigated copyleft / GPL / AGPL / LGPL / SSPL / BUSL / non-commercial | `0` |
 | Inventory SHA-256 | `2894bf13575fc312b92bc49264b83aff86e3df2b6dd2f28a20e7bfbed8055690` |
 
