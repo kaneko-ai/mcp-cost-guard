@@ -1,0 +1,12 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "write_to_file|replace_file_content|multi_replace_file_content|delete_file|run_command",
+        "command": "node verifiers/pre-tool-guard.mjs",
+        "fail_closed": true,
+        "description": "Block worker mutations to tests/**, .agents/**, verifiers/**, Knowledge Store, and paths outside MCG_WRITE_SCOPE."
+      }
+    ]
+  }
+}

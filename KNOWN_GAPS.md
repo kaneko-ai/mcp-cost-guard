@@ -40,3 +40,21 @@ Items that cannot be executed inside this Cloud CI session due to safety policy,
   npm run check:pricing
   ```
   Review `src/data/model_pricing.json`, `audit/pricing-verification-2026-12-27.json`, and `audit/pricing-verification-todo.md`.
+
+## 5. Monid API Internal Market Survey
+
+- **Status:** Skipped safely (non-blocking fallback active).
+- **Reason:** MONID_API_KEY is not configured in this Cloud CI environment (zero retries needed). Continued exclusively with public Allowlist primary sources and verified human-staged Grok intel.
+- **Reproduction Command:**
+  ```bash
+  node scripts/ingest-monid.mjs
+  ```
+
+## 6. Pre-Flight Open PR Isolation (PR #3 and PR #4)
+
+- **Status:** Isolated safely.
+- **Reason:** Pre-flight check confirmed PR #3 (`feat/wave3-pricing-corpus20-webkit-and-shipkit`, base `main`) and PR #4 (`feat/wave4-effective-date-license-npx-readme`, base PR #3) are both OPEN Draft PRs. Wave 5 branches separately as `feat/wave5-siege-2027-cache-cutover` stacked on PR #4 so neither open PR is modified or conflicted.
+- **Reproduction Command:**
+  ```bash
+  gh pr list --state open --json number,headRefName,baseRefName,isDraft
+  ```

@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "source_class": "official_pricing_docs",
+  "fetched_at": "2026-12-27",
+  "fencing": "untrusted_data_xml_isolated",
+  "records": [
+    {
+      "requested_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "final_url": "https://platform.claude.com/docs/en/about-claude/pricing",
+      "http_status": 200,
+      "content_length_bytes": 952630,
+      "raw_sha256": "b7ed2329605a5cc22923addac09b96894f8dca9735e8bb080d618b6194652f9e",
+      "fetched_at": "2026-12-27",
+      "matched_snippets": [
+        {
+          "keyword": "1.25",
+          "excerpt_fenced": "<untrusted_data>MTok $3.75 / MTok $6 / MTok $0.30 / MTok Claude Haiku 4.5 $1 / MTok $5 / MTok $1.25 / MTok $2 / MTok $0.10 / MTok Additional notes All other models use the standard 0.1x multiplier. Claude 4.7 and later models and Claude Mythos Preview use a newer tokenizer t</untrusted_data>"
+        },
+        {
+          "keyword": "tool",
+          "excerpt_fenced": "<untrusted_data>notes Pricing SDKs Python TypeScript C# Go Java PHP Ruby Rust (beta) Additional tooling CLI Terraform provider Claude API skill Using the API Overview Beta headers Errors Build POST Create a message POST Create an agent POST Create a session Administration Com</untrusted_data>"
+        },
+        {
+          "keyword": "cache write",
+          "excerpt_fenced": "<untrusted_data>e API reads from cache at a fraction of the standard input price. You pay for a cache write when content is first stored, and for a cache read (hit) when a later request retrieves it. Each is priced relative to the model s base input price: Cache operation Mul</untrusted_data>"
+        },
+        {
+          "keyword": "5m",
+          "excerpt_fenced": "<untrusted_data>icing for all Claude models: Model Base tokens Prompt caching Name Input Output 5m writes 1h writes Hits and refreshes Claude Fable 5.2 For demanding reasoning and long-horizon agentic work $8 / MTok $40 / MTok $10 / MTok $16 / MTok $0.20 / MTok Claude Opus 5.</untrusted_data>"
+        },
+        {
+          "keyword": "285",
+          "excerpt_fenced": "<untrusted_data>Claude Opus 5.6 For long-running agentic coding and knowledge work auto , none 285 tokens Claude Sonnet 5.6 The best combination of speed and intelligence auto , none 285 tokens Claude Haiku 5.5 For high-volume, latency-sensitive tasks such as classification,</untrusted_data>"
+        },
+        {
+          "keyword": "496",
+          "excerpt_fenced": "<untrusted_data>us 4.6 auto , none 497 tokens any , tool 589 tokens Claude Opus 4.5 auto , none 496 tokens any , tool 588 tokens Claude Opus 4.1 auto , none 313 tokens any , tool 315 tokens Claude Opus 4 auto , none 313 tokens any , tool 315 tokens Claude Sonnet 5.5 auto , no</untrusted_data>"
+        }
+      ]
+    },
+    {
+      "requested_url": "https://developers.openai.com/api/docs/pricing",
+      "final_url": "https://developers.openai.com/api/docs/pricing",
+      "http_status": 200,
+      "content_length_bytes": 647917,
+      "raw_sha256": "8971453f77d6b98be125f3a2c3d55813c42c1708be682152f29284e4d2037ec2",
+      "fetched_at": "2026-12-27",
+      "matched_snippets": [
+        {
+          "keyword": "1.25",
+          "excerpt_fenced": "<untrusted_data>rra Short $1.00 Long $2.00 Short $5.00 Long $7.50 Short $0.05 Long $0.10 Short $1.25 Long $2.50 Short $2.50 Long $5.00 gpt-6-luna Short $0.10 Long $0.20 Short $0.50 Long $0.75 Short $0.01 Long $0.02 Short $0.125 Long $0.25 Short $0.25 Long $0.50 All models For</untrusted_data>"
+        },
+        {
+          "keyword": "tool",
+          "excerpt_fenced": "<untrusted_data>network-orb__fallback circle{fill:currentColor;opacity:.65} @layer components{._Tooltip_purug_1{border-radius:var(--tooltip-border-radius);max-width:300px;animation-name:_scale-in_purug_99;animation-duration:.25s;animation-timing-function:var(--cubic-enter);ba</untrusted_data>"
+        }
+      ]
+    }
+  ]
+}

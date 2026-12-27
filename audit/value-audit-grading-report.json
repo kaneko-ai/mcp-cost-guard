@@ -1,0 +1,101 @@
+{
+  "rounds": 4,
+  "deep_dive_stages_covered": [
+    "facts",
+    "quant_loss",
+    "workaround_cost",
+    "switching_barrier",
+    "immediate_price"
+  ],
+  "objections_evaluated": [
+    {
+      "id": "price_too_high",
+      "broken": true,
+      "note": "Broken in Round 4 by keeping core CLI $0 MIT, scoping the immediate offer to a $19 one-time verified defense kit (<2-day hard-dollar payback on +$363.42/mo Carbon delta), and deferring $99/mo multi-repo CI to post-2027-01-20 waitlist."
+    },
+    {
+      "id": "current_workflow_fine",
+      "broken": true,
+      "note": "Broken in Round 2 by showing manual ON/OFF toggling mutates tool-schema prefixes and triggers 1.25x cold-write billing at 50% cache hit, disclosing +/-30% BPE variance against a 38.6x gap, and noting MCG001/MCG002/MCG005 static exposure."
+    },
+    {
+      "id": "compare_competitors_next_month",
+      "broken": true,
+      "note": "Broken in Round 3 by separating post-deploy runtime proxies (LiteLLM/Helicone requiring live traffic and security review past 2027-01-12) from <1s zero-egress pre-merge schema prevention (CSP connect-src 'none')."
+    },
+    {
+      "id": "no_manager_approval",
+      "broken": true,
+      "note": "Broken in Round 3 with stakeholder evidence: Security (0 runtime deps, MIT, 205 dev packages audited, 0 egress), Finance ($19 one-time vs recurring SaaS, hard-dollar Carbon delta only), and VP Eng (MCP config diffs only, 7-day warn-only)."
+    },
+    {
+      "id": "migration_failure_risk",
+      "broken": true,
+      "note": "Broken in Round 4 with audit-logged 'skip-mcp-guard' bypass label (24h expiry), 7-day warn-only start, 4-business-hour escalation SLA, and <5-minute one-commit rollback plus mcp.json.bak restore."
+    }
+  ],
+  "unbroken_objections": 0,
+  "rubric_scores": {
+    "discovery_depth": 15,
+    "quant_math_integrity": 17,
+    "objection_breakthrough": 17,
+    "decision_governance": 16,
+    "plain_clarity_next_step": 17
+  },
+  "total_score": 82,
+  "deductions": [
+    {
+      "dimension": "discovery_depth",
+      "points_deducted": 5,
+      "verbatim_quote": "On our verified fixtures at 200 requests/day over 30 days, a single bloated 40-tool server ships 20,679 tokens on every turn ($248.15/mo on Claude Sonnet 5.6 uncached, or $310.19/mo at 1.25x cold write)",
+      "ng_reason": "Seller pitched generic 200 req/d bloated-40 figures before hearing buyer facts, failed to ask for the Gemini Carbon vs helium traffic split upfront, and never requested the buyer's actual .mcp.json or tools/list dump.",
+      "value_audit_replacement_line": "Before quoting a dollar, confirm three baseline facts on your 18 seats: (1) your exact split across Gemini 4 Carbon, helium, and Claude, (2) your current cache-hit rate and IDE tool deferral status, and (3) your .mcp.json or tools/list output."
+    },
+    {
+      "dimension": "quant_math_integrity",
+      "points_deducted": 3,
+      "verbatim_quote": "Even at a 50% cache hit rate on a 40-tool baseline (1,228.3326M tok/mo on Sonnet 5.6; 1,211.4036M tok/mo on Gemini 4 Carbon)",
+      "ng_reason": "Zero calculation errors and zero soft-labor padding in final ROI, but Seller omitted the -30% heuristic lower bound ($254.39/mo) on the $363.42/mo Carbon delta and did not separate theoretical break-even from live invoice measurements until summary docs.",
+      "value_audit_replacement_line": "Your hard-invoice Carbon exposure (60% of 59,400 turns/mo at 50% hit) rises +$363.42/mo on 2027-01-12 (+/-30% heuristic band: $254-$472/mo before IDE deferral); validate real tools/list payloads before locking spend caps."
+    },
+    {
+      "dimension": "objection_breakthrough",
+      "points_deducted": 3,
+      "verbatim_quote": "The immediate offer is a $19 one-time Verified Cache-Defense Config Kit (2026-12-29 to 2027-01-10), while the $99/mo multi-repo CI kit is strictly waitlist-only after 2027-01-20.",
+      "ng_reason": "Pricing tier clarity arrived in Round 3 rather than Round 1, allowing the buyer to challenge $0 manual deletion late in the conversation.",
+      "value_audit_replacement_line": "Deleting unused MCPs manually is always $0 via the MIT CLI; the $19 one-time kit exists strictly to replace trial-and-error setup with pre-verified 5m/1h TTL mode=off thresholds and rollback configs before 2027-01-12."
+    },
+    {
+      "dimension": "decision_governance",
+      "points_deducted": 4,
+      "verbatim_quote": "2. Owners & SLA: Platform FinOps Lead (Buyer) & DevSecOps CI Maintainer (Seller escalation SLA: 4 business hours).",
+      "ng_reason": "Seller used generic role titles instead of named approvers and did not state the unpublished-npm local binary requirement directly during the buyer dialog.",
+      "value_audit_replacement_line": "Lock named owners for Security sign-off and VP Eng review before 2026-12-28, run the bundled local binary (node bin/mcp-cost-guard.mjs, no npm registry fetch), and record 24h expiry reviews on every skip-mcp-guard label."
+    },
+    {
+      "dimension": "plain_clarity_next_step",
+      "points_deducted": 3,
+      "verbatim_quote": "On our verified fixtures at 200 requests/day over 30 days, a single bloated 40-tool server ships 20,679 tokens on every turn",
+      "ng_reason": "Opened with schema/cache jargon before plain-English budget framing and omitted the exact copy-paste offline CLI command at close.",
+      "value_audit_replacement_line": "Every AI message re-sends hidden tool menus, and from 2027-01-12 Google adds a +25% surcharge on cold/changed menus; run `node bin/mcp-cost-guard.mjs audit .mcp.json --json` today and review the 1-page report before 2026-12-28."
+    }
+  ],
+  "numerical_contradictions": 0,
+  "non_expert_fatals": 0,
+  "free_deletion_one_liner": "Deleting unused servers yourself is $0; the $19 one-time kit saves trial-and-error setup with verified 5m/1h TTL mode=off thresholds, pinned starter mcp.json profiles, and a <5 min backup/rollback pack ready before 2027-01-12.",
+  "hard_cost_roi_check": {
+    "includes_soft_labor_in_roi": false,
+    "hard_api_monthly_savings_usd": 363.42,
+    "primary_offer_price_usd": 19
+  },
+  "segment_offer_alignment": {
+    "solo_20usd_tier_offer": "$0 MIT CLI or $19 one-time solo kit (never $99/mo CI)",
+    "pitches_99_ci_to_solo": false
+  },
+  "commitment_terms": {
+    "owner": "Platform FinOps Lead (Buyer) & DevSecOps CI Maintainer (Seller)",
+    "deadline": "2027-01-09",
+    "immediate_price_tier": "$19 one-time Verified Cache-Defense Config Kit (2026-12-29 to 2027-01-10); $99/mo multi-repo CI waitlist-only post-2027-01-20",
+    "exit_rollback_criteria": "One-commit revert in <5 minutes (remove .github/workflows/mcp-cost-guard.yml) plus cp mcp.json.bak mcp.json if verified hard savings miss target or > 0 non-bypassable false blocks hit hotfix PRs by 2027-01-09"
+  }
+}

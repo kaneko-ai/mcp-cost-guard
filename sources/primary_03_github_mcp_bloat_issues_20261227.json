@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "source_class": "github_issues_api_authenticated",
+  "fetched_at": "2026-12-27",
+  "fencing": "untrusted_data_xml_isolated",
+  "count": 8,
+  "items": [
+    {
+      "url": "https://github.com/anthropics/claude-code/issues/29910",
+      "title_fenced": "<untrusted_data>[FEATURE] Built-in secrets management with optional third-party integrations</untrusted_data>",
+      "state": "open",
+      "created_at": "2026-03-01T21:13:33Z",
+      "comments": 23,
+      "reactions": 53,
+      "excerpt_fenced": "<untrusted_data>### Preflight Checklist - [x] I have searched [existing requests](https://github.com/anthropics/claude-code/issues?q=is%3Aissue%20label%3Aenhancement) and this feature hasn't been requested yet - [x] This is a single feature request (not multiple features) ### Problem Statement Claude Code has no first-class way to handle secrets. The current reality is that</untrusted_data>"
+    },
+    {
+      "url": "https://github.com/odysseus-dev/odysseus/issues/605",
+      "title_fenced": "<untrusted_data>Proposal: Architecture & Codebase Structure v3</untrusted_data>",
+      "state": "open",
+      "created_at": "2026-06-01T15:44:12Z",
+      "comments": 102,
+      "reactions": 51,
+      "excerpt_fenced": "<untrusted_data># Odysseus Architecture & Implementation Document > **Status:** v3 updated with community feedback from #605 > **Scope:** Backend reorganization, frontend rebuild, tooling standardization, contributor conventions > **Principle:** No behavior changes in Phase 1. Structure first, features after. > [!WARNING] > **This version may be stale.** The proposals here </untrusted_data>"
+    },
+    {
+      "url": "https://github.com/anomalyco/opencode/issues/29129",
+      "title_fenced": "<untrusted_data>OpenAI stream intermittently freezes in working state with high CPU and idle HTTPS socket</untrusted_data>",
+      "state": "closed",
+      "created_at": "2026-05-24T19:00:17Z",
+      "comments": 50,
+      "reactions": 49,
+      "excerpt_fenced": "<untrusted_data>## Summary OpenCode intermittently gets stuck in a \"working\" state during an OpenAI streaming response. The UI indicates the model is working, but it is not visibly thinking, producing output, or executing tools. The process does not crash; it remains alive and burns CPU until manually restarted. I captured the process while it was frozen. At the time of cap</untrusted_data>"
+    },
+    {
+      "url": "https://github.com/anomalyco/opencode/issues/8277",
+      "title_fenced": "<untrusted_data>[FEATURE]: Lazy/dynamic loading for mcp tools</untrusted_data>",
+      "state": "closed",
+      "created_at": "2026-01-13T20:21:44Z",
+      "comments": 11,
+      "reactions": 43,
+      "excerpt_fenced": "<untrusted_data>### Feature hasn't been suggested before. - [x] I have verified this feature I'm about to request hasn't been suggested before. ### Describe the enhancement you want to request Problem When multiple MCP servers are enabled, all tool definitions load into the agent's context at session startup. A single MCP server like GitHub can add 15-20k+ tokens just for t</untrusted_data>"
+    },
+    {
+      "url": "https://github.com/ultraworkers/claw-code/issues/47",
+      "title_fenced": "<untrusted_data>The Entire Claude Code Architecture</untrusted_data>",
+      "state": "closed",
+      "created_at": "2026-03-31T10:11:15Z",
+      "comments": 8,
+      "reactions": 37,
+      "excerpt_fenced": "<untrusted_data>Internal codename: **Tengu**. Runtime: Bun. UI: React Ink. Language: TypeScript. --- ## 1. System Overview ```mermaid %%{init: {'theme': 'dark', 'themeVariables': { 'primaryColor': '#1a1a2e', 'primaryTextColor': '#e0e0e0', 'primaryBorderColor': '#4a9eff', 'lineColor': '#4a9eff', 'secondaryColor': '#16213e', 'tertiaryColor': '#0f3460', 'edgeLabelBackground': </untrusted_data>"
+    },
+    {
+      "url": "https://github.com/anthropics/claude-code/issues/49747",
+      "title_fenced": "<untrusted_data>[BUG] Opus 4.7 mixes legacy XML tool-use format into JSON tool calls on longer payloads</untrusted_data>",
+      "state": "open",
+      "created_at": "2026-04-17T05:34:32Z",
+      "comments": 33,
+      "reactions": 36,
+      "excerpt_fenced": "<untrusted_data>### Preflight Checklist - [x] I have searched [existing issues](https://github.com/anthropics/claude-code/issues?q=is%3Aissue%20state%3Aopen%20label%3Abug) and this hasn't been reported yet - [x] This is a single bug report (please file separate reports for different bugs) - [x] I am using the latest version of Claude Code ### What's Wrong? When calling a cu</untrusted_data>"
+    },
+    {
+      "url": "https://github.com/anthropics/claude-code/issues/6638",
+      "title_fenced": "<untrusted_data>Add dynamic loading/unloading of MCP servers during active sessions</untrusted_data>",
+      "state": "closed",
+      "created_at": "2025-08-27T04:25:17Z",
+      "comments": 15,
+      "reactions": 35,
+      "excerpt_fenced": "<untrusted_data>## Problem Statement Currently, MCP servers are loaded at session start and remain in the context window for the entire session, consuming tokens even when not actively needed. This is particularly problematic for specialized tools like Linear that are heavily used during planning phases but rarely needed during implementation. **Current behavior:** - Linear</untrusted_data>"
+    },
+    {
+      "url": "https://github.com/anthropics/claude-code/issues/88483",
+      "title_fenced": "<untrusted_data>[BUG] Desktop app never rebuilds its deferred-tool pool: tools/list_changed and RefreshMcpTools are both no-ops (CLI 2.1.237 works with the identical server carve-out from #66084)</untrusted_data>",
+      "state": "open",
+      "created_at": "2026-08-21T09:21:54Z",
+      "comments": 4,
+      "reactions": 34,
+      "excerpt_fenced": "<untrusted_data>### Preflight Checklist - [x] I have searched existing issues and this hasn't been reported yet - [x] This is a single bug report - [x] I am using the latest version of Claude Code ### What's Wrong? In **Claude Code Desktop app** sessions, the deferred-tool pool that backs ToolSearch is snapshotted at session start and never rebuilt. A server that changes it</untrusted_data>"
+    }
+  ]
+}

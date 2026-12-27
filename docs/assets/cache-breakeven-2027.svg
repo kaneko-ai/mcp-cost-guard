@@ -1,0 +1,134 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 460" width="880" height="460" role="img" aria-labelledby="title desc">
+  <title id="title">2027-01-12 Theoretical Cache-Write Break-Even Curves (5m 1.25x vs 1h 2.0x TTL)</title>
+  <desc id="desc">Effective input-rate multiplier versus cache hit rate on a 95% read-discount model (0.05x read). 5-minute TTL (1.25x write) breaks even at 20.83% (5/24); 1-hour TTL (2.00x write) breaks even at 51.28% (20/39). Red regions show theoretical surcharge zones above 1.00x baseline.</desc>
+
+  <!-- Canvas -->
+  <rect x="0" y="0" width="880" height="460" fill="#FFFFFF" />
+
+  <!-- Header -->
+  <text x="48" y="36" font-family="ui-sans-serif, system-ui, -apple-system, sans-serif" font-size="18" font-weight="700" fill="#111111">
+    Cache-Write Effective Rate vs. Hit Rate (95% Read Discount: 0.05x Read)
+  </text>
+  <text x="48" y="58" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="12" fill="#575B5F">
+    Theoretical curves derived from published multipliers (NOT live API invoice measurements)
+  </text>
+
+  <!-- Plot coordinates: x in [88, 824] (width=736 for 0..100%), y in [96, 368] (height=272 for 0.00x..2.00x; 136px per 1.00x) -->
+  <!-- Grid lines (decorative #D8DCE0) -->
+  <g stroke="#D8DCE0" stroke-width="1">
+    <!-- Horizontal Y grid: 2.00x=96, 1.50x=164, 1.25x=198, 1.00x=232, 0.50x=300, 0.00x=368 -->
+    <line x1="88" y1="96" x2="824" y2="96" />
+    <line x1="88" y1="164" x2="824" y2="164" />
+    <line x1="88" y1="198" x2="824" y2="198" stroke-dasharray="3 4" />
+    <line x1="88" y1="300" x2="824" y2="300" />
+    <!-- Vertical X grid: 0%, 20%, 40%, 60%, 80%, 100% -->
+    <line x1="235.2" y1="96" x2="235.2" y2="368" />
+    <line x1="382.4" y1="96" x2="382.4" y2="368" />
+    <line x1="529.6" y1="96" x2="529.6" y2="368" />
+    <line x1="676.8" y1="96" x2="676.8" y2="368" />
+    <line x1="824" y1="96" x2="824" y2="368" />
+  </g>
+
+  <!-- Loss/Surcharge Highlight Polygons (#B42318 loss-only fill) -->
+  <!-- 1h TTL (2.00x -> 1.00x at 51.28% = x 465.4) -->
+  <polygon points="88,96 465.4,232 88,232" fill="#B42318" fill-opacity="0.09" />
+  <!-- 5m TTL (1.25x -> 1.00x at 20.83% = x 241.3) -->
+  <polygon points="88,198 241.3,232 88,232" fill="#B42318" fill-opacity="0.16" />
+
+  <!-- Axes -->
+  <line x1="88" y1="96" x2="88" y2="368" stroke="#111111" stroke-width="1.5" />
+  <line x1="88" y1="368" x2="824" y2="368" stroke="#111111" stroke-width="1.5" />
+
+  <!-- 1.00x Baseline (No Surcharge) -->
+  <line x1="88" y1="232" x2="824" y2="232" stroke="#575B5F" stroke-width="1.5" stroke-dasharray="6 4" />
+  <text x="820" y="224" text-anchor="end" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#575B5F">
+    1.00x uncached standard input baseline
+  </text>
+
+  <!-- Curve: 1h TTL (2.00x write, 0.05x read): y(0%)=96, y(100%)=361.2 -->
+  <line x1="88" y1="96" x2="824" y2="361.2" stroke="#111111" stroke-width="2.5" stroke-dasharray="7 4" />
+  <!-- Surcharge segment highlight -->
+  <line x1="88" y1="96" x2="465.4" y2="232" stroke="#B42318" stroke-width="2.5" stroke-dasharray="7 4" />
+
+  <!-- Curve: 5m TTL (1.25x write, 0.05x read): y(0%)=198, y(100%)=361.2 -->
+  <line x1="88" y1="198" x2="824" y2="361.2" stroke="#111111" stroke-width="2.5" />
+  <!-- Surcharge segment highlight -->
+  <line x1="88" y1="198" x2="241.3" y2="232" stroke="#B42318" stroke-width="3" />
+
+  <!-- Break-even vertical markers -->
+  <line x1="241.3" y1="232" x2="241.3" y2="368" stroke="#B42318" stroke-width="1" stroke-dasharray="3 3" />
+  <circle cx="241.3" cy="232" r="5" fill="#B42318" stroke="#FFFFFF" stroke-width="1.5" />
+
+  <line x1="465.4" y1="232" x2="465.4" y2="368" stroke="#B42318" stroke-width="1" stroke-dasharray="3 3" />
+  <circle cx="465.4" cy="232" r="5" fill="#B42318" stroke="#FFFFFF" stroke-width="1.5" />
+
+  <!-- Loss Zone Labels -->
+  <text x="100" y="168" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="700" fill="#B42318">
+    LOSS ZONE: &gt;1.00x billed
+  </text>
+  <text x="100" y="182" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#B42318">
+    Disable implicit cache (mode=off)
+  </text>
+
+  <!-- Callouts -->
+  <text x="249" y="256" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" fill="#111111">
+    5m TTL break-even: 20.83% (5/24)
+  </text>
+  <text x="249" y="271" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#575B5F">
+    (90% read discount / 0.10x: 21.74% [5/23])
+  </text>
+
+  <text x="474" y="190" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" font-weight="700" fill="#111111">
+    1h TTL break-even: 51.28% (20/39)
+  </text>
+  <text x="474" y="205" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" fill="#575B5F">
+    (90% read discount / 0.10x: 52.63% [10/19])
+  </text>
+
+  <!-- Savings annotation -->
+  <text x="645" y="348" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" font-weight="600" fill="#111111">
+    SAVINGS ZONE (&lt;1.00x effective rate)
+  </text>
+
+  <!-- Y-axis ticks & labels -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#575B5F" text-anchor="end">
+    <text x="78" y="100">2.00x</text>
+    <text x="78" y="168">1.50x</text>
+    <text x="78" y="202" fill="#B42318" font-weight="700">1.25x</text>
+    <text x="78" y="236" fill="#111111" font-weight="700">1.00x</text>
+    <text x="78" y="304">0.50x</text>
+    <text x="78" y="372">0.00x</text>
+  </g>
+
+  <!-- X-axis ticks & labels -->
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="11" fill="#575B5F" text-anchor="middle">
+    <text x="88" y="388">0%</text>
+    <text x="235.2" y="388">20%</text>
+    <text x="382.4" y="388">40%</text>
+    <text x="529.6" y="388">60%</text>
+    <text x="676.8" y="388">80%</text>
+    <text x="824" y="388">100%</text>
+  </g>
+  <text x="456" y="410" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#111111">
+    Prompt-Cache Hit Rate (h)
+  </text>
+
+  <!-- Y-axis rotated label -->
+  <text x="24" y="232" transform="rotate(-90 24 232)" text-anchor="middle" font-family="ui-sans-serif, system-ui, sans-serif" font-size="12" font-weight="600" fill="#111111">
+    Effective Rate / Input Price
+  </text>
+
+  <!-- Bottom Legend (strictly #FFFFFF, #111111, #575B5F, #D8DCE0, #B42318) -->
+  <rect x="48" y="424" width="784" height="28" fill="#FFFFFF" stroke="#D8DCE0" stroke-width="1" />
+  <line x1="64" y1="438" x2="94" y2="438" stroke="#111111" stroke-width="2.5" />
+  <text x="102" y="442" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#111111">5m TTL (1.25x write)</text>
+
+  <line x1="252" y1="438" x2="282" y2="438" stroke="#111111" stroke-width="2.5" stroke-dasharray="7 4" />
+  <text x="290" y="442" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#111111">1h TTL (2.00x write)</text>
+
+  <rect x="440" y="432" width="16" height="12" fill="#B42318" fill-opacity="0.16" stroke="#B42318" stroke-width="1" />
+  <text x="464" y="442" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#B42318">Surcharge loss zone (&gt;1.00x)</text>
+
+  <circle cx="678" cy="438" r="4" fill="#B42318" />
+  <text x="688" y="442" font-family="ui-sans-serif, system-ui, sans-serif" font-size="11" fill="#575B5F">Theoretical break-even</text>
+</svg>

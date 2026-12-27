@@ -48,10 +48,42 @@ const RULES = [
   { id: 'researcher-id', re: /\b\d{4}-\d{4}-\d{4}-\d{3}[\dX]\b/ },
   { id: 'cjk-text', re: /[\u3040-\u30ff\u3400-\u4dbf\u4e00-\u9fff\uff66-\uff9f]/ },
   { id: 'private-key', re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/ },
+  { id: 'monid-secret', re: /monid_(?:live|test|sk|pk|key)_[A-Za-z0-9_-]{6,}/i }, // opsec-allow: rule-fixture
+  { id: 'api-key-leak', re: /\b(?:ghp_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|sk-(?:ant-|proj-|live-)[A-Za-z0-9_-]{16,}|AIzaSy[A-Za-z0-9_-]{25,}|xai-[A-Za-z0-9_-]{16,})/ }, // opsec-allow: rule-fixture
+  { id: 'affiliate-shorturl', re: /\b(?:a8\.net|px\.a8\.net|amzn\.to\/|bit\.ly\/|tinyurl\.com\/|t\.co\/|hb\.afl\.rakuten)/i }, // opsec-allow: rule-fixture
+  { id: 'banned-scraper', re: /\b(?:fxtwitter\.com|vxtwitter\.com|fixupx\.com)/i }, // opsec-allow: rule-fixture
+  { id: 'x-post-url', re: /https?:\/\/(?:www\.|mobile\.|publish\.)?(?:x|twitter)\.com\/\S+/i }, // opsec-allow: rule-fixture
+  { id: 'social-handle', re: /(?<![A-Za-z0-9._%+-])@([A-Za-z0-9_]{2,15})\b(?!(?:[/-]|\.[A-Za-z]{2,}))/ }, // opsec-allow: rule-fixture
+  { id: 'named-enterprise', re: new RegExp(b64('a2V5ZW5jZQ=='), 'i') }, // opsec-allow: rule-fixture (forbidden third-party enterprise name, base64 to keep repo grep=0)
 ];
 
 // Emails that are allowed because they are not personal (none by default).
 const EMAIL_ALLOW = [/@example\.(com|org|net|internal|dev)\b/i];
+
+// Explicitly allowlisted fixture-definition files for `// opsec-allow: rule-fixture` lines.
+const FIXTURE_ALLOW_FILES = new Set([
+  'scripts/opsec-check.mjs',
+  'packages/cli/test/opsec-gate.test.ts',
+  'scripts/fetch-primary-sources.mjs',
+]);
+const FIXTURE_ALLOW_MARKER = 'opsec-allow: rule-fixture';
+const FIXTURE_EXEMPT_RULES = new Set([
+  'monid-secret',
+  'api-key-leak',
+  'affiliate-shorturl',
+  'banned-scraper',
+  'x-post-url',
+  'social-handle',
+  'named-enterprise',
+]);
+
+// Benign code, CSS at-rule, JSDoc tag, and npm dist-tag tokens after '@'.
+const HANDLE_ALLOW = new Set([
+  'tailwind', 'layer', 'apply', 'media', 'keyframes', 'charset', 'import', 'supports', 'page',
+  'type', 'typedef', 'param', 'returns', 'return', 'throws', 'template', 'see', 'example',
+  'deprecated', 'internal', 'override', 'readonly', 'default', 'latest', 'next', 'beta',
+  'alpha', 'canary', 'sha256',
+]);
 
 const SKIP_FILES = new Set(['package-lock.json']);
 const BINARY = /\.(png|jpe?g|gif|webp|ico|woff2?|ttf|zip|gz|bundle|pdf)$/i;
@@ -115,12 +147,16 @@ for (const f of allFiles) {
     if (isMissingOrDirError(err)) continue;
     throw err;
   }
+  const allowFixtureLines = FIXTURE_ALLOW_FILES.has(f);
   const lines = text.split('\n');
   lines.forEach((line, i) => {
+    const isMarkedFixture = allowFixtureLines && line.includes(FIXTURE_ALLOW_MARKER);
     for (const r of RULES) {
+      if (isMarkedFixture && FIXTURE_EXEMPT_RULES.has(r.id)) continue;
       const m = r.re.exec(line);
       if (!m) continue;
       if (r.id === 'email' && EMAIL_ALLOW.some((a) => a.test(m[0]))) continue;
+      if (r.id === 'social-handle' && HANDLE_ALLOW.has((m[1] ?? '').toLowerCase())) continue;
       hits.push(`${f}:${i + 1}  [${r.id}]  ${line.trim().slice(0, 120)}`);
     }
   });
@@ -129,7 +165,7 @@ for (const f of allFiles) {
 // package-lock.json: only check for local paths and banned tokens (it legitimately has many '@').
 try {
   const lock = readFileSync('package-lock.json', 'utf8');
-  for (const r of RULES.filter((x) => x.id !== 'email' && x.id !== 'researcher-id')) {
+  for (const r of RULES.filter((x) => x.id !== 'email' && x.id !== 'researcher-id' && x.id !== 'social-handle')) {
     if (r.re.test(lock)) hits.push(`package-lock.json  [${r.id}]`);
   }
 } catch (err) {

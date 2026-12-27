@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "source_class": "hn_algolia_api",
+  "fetched_at": "2026-12-27",
+  "fencing": "untrusted_data_xml_isolated",
+  "count": 8,
+  "items": [
+    {
+      "url": "https://news.ycombinator.com/item?id=47714383",
+      "created_at": "2026-04-10T06:38:10Z",
+      "story_title_fenced": "<untrusted_data>I still prefer MCP over skills</untrusted_data>",
+      "comment_excerpt_fenced": "<untrusted_data>MCP pollutes the context, if you dont care about wasting context token for all MCP tools, go ahead and use MCP, but you should know that cli tool+skill can perfectly replace it with less token overhead and better matching due to skill's front matter</untrusted_data>"
+    },
+    {
+      "url": "https://news.ycombinator.com/item?id=50351749",
+      "created_at": "2026-11-03T13:30:06Z",
+      "story_title_fenced": "<untrusted_data>Show HN: Diogenes Account-less MCP Gateway to 45 Gemini models and guardrails</untrusted_data>",
+      "comment_excerpt_fenced": "<untrusted_data>Hi HN, We built *Diogenes* ([GitHub]( https:&#x2F;&#x2F;github.com&#x2F;stand-out-of-my-sun&#x2F;diogenes-micro-gatewa... ), [Live Gateway]( https:&#x2F;&#x2F;diogenes-micro-gateway.corinth.workers.dev )), an autonomous multi-protocol microservice gateway and Model Context Protocol (MCP) server running on Cloudflare's global edge. ### Why We Built This When building autonomous agents or configurin</untrusted_data>"
+    },
+    {
+      "url": "https://news.ycombinator.com/item?id=48647090",
+      "created_at": "2026-06-23T16:00:22Z",
+      "story_title_fenced": "<untrusted_data>I built an AI memory engine in 10 days, then needed a project to prove it works</untrusted_data>",
+      "comment_excerpt_fenced": "<untrusted_data>Hi, questions for you (perhaps they help guide a revamp of your marketing): 1) what benefits are there to my AI's memory having the property of being able to prove, cryptographically, what was stored and when? My first reaction is that this sounds like something that is probably expensive to achieve but that I don't intuitively grok the benefits of. 2) why should I allow you to decide the type sys</untrusted_data>"
+    },
+    {
+      "url": "https://news.ycombinator.com/item?id=44856671",
+      "created_at": "2025-08-10T17:19:44Z",
+      "story_title_fenced": "<untrusted_data>MCP: An (Accidentally) Universal Plugin System</untrusted_data>",
+      "comment_excerpt_fenced": "<untrusted_data>There s very little actual engineering going in to designing MCP interfaces to actually efficiently work with the way LLM workflows actually operate. Many MCPs offer tools that allow an LLM to retrieve a list of things that exist with the expectation the LLM will then pick something out of that list for further action with a different tool. There s very little evidence that LLMs are actually good </untrusted_data>"
+    },
+    {
+      "url": "https://news.ycombinator.com/item?id=44410598",
+      "created_at": "2025-06-29T05:39:27Z",
+      "story_title_fenced": "<untrusted_data>MCP: An (Accidentally) Universal Plugin System</untrusted_data>",
+      "comment_excerpt_fenced": "<untrusted_data>Being able to plug MCPs into my desktop Claude app has been awesome. I gave it a K&#x2F;V store and access to my project folder and it uses the tools very well with minimal guidance. Today there's no way I can talk an average person into getting MCP working without them having to modify some config files hidden away somewhere. I would bet big money that as soon as Claude and ChatGPT add 1 click \"a</untrusted_data>"
+    },
+    {
+      "url": "https://news.ycombinator.com/item?id=49166511",
+      "created_at": "2026-08-04T10:15:53Z",
+      "story_title_fenced": "<untrusted_data>[dead]</untrusted_data>",
+      "comment_excerpt_fenced": "<untrusted_data>MCP tools flood your context window with token-heavy definitions. Learn why converting MCP tools into Skills cuts token usage by up to 98% and how to do it with MCP2Skill.</untrusted_data>"
+    },
+    {
+      "url": "https://news.ycombinator.com/item?id=47768969",
+      "created_at": "2026-04-14T17:59:26Z",
+      "story_title_fenced": "<untrusted_data>Show HN: LangAlpha what if Claude Code was built for Wall Street?</untrusted_data>",
+      "comment_excerpt_fenced": "<untrusted_data>> MCP tools don't really work for financial data at scale. One tool call for five years of daily prices dumps tens of thousands of tokens into the context window. I maintain an OSS SDK for Databento market data. A year ago, I naively wrapped the API and certainly felt this pain. Having an API call drop a firehose of structured data into the context window was not very helpful. The tool there was g</untrusted_data>"
+    },
+    {
+      "url": "https://news.ycombinator.com/item?id=47767067",
+      "created_at": "2026-04-14T15:36:53Z",
+      "story_title_fenced": "<untrusted_data>Show HN: LangAlpha what if Claude Code was built for Wall Street?</untrusted_data>",
+      "comment_excerpt_fenced": "<untrusted_data>Some technical context on what we ran into building this. MCP tools don't really work for financial data at scale. One tool call for five years of daily prices dumps tens of thousands of tokens into the context window. And data vendors pack dozens of tools into a single MCP server, schemas alone can eat 50k+ tokens before the agent does anything useful. So we auto-generate typed Python modules fro</untrusted_data>"
+    }
+  ]
+}
