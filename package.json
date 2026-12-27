@@ -28,6 +28,7 @@
     "check:opsec": "node scripts/opsec-check.mjs",
     "lint:dist": "node scripts/lint-dist.mjs",
     "check:licenses": "node scripts/license-check.mjs",
+    "licenses:generate": "node scripts/license-check.mjs --write",
     "check:pricing": "node scripts/check-pricing-approvals.mjs && vitest run packages/core/test/pricing.test.ts",
     "bench:corpus": "node scripts/bench-corpus.mjs",
     "check:docs": "node scripts/sync-agent-docs.mjs --check",
