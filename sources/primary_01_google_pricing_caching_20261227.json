@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "source_class": "official_pricing_and_caching_docs",
+  "fetched_at": "2026-12-27",
+  "fencing": "untrusted_data_xml_isolated",
+  "records": [
+    {
+      "requested_url": "https://aistudio.google.com/docs/pricing",
+      "final_url": "https://aistudio.google.com/docs/pricing",
+      "http_status": 200,
+      "content_length_bytes": 196075,
+      "raw_sha256": "dc5dcc68b64ab7e32183520db8e51b1849a7e713667947f4a57e7f7b375e4f71",
+      "fetched_at": "2026-12-27",
+      "matched_snippets": [
+        {
+          "keyword": "1.25",
+          "excerpt_fenced": "<untrusted_data>ning:** > > Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x your service tier&#39;s base input rate. In exchange, prompt caching becomes more predictable with a default minimum 5-minute TTL for the 95% read discount (0.05x). You can o</untrusted_data>"
+        },
+        {
+          "keyword": "January 12",
+          "excerpt_fenced": "<untrusted_data>e [Contact Sales](https://cloud.google.com/contact) > **Warning:** > > Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x your service tier&#39;s base input rate. In exchange, prompt caching becomes more predictable with a default minimu</untrusted_data>"
+        },
+        {
+          "keyword": "implicit caching",
+          "excerpt_fenced": "<untrusted_data></tr> <tr> <td> Context caching price </td> <td> Not available </td> <td> $0.20 Implicit caching only (explicit caching is not supported). </td> </tr> <tr> <td> Grounding with Google Search* </td> <td> Not available </td> <td> 5,000 free search requests per mo</untrusted_data>"
+        },
+        {
+          "keyword": "4096",
+          "excerpt_fenced": "<untrusted_data>okens ($0.0504 per image for Standard, $0.0252 for Batch). Output images at 4K (4096x4096px) consume 3,780 tokens ($0.113 per image for Standard, $0.0567 for Batch). Output images at 8K (8192x8192px) consume 11,340 tokens ($0.3402 per image for Standard, $0.17</untrusted_data>"
+        },
+        {
+          "keyword": "95%",
+          "excerpt_fenced": "<untrusted_data>pt caching becomes more predictable with a default minimum 5-minute TTL for the 95% read discount (0.05x). You can opt out of cache writes ahead of time. See [Upcoming Gemini 4 caching and pricing changes](/docs/caching#gemini-4-caching-pricing-changes). ## Ge</untrusted_data>"
+        },
+        {
+          "keyword": "tool",
+          "excerpt_fenced": "<untrusted_data>e model processes is counted and billed, including thinking tokens and internal tool system instructions and function declarations when using grounding. Standard <table> <thead> <tr> <th> Feature </th> <th> Free Tier </th> <th> Paid Tier, per 1M tokens in USD</untrusted_data>"
+        }
+      ]
+    },
+    {
+      "requested_url": "https://aistudio.google.com/docs/caching",
+      "final_url": "https://aistudio.google.com/docs/caching",
+      "http_status": 200,
+      "content_length_bytes": 94169,
+      "raw_sha256": "aeb49e80aec4cacc1e965ce854f0136df7428e3ecbaa9b578f4e9082b0bfa67b",
+      "fetched_at": "2026-12-27",
+      "matched_snippets": [
+        {
+          "keyword": "1.25",
+          "excerpt_fenced": "<untrusted_data>ning:** > > Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x your service tier&#39;s base input rate. In exchange, prompt caching becomes more predictable with a default minimum 5-minute TTL for the 95% read discount (0.05x). You can o</untrusted_data>"
+        },
+        {
+          "keyword": "January 12",
+          "excerpt_fenced": "<untrusted_data>dels and up to 90% less on Gemini 3 and 2.5 models. > **Warning:** > > Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x your service tier&#39;s base input rate. In exchange, prompt caching becomes more predictable with a default minimu</untrusted_data>"
+        },
+        {
+          "keyword": "cache_control",
+          "excerpt_fenced": "<untrusted_data>ll allowing cached-read lookups for prefixes already in the cache. You can add `cache_control` to your requests ahead of time. It takes effect when paid cache writes begin on January 12, 2027. On the Interactions API, `cache_control` is input-only and is not s</untrusted_data>"
+        },
+        {
+          "keyword": "implicit caching",
+          "excerpt_fenced": "<untrusted_data>#gemini-4-caching-pricing-changes). > **Note:** > > All Gemini 4 models support implicit caching only. For explicit caching on older models, see [Explicit caching](/docs/caching?generate-content=true#explicit-caching). To confirm that implicit caching is activ</untrusted_data>"
+        },
+        {
+          "keyword": "4,096",
+          "excerpt_fenced": "<untrusted_data>different questions about the same policy manual, which exceeds Gemini 4&#39;s 4,096-token minimum. The first call populates the cache automatically. The second reuses the shared prefix and reads `usage.total_cached_tokens` to report the cache hit rate: Pytho</untrusted_data>"
+        },
+        {
+          "keyword": "95%",
+          "excerpt_fenced": "<untrusted_data>g prompt prefixes with no setup calls or storage fees. Cached input tokens cost 95% less on Gemini 4 models and up to 90% less on Gemini 3 and 2.5 models. > **Warning:** > > Starting January 12, 2027, cache writes on all Gemini 4 models cost 1.25x your service</untrusted_data>"
+        }
+      ]
+    }
+  ]
+}

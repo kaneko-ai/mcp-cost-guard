@@ -1,0 +1,39 @@
+{
+  "schema_version": 2,
+  "policy": "anonymized_aggregate_only_no_urls_no_handles_no_verbatim_quotes",
+  "brand_scope": "mcp-cost-guard",
+  "aggregated_at": "2026-12-27",
+  "counts": {
+    "total_reviewed": 18,
+    "in_scope_aggregated": 10,
+    "excluded_off_topic": 8,
+    "excluded_promo_noise": 0,
+    "excluded_invalid_or_duplicate": 0
+  },
+  "categories": [
+    {
+      "id": "global_mcp_schema_bloat",
+      "count": 2,
+      "generalized_range": "15-20+ plugins / 30K-40K Turn-1 tokens before user prompt",
+      "summary": "Globally enabled MCP servers load large tool definitions on Turn 1 even for unrelated projects; manual toggling creates friction."
+    },
+    {
+      "id": "rapid_credit_and_payg_depletion",
+      "count": 6,
+      "generalized_range": "$20-$350 equivalent depleted within 5 minutes to 1 day across repeated long-context or cold-cache turns",
+      "summary": "Unbounded agent loops and cold-cache bursts rapidly exhaust fixed credits and pay-as-you-go balances without advance caps."
+    },
+    {
+      "id": "manual_toggle_and_context_reset_friction",
+      "count": 1,
+      "generalized_range": "15%-27% of allowance consumed in single continuity threads; manual plugin removal used as fallback",
+      "summary": "Long-running sessions re-read prior tool/thread context repeatedly, forcing manual restarts and server disabling."
+    },
+    {
+      "id": "january_2027_cache_write_cutover_concern",
+      "count": 1,
+      "generalized_range": "$1,300-$2,500/mo API spend tier preparing for 2027-01-12 1.25x cache-write billing change",
+      "summary": "Heavy API users report caching-regression anxiety ahead of scheduled 2027-01-12 1.25x cache-write billing."
+    }
+  ]
+}

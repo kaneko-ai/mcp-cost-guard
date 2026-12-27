@@ -151,4 +151,23 @@ describe('OPSEC gate detects leaks (self-test)', () => {
     expect(bad.code).toBe(1);
     expect(bad.out).toContain('[banned-token]');
   });
+
+  it.each([
+    ['monid live secret', 'token=monid_live_abcdef123456\n', 'monid-secret'], // opsec-allow: rule-fixture
+    ['api key leak', 'key=ghp_A1b2C3d4E5f6G7h8I9j0K1\n', 'api-key-leak'], // opsec-allow: rule-fixture
+    ['affiliate shorturl', 'buy https://bit.ly/promo123\n', 'affiliate-shorturl'], // opsec-allow: rule-fixture
+    ['banned scraper', 'url https://fxtwitter.com/example_user/status/1\n', 'banned-scraper'], // opsec-allow: rule-fixture
+    ['x post url', 'src https://x.com/example_user/status/123456\n', 'x-post-url'], // opsec-allow: rule-fixture
+    ['social handle', 'author: @example_handle\n', 'social-handle'], // opsec-allow: rule-fixture
+    ['named enterprise', 'method: ' + b64('a2V5ZW5jZQ==') + ' style\n', 'named-enterprise'], // opsec-allow: rule-fixture
+  ])('flags %s', (_name, content, rule) => {
+    const r = run(repoWith({ 'leak.txt': content }));
+    expect(r.code).toBe(1);
+    expect(r.out).toContain(`[${rule}]`);
+  });
+
+  it('allows benign CSS/JSDoc/npm @ tokens', () => {
+    expect(run(repoWith({ 'a.css': '@tailwind base;\n@layer components {}\n' })).code).toBe(0);
+    expect(run(repoWith({ 'b.md': 'install pkg@latest or @types/node\n' })).code).toBe(0);
+  });
 });
