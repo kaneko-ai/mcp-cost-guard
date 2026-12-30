@@ -42,14 +42,16 @@ export interface AuditData {
  * Run the full audit. Pure and deterministic; never throws on user input.
  */
 export function audit(input: string, options: Partial<AuditOptions>, data: AuditData): AuditReport {
-  const costOpts = normalizeCostOptions(options);
+  const rawOptions = options && typeof options === 'object' ? options : {};
+  const costOpts = normalizeCostOptions(rawOptions);
   const compiledPricing = compilePricingTable(data.pricing);
+  const requestedModelKey = typeof rawOptions.modelKey === 'string' && rawOptions.modelKey.length > 0 ? rawOptions.modelKey : undefined;
   const selectedCompiled = compiledPricing.valid
-    ? (options.modelKey && compiledPricing.byKey.get(options.modelKey)) || compiledPricing.byKey.get(data.pricing.models[0].key)
+    ? (requestedModelKey && compiledPricing.byKey.get(requestedModelKey)) || compiledPricing.byKey.get(data.pricing.models[0].key)
     : undefined;
   const selected = selectedCompiled
     ? selectedCompiled.entry
-    : (options.modelKey && findModel(data.pricing, options.modelKey)) || data.pricing.models[0];
+    : (requestedModelKey && findModel(data.pricing, requestedModelKey)) || data.pricing.models[0];
   const modelKey = selected.key;
   const opts: AuditOptions = { ...costOpts, modelKey };
 

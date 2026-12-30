@@ -67,9 +67,10 @@ let cachedUtcDay = -1;
 let cachedUtcDateStr = '';
 const MS_PER_UTC_DAY = 86_400_000;
 
-/** Current UTC calendar date formatted as YYYY-MM-DD. */
+/** Current UTC calendar date formatted as YYYY-MM-DD (returns '' for invalid Date inputs). */
 export function getCurrentUtcIsoDate(now?: Date): string {
   if (now !== undefined) {
+    if (!(now instanceof Date) || Number.isNaN(now.getTime())) return '';
     return now.toISOString().slice(0, 10);
   }
   const day = Math.floor(Date.now() / MS_PER_UTC_DAY);

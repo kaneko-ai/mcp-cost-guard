@@ -182,17 +182,18 @@ export class McpBudgetGuard {
   private spentPicoUsd: bigint = 0n;
 
   constructor(options: McpBudgetGuardOptions) {
-    this.pricingTable = options.pricingTable;
-    this.budgetPicoUsd = safeUsdToPico(options.budgetUsd);
+    const safeOpts = options && typeof options === 'object' ? options : ({} as Partial<McpBudgetGuardOptions>);
+    this.pricingTable = safeOpts.pricingTable as PricingTable;
+    this.budgetPicoUsd = safeUsdToPico(safeOpts.budgetUsd);
     this.maxPayloadBytes =
-      typeof options.maxPayloadBytes === 'number' && Number.isInteger(options.maxPayloadBytes) && options.maxPayloadBytes > 0
-        ? options.maxPayloadBytes
+      typeof safeOpts.maxPayloadBytes === 'number' && Number.isInteger(safeOpts.maxPayloadBytes) && safeOpts.maxPayloadBytes > 0
+        ? safeOpts.maxPayloadBytes
         : DEFAULT_MAX_PAYLOAD_BYTES;
     this.maxBatchSize =
-      typeof options.maxBatchSize === 'number' && Number.isInteger(options.maxBatchSize) && options.maxBatchSize > 0
-        ? options.maxBatchSize
+      typeof safeOpts.maxBatchSize === 'number' && Number.isInteger(safeOpts.maxBatchSize) && safeOpts.maxBatchSize > 0
+        ? safeOpts.maxBatchSize
         : DEFAULT_MAX_BATCH_SIZE;
-    this.effectiveDate = options.effectiveDate;
+    this.effectiveDate = safeOpts.effectiveDate;
   }
 
   get spentPico(): bigint {

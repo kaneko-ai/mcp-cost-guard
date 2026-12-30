@@ -18,10 +18,11 @@ export const LIMITS = {
 };
 
 function clamp(n: number, lo: number, hi: number): number {
-  if (Number.isNaN(n)) return lo;
+  if (typeof n !== 'number' || Number.isNaN(n)) return lo;
   if (n === Number.POSITIVE_INFINITY) return hi;
   if (n === Number.NEGATIVE_INFINITY) return lo;
-  return Math.min(hi, Math.max(lo, n));
+  const clamped = Math.min(hi, Math.max(lo, n));
+  return clamped === 0 ? 0 : clamped;
 }
 
 function decimalToScaledBigInt(n: number, scaleDigits: number, round: 'floor' | 'ceil'): bigint {
@@ -88,12 +89,20 @@ export function picoToUsd(pico: bigint): number {
   return neg ? -val : val;
 }
 
-/** Sanitise user-supplied options: NaN/negative/oversized values are clamped, never thrown. */
+function toNumberOrDefault(value: unknown, fallback: number): number {
+  return typeof value === 'number' ? value : fallback;
+}
+
+/** Sanitise user-supplied options: nullish/non-number/NaN/negative/oversized values are clamped, never thrown. */
 export function normalizeCostOptions(o: Partial<CostOptions>): CostOptions {
+  const safe = o && typeof o === 'object' ? o : {};
+  const reqRaw = toNumberOrDefault(safe.requestsPerDay, DEFAULT_COST_OPTIONS.requestsPerDay);
+  const daysRaw = toNumberOrDefault(safe.daysPerMonth, DEFAULT_COST_OPTIONS.daysPerMonth);
+  const cacheRaw = toNumberOrDefault(safe.cacheHitRate, DEFAULT_COST_OPTIONS.cacheHitRate);
   return {
-    requestsPerDay: clamp(Math.floor(o.requestsPerDay ?? DEFAULT_COST_OPTIONS.requestsPerDay), 0, LIMITS.maxRequestsPerDay),
-    daysPerMonth: clamp(Math.floor(o.daysPerMonth ?? DEFAULT_COST_OPTIONS.daysPerMonth), 0, LIMITS.maxDaysPerMonth),
-    cacheHitRate: clamp(o.cacheHitRate ?? DEFAULT_COST_OPTIONS.cacheHitRate, 0, 1),
+    requestsPerDay: clamp(Math.floor(reqRaw), 0, LIMITS.maxRequestsPerDay),
+    daysPerMonth: clamp(Math.floor(daysRaw), 0, LIMITS.maxDaysPerMonth),
+    cacheHitRate: clamp(cacheRaw, 0, 1),
   };
 }
 
