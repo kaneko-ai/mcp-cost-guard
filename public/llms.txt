@@ -8,7 +8,7 @@ Full agent reference and machine-verifiable JSON contract: AGENT_DOCS.md
 
 - `mcp-cost-guard audit <file|-> [--model <key>] [--requests <n>] [--days <n>] [--cache <0..1>] [--json] [--fail-on high|medium|low] [--max-monthly <usd>] [--no-color]`
 - `mcp-cost-guard models`
-- `mcp-cost-guard docs [list | find <query> | cat <topic>]`
+- `mcp-cost-guard docs [--list | <topic> | find <query> | cat <topic>]`
 - `mcp-cost-guard --help` | `mcp-cost-guard --version`
 - `npm run bench:corpus -- --check` (20-fixture synthetic MCP corpus benchmark, 3-100 tools)
 - `npm run check:npx` (offline `npm pack` + isolated `npx --no-install` 20-fixture dry-run harness)

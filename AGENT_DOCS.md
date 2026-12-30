@@ -24,7 +24,7 @@ Plaintext technical reference co-located with source code (Vercel `vgpu` D6 disc
 ```
 mcp-cost-guard audit <file|-> [options]
 mcp-cost-guard models
-mcp-cost-guard docs [list | find <query> | cat <topic>]
+mcp-cost-guard docs [--list | <topic> | find <query> | cat <topic>]
 mcp-cost-guard <command> --help
 mcp-cost-guard --help | --version
 ```
