@@ -18,10 +18,11 @@ export const LIMITS = {
 };
 
 function clamp(n: number, lo: number, hi: number): number {
-  if (Number.isNaN(n)) return lo;
+  if (typeof n !== 'number' || Number.isNaN(n)) return lo;
   if (n === Number.POSITIVE_INFINITY) return hi;
   if (n === Number.NEGATIVE_INFINITY) return lo;
-  return Math.min(hi, Math.max(lo, n));
+  const clamped = Math.min(hi, Math.max(lo, n));
+  return clamped === 0 ? 0 : clamped;
 }
 
 function decimalToScaledBigInt(n: number, scaleDigits: number, round: 'floor' | 'ceil'): bigint {
@@ -88,12 +89,20 @@ export function picoToUsd(pico: bigint): number {
   return neg ? -val : val;
 }
 
-/** Sanitise user-supplied options: NaN/negative/oversized values are clamped, never thrown. */
+function toNumberOrDefault(value: unknown, fallback: number): number {
+  return typeof value === 'number' ? value : fallback;
+}
+
+/** Sanitise user-supplied options: nullish/non-number/NaN/negative/oversized values are clamped, never thrown. */
 export function normalizeCostOptions(o: Partial<CostOptions>): CostOptions {
+  const safe = o && typeof o === 'object' ? o : {};
+  const reqRaw = toNumberOrDefault(safe.requestsPerDay, DEFAULT_COST_OPTIONS.requestsPerDay);
+  const daysRaw = toNumberOrDefault(safe.daysPerMonth, DEFAULT_COST_OPTIONS.daysPerMonth);
+  const cacheRaw = toNumberOrDefault(safe.cacheHitRate, DEFAULT_COST_OPTIONS.cacheHitRate);
   return {
-    requestsPerDay: clamp(Math.floor(o.requestsPerDay ?? DEFAULT_COST_OPTIONS.requestsPerDay), 0, LIMITS.maxRequestsPerDay),
-    daysPerMonth: clamp(Math.floor(o.daysPerMonth ?? DEFAULT_COST_OPTIONS.daysPerMonth), 0, LIMITS.maxDaysPerMonth),
-    cacheHitRate: clamp(o.cacheHitRate ?? DEFAULT_COST_OPTIONS.cacheHitRate, 0, 1),
+    requestsPerDay: clamp(Math.floor(reqRaw), 0, LIMITS.maxRequestsPerDay),
+    daysPerMonth: clamp(Math.floor(daysRaw), 0, LIMITS.maxDaysPerMonth),
+    cacheHitRate: clamp(cacheRaw, 0, 1),
   };
 }
 
@@ -166,6 +175,11 @@ export function computeMonthlyPicoUsd(
   return divCeil(T * num * BigInt(o.requestsPerDay) * BigInt(o.daysPerMonth), denom);
 }
 
+function safeIntPicoToUsd(p: number): number {
+  const whole = Math.floor(p / 1e12);
+  return whole + (p - whole * 1e12) / 1e12;
+}
+
 /** Internal fast path for audit() when rates are already compiled. */
 export function computeCostCompiled(
   overheadTokens: number,
@@ -177,11 +191,38 @@ export function computeCostCompiled(
   const T = Math.max(0, Math.floor(Number.isFinite(overheadTokens) ? overheadTokens : 0));
   const R = Math.min(T, Math.max(0, Math.floor(Number.isFinite(redundantTokens) ? redundantTokens : 0)));
   const pEff = effectiveInputPrice(pricing, o.cacheHitRate);
-  const { num, denom } = effectiveInputPicoFromCompiled(compiled, o.cacheHitRate);
+  const h = o.cacheHitRate;
+  const req = o.requestsPerDay;
+  const days = o.daysPerMonth;
+  const reqDaysNum = req * days;
+
+  if (h <= 0 || h >= 1) {
+    const rateNum = h <= 0 ? compiled.inPicoNum : compiled.crPicoNum;
+    const maxFactor = Math.max(1, req, reqDaysNum);
+    if (T * rateNum <= Number.MAX_SAFE_INTEGER / maxFactor && T * reqDaysNum <= Number.MAX_SAFE_INTEGER) {
+      const perReqNum = T * rateNum;
+      return {
+        modelKey: pricing.key,
+        model: pricing.model,
+        provider: pricing.provider,
+        overheadTokens: T,
+        effectiveInputPricePer1M: pEff,
+        perRequestUsd: safeIntPicoToUsd(perReqNum),
+        dailyUsd: safeIntPicoToUsd(perReqNum * req),
+        monthlyUsd: safeIntPicoToUsd(perReqNum * reqDaysNum),
+        monthlyRedundantUsd: safeIntPicoToUsd(R * rateNum * reqDaysNum),
+        monthlyTokens: T * reqDaysNum,
+        source_url: pricing.source_url,
+        fetched_at: pricing.fetched_at,
+      };
+    }
+  }
+
+  const { num, denom } = effectiveInputPicoFromCompiled(compiled, h);
   const bigT = BigInt(T);
   const bigR = BigInt(R);
-  const bigReq = BigInt(o.requestsPerDay);
-  const bigDays = BigInt(o.daysPerMonth);
+  const bigReq = BigInt(req);
+  const bigDays = BigInt(days);
   const reqDays = bigReq * bigDays;
 
   let perReqPico: bigint;
@@ -394,21 +435,12 @@ export function computeTokenUsageCost(
   };
 }
 
-/** Fast internal total-only pico-USD evaluator used by McpBudgetGuard (avoids per-channel BigInt allocations). */
-export function computeTokenUsageTotalPico(
+/** Fast internal total-only pico-USD evaluator using an already compiled pricing table. */
+export function computeTokenUsageTotalPicoCompiled(
   usage: TokenUsage,
   modelKey: string,
-  pricingTable: PricingTable,
-  options?: PricingEvalOptions,
+  compiled: ReturnType<typeof compilePricingTable>,
 ): { ok: true; totalPicoUsd: bigint } | { ok: false; reason: TokenUsageErrorReason; detail: string } {
-  if (options !== undefined && (typeof options !== 'object' || options === null || Array.isArray(options))) {
-    return {
-      ok: false,
-      reason: 'corrupted_pricing',
-      detail: 'options must be an object',
-    };
-  }
-  const compiled = compilePricingTable(pricingTable, options?.effectiveDate);
   if (!compiled.valid) {
     const first = compiled.issues[0];
     return {
@@ -441,6 +473,23 @@ export function computeTokenUsageTotalPico(
     ok: true,
     totalPicoUsd: BigInt(tIn) * c.inPico + BigInt(tOut) * c.outPico + BigInt(tCr) * c.crPico + BigInt(tCw) * c.cwPico,
   };
+}
+
+/** Fast internal total-only pico-USD evaluator used by McpBudgetGuard (avoids per-channel BigInt allocations). */
+export function computeTokenUsageTotalPico(
+  usage: TokenUsage,
+  modelKey: string,
+  pricingTable: PricingTable,
+  options?: PricingEvalOptions,
+): { ok: true; totalPicoUsd: bigint } | { ok: false; reason: TokenUsageErrorReason; detail: string } {
+  if (options !== undefined && (typeof options !== 'object' || options === null || Array.isArray(options))) {
+    return {
+      ok: false,
+      reason: 'corrupted_pricing',
+      detail: 'options must be an object',
+    };
+  }
+  return computeTokenUsageTotalPicoCompiled(usage, modelKey, compilePricingTable(pricingTable, options?.effectiveDate));
 }
 
 /** Round half away from zero to `digits` decimals, robust to binary float noise. */

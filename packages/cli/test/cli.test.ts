@@ -156,4 +156,31 @@ describe('cli: docs', () => {
     const rules = getDoc('rules')!.body;
     for (let i = 1; i <= 8; i++) expect(rules).toContain(`MCG00${i}`);
   });
+
+  it('bare docs prints full offline reference including flags, exit codes, 2027-01-12 cutover, and CI snippet', () => {
+    const t = io();
+    expect(main(['docs'], t.x)).toBe(0);
+    const out = t.out();
+    expect(out).toContain('mcp-cost-guard audit <file|->');
+    expect(out).toContain('--max-monthly');
+    expect(out).toContain('Exit Codes');
+    expect(out).toContain('2027-01-12');
+    expect(out).toContain('gemini-helium');
+    expect(out).toContain('GitHub Actions');
+  });
+
+  it('docs --list and docs <topic> work offline and reject unknown topics', () => {
+    const listRes = io();
+    expect(main(['docs', '--list'], listRes.x)).toBe(0);
+    for (const d of DOCS) expect(listRes.out()).toContain(d.id);
+
+    const directPricing = io();
+    expect(main(['docs', 'pricing'], directPricing.x)).toBe(0);
+    expect(directPricing.out()).toContain('2027-01-12');
+    expect(directPricing.out()).toContain('gemini-4-carbon');
+    expect(directPricing.out()).toContain('gemini-4-neon');
+
+    const directBad = io();
+    expect(main(['docs', 'does-not-exist'], directBad.x)).toBe(2);
+  });
 });

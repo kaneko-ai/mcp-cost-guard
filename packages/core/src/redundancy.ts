@@ -16,6 +16,9 @@ export function analyzeRedundancy(
   catalog: ServerCatalog,
 ): RedundancyReport {
   const active = sizes.filter((z) => !z.disabled);
+  if (active.length <= 1) {
+    return { groups: [], redundantTools: 0, redundantTokens: 0 };
+  }
   const groups: RedundancyGroup[] = [];
   const alreadyRemovable = new Set<string>();
 
@@ -36,34 +39,68 @@ export function analyzeRedundancy(
 
   // 1. duplicate packages
   const byProfile = new Map<string, ServerSize[]>();
-  for (const z of active) {
+  for (let i = 0; i < active.length; i++) {
+    const z = active[i];
     if (!z.profileId) continue;
-    const list = byProfile.get(z.profileId) ?? [];
+    let list = byProfile.get(z.profileId);
+    if (!list) {
+      list = [];
+      byProfile.set(z.profileId, list);
+    }
     list.push(z);
-    byProfile.set(z.profileId, list);
   }
-  for (const [id, members] of [...byProfile.entries()].sort(([a], [b]) => a.localeCompare(b))) {
-    if (members.length > 1) buildGroup('duplicate-package', id, members);
+  const dupProfiles: [string, ServerSize[]][] = [];
+  for (const entry of byProfile.entries()) {
+    if (entry[1].length > 1) dupProfiles.push(entry);
+  }
+  if (dupProfiles.length > 1) {
+    dupProfiles.sort(([a], [b]) => a.localeCompare(b));
+  }
+  for (let i = 0; i < dupProfiles.length; i++) {
+    buildGroup('duplicate-package', dupProfiles[i][0], dupProfiles[i][1]);
   }
 
   // 2. category overlap
-  for (const cat of catalog.overlap_categories) {
-    const members = active.filter((z) => z.categories.includes(cat) && !alreadyRemovable.has(z.name));
+  for (let ci = 0; ci < catalog.overlap_categories.length; ci++) {
+    const cat = catalog.overlap_categories[ci];
+    const members: ServerSize[] = [];
+    for (let i = 0; i < active.length; i++) {
+      const z = active[i];
+      if (!alreadyRemovable.has(z.name) && z.categories.includes(cat)) members.push(z);
+    }
     if (members.length > 1) buildGroup('category-overlap', cat, members);
   }
 
   // 3. duplicate tool names (exact tool lists only)
   const owners = new Map<string, string[]>();
-  for (const s of servers) {
-    if (s.disabled || !s.tools || alreadyRemovable.has(s.name)) continue;
-    for (const t of s.tools) {
-      const list = owners.get(t.name) ?? [];
-      if (!list.includes(s.name)) list.push(s.name);
-      owners.set(t.name, list);
-    }
+  let exactServers = 0;
+  for (let i = 0; i < servers.length; i++) {
+    const s = servers[i];
+    if (!s.disabled && s.tools && !alreadyRemovable.has(s.name)) exactServers++;
   }
-  for (const [tool, names] of [...owners.entries()].sort(([a], [b]) => a.localeCompare(b))) {
-    if (names.length > 1) {
+  if (exactServers > 1) {
+    for (let i = 0; i < servers.length; i++) {
+      const s = servers[i];
+      if (s.disabled || !s.tools || alreadyRemovable.has(s.name)) continue;
+      for (let j = 0; j < s.tools.length; j++) {
+        const name = s.tools[j].name;
+        let list = owners.get(name);
+        if (!list) {
+          owners.set(name, [s.name]);
+        } else if (!list.includes(s.name)) {
+          list.push(s.name);
+        }
+      }
+    }
+    const dupTools: [string, string[]][] = [];
+    for (const entry of owners.entries()) {
+      if (entry[1].length > 1) dupTools.push(entry);
+    }
+    if (dupTools.length > 1) {
+      dupTools.sort(([a], [b]) => a.localeCompare(b));
+    }
+    for (let i = 0; i < dupTools.length; i++) {
+      const [tool, names] = dupTools[i];
       groups.push({
         kind: 'duplicate-tool-name',
         key: tool,

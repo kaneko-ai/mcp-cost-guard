@@ -80,6 +80,10 @@ by computeTokenUsageCost / McpBudgetGuard. In steady-state monthly estimates, ca
 surcharges, TTL expiry and minimum cacheable sizes are excluded; true cost at high hit
 rates can sit slightly above the steady-state estimate.
 
+Scheduled 2027-01-12 cutover: Google gemini-4-carbon and gemini-4-neon move from null
+(no write surcharge through 2027-01-11) to 1.25x base input ($5.00/1M and $3.75/1M) on
+2027-01-12T00:00:00Z via scheduled_rates. See: mcp-cost-guard docs pricing.
+
 If a provider page lists no cache price for a model, the full input price is used.`,
   },
   {
@@ -89,6 +93,11 @@ If a provider page lists no cache price for a model, the full input price is use
 Each row records model, provider, unit, input/output/cached/cache_write USD per 1M tokens,
 source_url (credential-free official https URL), fetched_at, as_of (strict calendar-valid
 YYYY-MM-DD), and verification_status ("verified" or "needs_human_verification").
+
+Scheduled cutover (2027-01-12 UTC):
+  gemini-4-carbon  cache_write: null ($4.00/1M fallback) through 2027-01-11 -> $5.00/1M on 2027-01-12 (1.25x input)
+  gemini-4-neon    cache_write: null ($3.00/1M fallback) through 2027-01-11 -> $3.75/1M on 2027-01-12 (1.25x input)
+  gemini-helium    [APPROVAL_PENDING approved=false] quarantined; cached_input and scheduled write stay null ($1.50/1M fallback)
 
 CI and Fail-Closed budget guards reject tables missing any required field, carrying
 calendar-invalid dates (e.g. 2026-02-29), non-finite/negative rates, cached > input,
@@ -161,6 +170,54 @@ In the CLI, --max-monthly denials exit 1; usage and parse errors exit 2.`,
 - In-memory McpBudgetGuard enforces atomicity per Node.js process, not across clusters.`,
   },
 ];
+
+export function renderOfflineDocsOverview(version: string): string {
+  const topicLines = DOCS.map((d) => `  ${d.id.padEnd(12)} ${d.title}`).join('\n');
+  return `mcp-cost-guard ${version} - Offline CLI Reference
+=================================================
+
+All commands run 100% offline with zero runtime dependencies.
+
+Commands
+  mcp-cost-guard audit <file|-> [options]
+  mcp-cost-guard models
+  mcp-cost-guard docs [--list | <topic> | cat <topic> | find <query>]
+  mcp-cost-guard --help | --version
+
+Audit Flags (defaults)
+  --model <key>          pricing row key (default: claude-sonnet-5.6; see "models")
+  --requests <n>         API requests per day carrying tool definitions (default: 200)
+  --days <n>             billing days per month (default: 30)
+  --cache <0..1>         prompt-cache hit rate fraction (default: 0)
+  --json                 emit machine-readable JSON report on stdout
+  --fail-on <severity>   exit 1 if any finding >= high|medium|low
+  --max-monthly <usd>    exit 1 if monthly estimate > budget (Fail-Closed pico-USD)
+  --no-color             disable ANSI escape sequences
+
+Exit Codes
+  0  success (no finding >= --fail-on and within --max-monthly, or help/version/models/docs)
+  1  gate failed (--fail-on triggered or --max-monthly Fail-Closed denial)
+  2  usage error, invalid flag, unknown command/model/topic, unreadable file, or invalid JSON
+
+2027-01-12 Pricing Cutover Rules (UTC YYYY-MM-DD)
+  gemini-4-carbon  cache_write: null ($4.00/1M fallback) <= 2027-01-11 -> $5.00/1M >= 2027-01-12 (1.25x input)
+  gemini-4-neon    cache_write: null ($3.00/1M fallback) <= 2027-01-11 -> $3.75/1M >= 2027-01-12 (1.25x input)
+  gemini-helium    [APPROVAL_PENDING approved=false] quarantined; stays on $1.50/1M conservative fallback
+
+CI Integration Example (GitHub Actions)
+  - name: Audit MCP config
+    run: npx mcp-cost-guard audit .cursor/mcp.json --fail-on high --max-monthly 50
+
+Documentation Topics
+${topicLines}
+
+Usage:
+  mcp-cost-guard docs --list
+  mcp-cost-guard docs <topic>
+  mcp-cost-guard docs cat <topic>
+  mcp-cost-guard docs find <query>
+`;
+}
 
 export function findDocs(query: string): DocTopic[] {
   const q = query.toLowerCase().trim();

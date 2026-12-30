@@ -1,0 +1,71 @@
+=== RED (Before Defensive Patch) ===
+npm notice run mcp-cost-guard@0.1.0 npx
+npm notice run 'vitest' run packages/core/test/fuzz-invariants.test.ts
+
+ RUN  v3.2.7 .
+
+ ❯ packages/core/test/fuzz-invariants.test.ts (5 tests | 2 failed) 942ms
+   ✓ Bombadil defensive fuzzing and boundary invariants (1,280 deterministic cases) > Category 1 (320 cases): corrupted JSON, deep nesting 1..150, control/surrogate chars, and prototype keys  484ms
+   ✓ Bombadil defensive fuzzing and boundary invariants (1,280 deterministic cases) > Category 2a (200 cases): numeric extremes and non-numbers across all 4 token channels 9ms
+   × Bombadil defensive fuzzing and boundary invariants (1,280 deterministic cases) > Category 2b (120 cases): nullish, BigInt, Symbol, string, -0, and non-finite options hardening 9ms
+     → Cannot read properties of null (reading 'requestsPerDay')
+   × Bombadil defensive fuzzing and boundary invariants (1,280 deterministic cases) > Category 3 (320 cases): 2027-01-11/12 UTC cutover, timezone offsets, leap years, and invalid dates 40ms
+     → expected [Function] to not throw an error but 'RangeError: Invalid time value' was thrown
+   ✓ Bombadil defensive fuzzing and boundary invariants (1,280 deterministic cases) > Category 4 (320 cases): unknown, empty, mixed-case, homoglyph models and gemini-helium quarantine  397ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/core/test/fuzz-invariants.test.ts > Bombadil defensive fuzzing and boundary invariants (1,280 deterministic cases) > Category 2b (120 cases): nullish, BigInt, Symbol, string, -0, and non-finite options hardening
+TypeError: Cannot read properties of null (reading 'requestsPerDay')
+ ❯ normalizeCostOptions packages/core/src/cost.ts:94:40
+     92| export function normalizeCostOptions(o: Partial<CostOptions>): CostOpt…
+     93|   return {
+     94|     requestsPerDay: clamp(Math.floor(o.requestsPerDay ?? DEFAULT_COST_…
+       |                                        ^
+     95|     daysPerMonth: clamp(Math.floor(o.daysPerMonth ?? DEFAULT_COST_OPTI…
+     96|     cacheHitRate: clamp(o.cacheHitRate ?? DEFAULT_COST_OPTIONS.cacheHi…
+ ❯ packages/core/test/fuzz-invariants.test.ts:224:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  packages/core/test/fuzz-invariants.test.ts > Bombadil defensive fuzzing and boundary invariants (1,280 deterministic cases) > Category 3 (320 cases): 2027-01-11/12 UTC cutover, timezone offsets, leap years, and invalid dates
+AssertionError: expected [Function] to not throw an error but 'RangeError: Invalid time value' was thrown
+
+- Expected: 
+undefined
+
++ Received: 
+"RangeError: Invalid time value"
+
+ ❯ packages/core/test/fuzz-invariants.test.ts:334:72
+    332|         // Invalid Date instances and leap-day 2028-02-29
+    333|         if (i % 2 === 0) {
+    334|           expect(() => getCurrentUtcIsoDate(new Date(Number.NaN))).not…
+       |                                                                        ^
+    335|           expect(getCurrentUtcIsoDate(new Date(Number.NaN))).toBe('');
+    336|         } else {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+   Start at  05:39:22
+   Duration  1.89s (transform 355ms, setup 0ms, collect 407ms, tests 942ms, environment 0ms, prepare 215ms)
+
+
+=== GREEN (After Defensive Patch) ===
+npm notice run mcp-cost-guard@0.1.0 npx
+npm notice run 'vitest' run packages/core/test/fuzz-invariants.test.ts
+
+ RUN  v3.2.7 .
+
+ ✓ packages/core/test/fuzz-invariants.test.ts (5 tests) 1138ms
+   ✓ Bombadil defensive fuzzing and boundary invariants (1,280 deterministic cases) > Category 1 (320 cases): corrupted JSON, deep nesting 1..150, control/surrogate chars, and prototype keys  494ms
+   ✓ Bombadil defensive fuzzing and boundary invariants (1,280 deterministic cases) > Category 4 (320 cases): unknown, empty, mixed-case, homoglyph models and gemini-helium quarantine  415ms
+
+ Test Files  1 passed (1)
+      Tests  5 passed (5)
+   Start at  05:39:49
+   Duration  2.07s (transform 363ms, setup 0ms, collect 406ms, tests 1.14s, environment 0ms, prepare 184ms)
+

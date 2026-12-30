@@ -343,3 +343,19 @@ test('transparent math panel shows every formula step', async ({ page }) => {
   await expect(page.locator('#formula')).toContainText('T × P_eff / 1,000,000');
   await expect(page.locator('#pricing-table a').first()).toHaveAttribute('href', /^https:\/\//);
 });
+
+test('2027-01-12 cutover delta table and CLI copy button work cleanly', async ({ page }) => {
+  await expect(page.locator('#cutover-table tbody tr')).toHaveCount(3);
+  await expect(page.locator('#cutover-table')).toContainText('gemini-4-carbon');
+  await expect(page.locator('#cutover-table')).toContainText('$5.00');
+  await expect(page.locator('#cutover-table')).toContainText('$3.75');
+  await expect(page.locator('#cutover-table')).toContainText('quarantined');
+
+  await page.locator('#model').selectOption('gemini-4-carbon');
+  await page.locator('#cache').fill('90');
+  await expect(page.locator('#cli-live-cmd')).toContainText('--model gemini-4-carbon');
+  await expect(page.locator('#cli-live-cmd')).toContainText('--cache 0.9');
+
+  await page.locator('#copy-cli-btn').click();
+  await expect(page.locator('#copy-cli-status')).toHaveText('Copied CLI command');
+});

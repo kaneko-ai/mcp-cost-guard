@@ -8,7 +8,7 @@ import {
   type AuditReport,
   type Severity,
 } from '../../core/src/index';
-import { DOCS, findDocs, getDoc } from './docs';
+import { DOCS, findDocs, getDoc, renderOfflineDocsOverview } from './docs';
 
 declare const __VERSION__: string;
 const VERSION = typeof __VERSION__ === 'string' ? __VERSION__ : '0.0.0-dev';
@@ -28,7 +28,7 @@ security risks of an MCP server config. Runs fully offline.
 Usage
   mcp-cost-guard audit <file|-> [options]
   mcp-cost-guard models
-  mcp-cost-guard docs [find <query> | cat <topic>]
+  mcp-cost-guard docs [--list | <topic> | find <query> | cat <topic>]
   mcp-cost-guard <command> --help
   mcp-cost-guard --help | --version
 
@@ -82,10 +82,12 @@ Exit codes: 0 ok | 2 usage error
 See also: mcp-cost-guard docs cat pricing
 `;
 
-const DOCS_HELP = `Usage: mcp-cost-guard docs [list | find <query> | cat <topic>]
+const DOCS_HELP = `Usage: mcp-cost-guard docs [--list | <topic> | find <query> | cat <topic>]
 
 Subcommands:
-  list                   list all built-in offline documentation topics
+  (no args)              print full offline CLI reference (commands, flags, exit codes, 2027-01-12 rules, CI)
+  --list, list           list all built-in offline documentation topics
+  <topic>                print a topic in full (shorthand for "docs cat <topic>")
   find <query>           search topics by keyword
   cat <topic>            print a topic in full
   -h, --help             show this help and exit 0
@@ -234,9 +236,13 @@ function cmdDocs(argv: string[], io: CliIO): number {
     return 0;
   }
   const [sub, ...rest] = argv;
-  if (!sub || sub === 'list') {
+  if (!sub) {
+    io.stdout(renderOfflineDocsOverview(VERSION));
+    return 0;
+  }
+  if (sub === 'list' || sub === '--list') {
     for (const d of DOCS) io.stdout(`${d.id.padEnd(12)} ${d.title}\n`);
-    io.stdout('\nmcp-cost-guard docs cat <topic>   |   mcp-cost-guard docs find <query>\n');
+    io.stdout('\nmcp-cost-guard docs <topic>   |   mcp-cost-guard docs cat <topic>   |   mcp-cost-guard docs find <query>\n');
     return 0;
   }
   if (sub === 'find') {
@@ -256,7 +262,14 @@ function cmdDocs(argv: string[], io: CliIO): number {
     io.stdout(`${d.title}\n${'='.repeat(d.title.length)}\n\n${d.body}\n`);
     return 0;
   }
-  throw new UsageError(`unknown docs subcommand "${sub}" (use find or cat)`);
+  if (rest.length === 0) {
+    const direct = getDoc(sub);
+    if (direct) {
+      io.stdout(`${direct.title}\n${'='.repeat(direct.title.length)}\n\n${direct.body}\n`);
+      return 0;
+    }
+  }
+  throw new UsageError(`unknown docs subcommand "${sub}" (use --list, <topic>, find or cat)`);
 }
 
 function cmdAudit(argv: string[], io: CliIO): number {

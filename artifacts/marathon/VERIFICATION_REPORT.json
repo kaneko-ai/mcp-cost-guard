@@ -1,0 +1,131 @@
+{
+  "schema_version": 1,
+  "branch": "feat/wave5-costguard-nightshift",
+  "base_branch": "feat/wave4-effective-date-license-npx-readme",
+  "all_gates_passed": true,
+  "external_actions": {
+    "auto_merge": "NOT_EXECUTED",
+    "npm_publish": "NOT_EXECUTED",
+    "cloudflare_deploy": "NOT_EXECUTED"
+  },
+  "gates": [
+    {
+      "id": "locked_files_git_diff",
+      "command": "git diff --exit-code package-lock.json THIRD_PARTY_LICENSES.md src/data/model_pricing.json src/data/server_catalog.json LICENSE fixtures/mcp-corpus-20",
+      "exit_code": 0,
+      "duration_ms": 7,
+      "passed": true,
+      "sha256_checked_count": 25,
+      "sha256_mismatches": [],
+      "summary_lines": []
+    },
+    {
+      "id": "ci_full",
+      "command": "CI=true npm run ci",
+      "exit_code": 0,
+      "duration_ms": 148638,
+      "passed": true,
+      "vitest_passed": 408,
+      "playwright_passed": 115,
+      "summary_lines": [
+        "npm notice run mcp-cost-guard@0.1.0 check:npx",
+        "npm notice run node scripts/npx-dry-run.mjs --check",
+        "npm notice run mcp-cost-guard@0.1.0 test:e2e",
+        "npm notice run playwright test",
+        "[WebServer] npm notice run mcp-cost-guard@0.1.0 npx",
+        "[WebServer] npm notice run 'vite' preview --host 127.0.0.1 --port 4173 --strictPort"
+      ]
+    },
+    {
+      "id": "pricing_approvals",
+      "command": "node scripts/check-pricing-approvals.mjs",
+      "exit_code": 0,
+      "duration_ms": 87,
+      "passed": true,
+      "summary_lines": [
+        "pricing approvals check passed: 2 quarantined pending item(s), 2 checklist cross-check(s), 0 leaks."
+      ]
+    },
+    {
+      "id": "license_check",
+      "command": "node scripts/license-check.mjs",
+      "exit_code": 0,
+      "duration_ms": 116,
+      "passed": true,
+      "summary_lines": [
+        "License check passed: 205 unique packages (209 lockfile nodes, 129 installed, diff=0). Direct deps (9) all MIT/Apache-2.0. MIT: 188, Apache-2.0: 8, ISC: 7, BSD-3-Clause: 1, CC-BY-4"
+      ]
+    },
+    {
+      "id": "npx_dry_run",
+      "command": "node scripts/npx-dry-run.mjs --check",
+      "exit_code": 0,
+      "duration_ms": 10544,
+      "passed": true,
+      "details": {
+        "fixture_count": 20,
+        "reproducibility_pct": 100,
+        "core_parity_pct": 100,
+        "digest_sha256": "dfc88e4cf23eb962d9f098fb6b3da9a41404330b2ac6d5c57ac6823af9040a42",
+        "digest_matches_baseline": true
+      },
+      "summary_lines": [
+        "repro=100% parity=100% fixtures=20"
+      ]
+    },
+    {
+      "id": "ascii_oss_check",
+      "command": "node scripts/check-ascii-oss.mjs",
+      "exit_code": 0,
+      "duration_ms": 701,
+      "passed": true,
+      "summary_lines": [
+        "ASCII OSS check passed: 0 hits across 44 files and 7 CLI outputs."
+      ]
+    },
+    {
+      "id": "check_docs",
+      "command": "npm run check:docs",
+      "exit_code": 0,
+      "duration_ms": 435,
+      "passed": true,
+      "summary_lines": [
+        "docs SSOT check passed: AGENT_DOCS.md, llms.txt, public/llms.txt match live runtime (diff=0).",
+        "npm notice run mcp-cost-guard@0.1.0 check:docs",
+        "npm notice run node scripts/sync-agent-docs.mjs --check"
+      ]
+    },
+    {
+      "id": "check_opsec",
+      "command": "npm run check:opsec",
+      "exit_code": 0,
+      "duration_ms": 505,
+      "passed": true,
+      "summary_lines": [
+        "OPSEC check passed: 0 hits across 130 files and git history.",
+        "npm notice run mcp-cost-guard@0.1.0 check:opsec",
+        "npm notice run node scripts/opsec-check.mjs"
+      ]
+    },
+    {
+      "id": "lint_dist",
+      "command": "npm run lint:dist",
+      "exit_code": 0,
+      "duration_ms": 344,
+      "passed": true,
+      "summary_lines": [
+        "lint:dist passed: 0 issues (TOP3 pinned, x-post-1=217/280 (headroom 63), x-post-2=225/280 (headroom 55), 0 copy-paste, 0 OPSEC/brand leaks, jp-bio-data=1/1).",
+        "npm notice run mcp-cost-guard@0.1.0 lint:dist",
+        "npm notice run node scripts/lint-dist.mjs"
+      ]
+    },
+    {
+      "id": "docs_diff_zero",
+      "command": "git diff --exit-code -- AGENT_DOCS.md llms.txt public/llms.txt THIRD_PARTY_LICENSES.md",
+      "exit_code": 0,
+      "duration_ms": 7,
+      "passed": true,
+      "summary_lines": []
+    }
+  ]
+}

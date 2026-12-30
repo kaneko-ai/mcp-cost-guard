@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "branch": "feat/wave5-costguard-nightshift",
+  "base_commit": "ad6decf",
+  "node_version": "v22.23.5",
+  "playwright": {
+    "version": "Version 1.66.1",
+    "chromium_available": true,
+    "webkit_available": true,
+    "ffmpeg_available": true,
+    "browser_bundles": [
+      "chromium-1255",
+      "chromium_headless_shell-1255",
+      "ffmpeg-1013",
+      "webkit-2388"
+    ]
+  },
+  "core_corpus20_pass": {
+    "samples_ms": [
+      92.408,
+      92.188,
+      88.893,
+      87.269,
+      86.289,
+      83.066,
+      83.371,
+      86.694,
+      84.057,
+      87.067
+    ],
+    "p50_ms": 86.881,
+    "p95_ms": 92.309,
+    "min_ms": 83.066,
+    "max_ms": 92.408,
+    "peak_rss_mb": 80.031,
+    "digest_sha256": "d171faefe9b66d5b85ac69665f3558cb1658f5aaf0c7c2abb6db139022355e02"
+  },
+  "core_corpus20_single_raw": {
+    "samples_ms": [
+      85.094,
+      86.015,
+      85.703,
+      104.973,
+      102.327,
+      98.221,
+      96.764,
+      91.75,
+      89.51,
+      82.716
+    ],
+    "p50_ms": 90.63,
+    "p95_ms": 103.783,
+    "min_ms": 82.716,
+    "max_ms": 104.973
+  },
+  "json_parse_2x_floor": {
+    "samples_ms": [
+      10.115,
+      10.434,
+      10.804,
+      10.768,
+      10.298,
+      10.179,
+      10.282,
+      10.43,
+      10.073,
+      10.964
+    ],
+    "p50_ms": 10.364,
+    "p95_ms": 10.892,
+    "min_ms": 10.073,
+    "max_ms": 10.964
+  },
+  "stage_breakdown_ms_per_pass": {
+    "parse": 34.342,
+    "size": 2.767,
+    "redundancy": 0.562,
+    "security": 5.643,
+    "cost": 1.811
+  },
+  "cli_bench_corpus_check": {
+    "samples_ms": [
+      517.636,
+      533.266,
+      507.246,
+      525.213,
+      457.658,
+      520.231,
+      509.927,
+      477.733,
+      507.11,
+      508.158
+    ],
+    "p50_ms": 509.042,
+    "p95_ms": 529.642,
+    "min_ms": 457.658,
+    "max_ms": 533.266,
+    "peak_rss_mb": 81.594,
+    "digest_sha256": "d1c856e8176ce8888935487861350d42ad39640b169b42d4ed71cf0fb8254689"
+  },
+  "bench_hotpath_10k": {
+    "median_ms": 162.256,
+    "min_ms": 150.112,
+    "max_ms": 213.484,
+    "ops_per_sec": 61631,
+    "stage_medians_ms": {
+      "jsonrpc_intercept": 47.007,
+      "cost_and_format": 12.961,
+      "audit_and_budget": 103.142
+    },
+    "json_parse_floor_median_ms": 21.196,
+    "output_digest_sha256": "a610abe3717e18a19ba0c68c00c20d359f9750c6e34b21e8bcf9e0f72eed2da5"
+  },
+  "npx_dry_run_digest_sha256": "dfc88e4cf23eb962d9f098fb6b3da9a41404330b2ac6d5c57ac6823af9040a42"
+}

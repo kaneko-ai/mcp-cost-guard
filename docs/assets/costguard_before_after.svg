@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+  <rect x="0" y="0" width="1200" height="630" fill="#FFFFFF" />
+
+  <text x="64" y="64" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="26" font-weight="700" letter-spacing="-0.4" fill="#111111">MCP Cost Guard: Measured Schema Tax &amp; Engine Speedup</text>
+  <text x="64" y="90" font-family="ui-monospace, SFMono-Regular, monospace" font-size="13" fill="#575B5F">Node.js v22.23.5 | 20-fixture corpus (3-100 tools) | 100% reproducible, 0-diff parity | MIT offline CLI</text>
+  <line x1="64" y1="108" x2="1136" y2="108" stroke="#111111" stroke-width="1" />
+
+  <text x="64" y="146" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="600" letter-spacing="0.8" fill="#575B5F">A. MONTHLY TOOL-SCHEMA COST (200 REQ/DAY, 30D)</text>
+  <text x="64" y="178" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="13" fill="#111111">3-tool minimal (536 tok/req)</text>
+  <rect x="64" y="186" width="360" height="18" fill="#FFFFFF" />
+  <rect x="64" y="186" width="9" height="18" fill="#111111" />
+  <text x="438" y="200" font-family="ui-monospace, SFMono-Regular, monospace" font-size="13" font-weight="600" fill="#111111">$6.43/mo</text>
+  <text x="64" y="234" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="13" fill="#111111">12-tool IDE (2,230 tok/req)</text>
+  <rect x="64" y="242" width="360" height="18" fill="#FFFFFF" />
+  <rect x="64" y="242" width="37" height="18" fill="#111111" />
+  <text x="438" y="256" font-family="ui-monospace, SFMono-Regular, monospace" font-size="13" font-weight="600" fill="#111111">$26.76/mo</text>
+  <text x="64" y="290" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="13" fill="#111111">40-tool bloated, 90% cache</text>
+  <rect x="64" y="298" width="360" height="18" fill="#FFFFFF" />
+  <rect x="64" y="298" width="50" height="18" fill="#575B5F" />
+  <text x="438" y="312" font-family="ui-monospace, SFMono-Regular, monospace" font-size="13" font-weight="600" fill="#111111">$35.98/mo</text>
+  <text x="64" y="346" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="13" fill="#111111">40-tool bloated, uncached</text>
+  <rect x="64" y="354" width="360" height="18" fill="#FFFFFF" />
+  <rect x="64" y="354" width="344" height="18" fill="#B42318" />
+  <text x="438" y="368" font-family="ui-monospace, SFMono-Regular, monospace" font-size="13" font-weight="600" fill="#B42318">$248.15/mo</text>
+
+  <line x1="64" y1="414" x2="552" y2="414" stroke="#D8DCE0" stroke-width="1" />
+  <text x="64" y="446" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="600" letter-spacing="0.8" fill="#575B5F">2027-01-12 GOOGLE CACHE-WRITE CUTOVER (1.25X INPUT)</text>
+  <text x="64" y="476" font-family="ui-monospace, SFMono-Regular, monospace" font-size="13" fill="#111111">gemini-4-carbon  $4.00 -&gt; $5.00 / 1M</text>
+  <text x="410" y="476" font-family="ui-monospace, SFMono-Regular, monospace" font-size="13" font-weight="600" fill="#B42318">+25.0%</text>
+  <text x="64" y="502" font-family="ui-monospace, SFMono-Regular, monospace" font-size="13" fill="#111111">gemini-4-neon    $3.00 -&gt; $3.75 / 1M</text>
+  <text x="410" y="502" font-family="ui-monospace, SFMono-Regular, monospace" font-size="13" font-weight="600" fill="#B42318">+25.0%</text>
+  <text x="64" y="528" font-family="ui-monospace, SFMono-Regular, monospace" font-size="13" fill="#575B5F">gemini-helium    $1.50 -&gt; $1.50 / 1M</text>
+  <text x="410" y="528" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" fill="#575B5F">quarantined</text>
+
+  <line x1="600" y1="128" x2="600" y2="548" stroke="#D8DCE0" stroke-width="1" />
+
+  <text x="640" y="146" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="600" letter-spacing="0.8" fill="#575B5F">B. TRACK 1 CORE BENCHMARK (BEFORE VS AFTER)</text>
+  <text x="640" y="178" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="13" fill="#111111">20-corpus dual-cache pass (p50)</text>
+  <text x="1014" y="178" font-family="ui-monospace, SFMono-Regular, monospace" font-size="13" font-weight="600" fill="#B42318">2.91x faster</text>
+  <rect x="640" y="188" width="313" height="15" fill="#575B5F" />
+  <text x="963" y="200" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" fill="#575B5F">Before 86.88 ms</text>
+  <rect x="640" y="210" width="108" height="15" fill="#111111" />
+  <text x="758" y="222" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="600" fill="#111111">After 29.90 ms</text>
+  <text x="640" y="274" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="13" fill="#111111">20-corpus single raw pass (p50)</text>
+  <text x="1014" y="274" font-family="ui-monospace, SFMono-Regular, monospace" font-size="13" font-weight="600" fill="#B42318">3.24x faster</text>
+  <rect x="640" y="284" width="326" height="15" fill="#575B5F" />
+  <text x="976" y="296" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" fill="#575B5F">Before 90.63 ms</text>
+  <rect x="640" y="306" width="101" height="15" fill="#111111" />
+  <text x="751" y="318" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="600" fill="#111111">After 27.95 ms</text>
+  <text x="640" y="370" font-family="ui-sans-serif, -apple-system, sans-serif" font-size="13" fill="#111111">Parser stage per pass (mean)</text>
+  <text x="1014" y="370" font-family="ui-monospace, SFMono-Regular, monospace" font-size="13" font-weight="600" fill="#B42318">4.40x faster</text>
+  <rect x="640" y="380" width="124" height="15" fill="#575B5F" />
+  <text x="774" y="392" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" fill="#575B5F">Before 34.34 ms</text>
+  <rect x="640" y="402" width="28" height="15" fill="#111111" />
+  <text x="678" y="414" font-family="ui-monospace, SFMono-Regular, monospace" font-size="12" font-weight="600" fill="#111111">After 7.81 ms</text>
+
+  <line x1="640" y1="454" x2="1136" y2="454" stroke="#D8DCE0" stroke-width="1" />
+  <text x="640" y="486" font-family="ui-monospace, SFMono-Regular, monospace" font-size="13" fill="#111111">Peak RSS (20-corpus): 80.03 MB -&gt; 69.36 MB</text>
+  <text x="640" y="512" font-family="ui-monospace, SFMono-Regular, monospace" font-size="13" fill="#575B5F">CLI subprocess p50:   509.04 ms -&gt; 329.77 ms (1.54x)</text>
+  <text x="640" y="538" font-family="ui-monospace, SFMono-Regular, monospace" font-size="13" fill="#575B5F">10k hotpath median:   162.26 ms -&gt; 144.28 ms (1.12x)</text>
+
+  <line x1="64" y1="568" x2="1136" y2="568" stroke="#D8DCE0" stroke-width="1" />
+  <text x="64" y="596" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" fill="#575B5F">Sources: examples/*.json (claude-sonnet-5.6, $2/1M in, $0.10/1M cached) &amp; artifacts/marathon/bench_before_after.csv</text>
+  <text x="1136" y="596" text-anchor="end" font-family="ui-monospace, SFMono-Regular, monospace" font-size="11" fill="#575B5F">digest d171faef | parity 100%</text>
+</svg>

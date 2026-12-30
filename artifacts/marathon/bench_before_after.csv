@@ -1,0 +1,19 @@
+benchmark,metric,before,after,speedup_x,parity_digest_match,notes
+core_corpus20_pass,p50_ms,86.881,29.900,2.91,true,10 iters x 25 passes in-process; digest d171faef
+core_corpus20_pass,p95_ms,92.309,31.238,2.96,true,10 iters x 25 passes in-process; digest d171faef
+core_corpus20_pass,min_ms,83.066,28.798,2.88,true,10 iters x 25 passes in-process; digest d171faef
+core_corpus20_pass,peak_rss_mb,80.031,69.359,1.15,true,Lower RSS via zero-alloc schema fast path
+core_corpus20_single_raw,p50_ms,90.630,27.947,3.24,true,10 single-pass raw timings
+core_stage_parse,ms_per_pass,34.342,7.810,4.40,true,JSON.parse-first + schemaNeedsSanitize
+core_stage_redundancy,ms_per_pass,0.562,0.080,7.03,true,Fast return for <=1 server + pre-filter before localeCompare
+core_stage_security,ms_per_pass,5.643,6.479,0.87,true,Isolated loop lacks shared audit WeakMap; end-to-end improved
+core_stage_size,ms_per_pass,2.767,3.132,0.88,true,Isolated loop lacks shared audit WeakMap; end-to-end improved
+core_stage_cost,ms_per_pass,1.811,1.694,1.07,true,UTC day cache + safe-integer pico-USD fast path
+json_parse_2x_floor,p50_ms,10.364,9.781,1.06,true,Physical V8 JSON.parse floor for 20 files x 2 calls
+cli_bench_corpus_check,p50_ms,509.042,329.770,1.54,true,10 subprocess runs incl. esbuild+Node startup; digest d1c856e8
+cli_bench_corpus_check,peak_rss_mb,81.594,70.906,1.15,true,Subprocess max RSS via /usr/bin/time
+bench_hotpath_10k,median_ms,162.256,144.281,1.12,true,10000-req N=5 median; digest a610abe3
+bench_hotpath_10k,jsonrpc_intercept_ms,47.007,34.377,1.37,true,JSON.parse-first + single compile per batch
+bench_hotpath_10k,cost_and_format_ms,12.961,8.995,1.44,true,Safe-integer pico-USD + cached UTC day
+bench_hotpath_10k,audit_and_budget_ms,103.142,99.110,1.04,true,1000 config audits + budget checks
+npx_dry_run_20,repro_and_parity_pct,100,100,1.00,true,20/20 fixtures; digest dfc88e4c

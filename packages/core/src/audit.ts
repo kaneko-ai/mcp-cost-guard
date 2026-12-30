@@ -42,19 +42,33 @@ export interface AuditData {
  * Run the full audit. Pure and deterministic; never throws on user input.
  */
 export function audit(input: string, options: Partial<AuditOptions>, data: AuditData): AuditReport {
-  const costOpts = normalizeCostOptions(options);
+  const rawOptions = options && typeof options === 'object' ? options : {};
+  const costOpts = normalizeCostOptions(rawOptions);
   const compiledPricing = compilePricingTable(data.pricing);
+  const requestedModelKey = typeof rawOptions.modelKey === 'string' && rawOptions.modelKey.length > 0 ? rawOptions.modelKey : undefined;
   const selectedCompiled = compiledPricing.valid
-    ? (options.modelKey && compiledPricing.byKey.get(options.modelKey)) || compiledPricing.byKey.get(data.pricing.models[0].key)
+    ? (requestedModelKey && compiledPricing.byKey.get(requestedModelKey)) || compiledPricing.byKey.get(data.pricing.models[0].key)
     : undefined;
   const selected = selectedCompiled
     ? selectedCompiled.entry
-    : (options.modelKey && findModel(data.pricing, options.modelKey)) || data.pricing.models[0];
+    : (requestedModelKey && findModel(data.pricing, requestedModelKey)) || data.pricing.models[0];
   const modelKey = selected.key;
   const opts: AuditOptions = { ...costOpts, modelKey };
 
   const parse = parseConfig(input);
-  const sizes = parse.servers.map((s) => sizeServer(s, data.catalog));
+  let hasExactTools = false;
+  for (let i = 0; i < parse.servers.length; i++) {
+    const t = parse.servers[i].tools;
+    if (t && t.length > 0) {
+      hasExactTools = true;
+      break;
+    }
+  }
+  const schemaCache = hasExactTools ? new WeakMap<object, string>() : undefined;
+  const sizes = new Array(parse.servers.length);
+  for (let i = 0; i < parse.servers.length; i++) {
+    sizes[i] = sizeServer(parse.servers[i], data.catalog, schemaCache);
+  }
   const active = sizes.filter((z) => !z.disabled);
   let schemaTokens = 0;
   let tools = 0;
@@ -63,7 +77,7 @@ export function audit(input: string, options: Partial<AuditOptions>, data: Audit
     tools += active[i].tools;
   }
   const redundancy = analyzeRedundancy(parse.servers, sizes, data.catalog);
-  const findings = sortFindings(scanAll(parse.servers, sizes));
+  const findings = sortFindings(scanAll(parse.servers, sizes, schemaCache));
 
   const models = data.pricing.models;
   const costByModel: CostBreakdown[] = new Array(models.length);
