@@ -42,7 +42,7 @@ export function matchProfile(s: ServerEntry, catalog: ServerCatalog): CatalogPro
   return null;
 }
 
-export function sizeServer(s: ServerEntry, catalog: ServerCatalog): ServerSize {
+export function sizeServer(s: ServerEntry, catalog: ServerCatalog, schemaCache?: WeakMap<object, string>): ServerSize {
   const profile = matchProfile(s, catalog);
   const base = {
     name: s.name,
@@ -52,7 +52,7 @@ export function sizeServer(s: ServerEntry, catalog: ServerCatalog): ServerSize {
     disabled: s.disabled,
   };
   if (s.tools && s.tools.length > 0) {
-    return { ...base, basis: 'exact-tools', tools: s.tools.length, tokens: estimateToolsTokens(s.tools) };
+    return { ...base, basis: 'exact-tools', tools: s.tools.length, tokens: estimateToolsTokens(s.tools, schemaCache) };
   }
   if (profile) {
     return {

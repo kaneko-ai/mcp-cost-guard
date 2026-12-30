@@ -63,9 +63,21 @@ function multiplyRateExact(baseRate: number, multiplier: number): number {
   return Number(formatScaledBigInt(a.digits * b.digits, a.exp10 + b.exp10));
 }
 
+let cachedUtcDay = -1;
+let cachedUtcDateStr = '';
+const MS_PER_UTC_DAY = 86_400_000;
+
 /** Current UTC calendar date formatted as YYYY-MM-DD. */
-export function getCurrentUtcIsoDate(now: Date = new Date()): string {
-  return now.toISOString().slice(0, 10);
+export function getCurrentUtcIsoDate(now?: Date): string {
+  if (now !== undefined) {
+    return now.toISOString().slice(0, 10);
+  }
+  const day = Math.floor(Date.now() / MS_PER_UTC_DAY);
+  if (day !== cachedUtcDay) {
+    cachedUtcDay = day;
+    cachedUtcDateStr = new Date(day * MS_PER_UTC_DAY).toISOString().slice(0, 10);
+  }
+  return cachedUtcDateStr;
 }
 
 /** Strict calendar-valid YYYY-MM-DD check (rejects 2026-02-29, 2026-02-31, 2026-13-45). */

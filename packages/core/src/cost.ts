@@ -166,6 +166,11 @@ export function computeMonthlyPicoUsd(
   return divCeil(T * num * BigInt(o.requestsPerDay) * BigInt(o.daysPerMonth), denom);
 }
 
+function safeIntPicoToUsd(p: number): number {
+  const whole = Math.floor(p / 1e12);
+  return whole + (p - whole * 1e12) / 1e12;
+}
+
 /** Internal fast path for audit() when rates are already compiled. */
 export function computeCostCompiled(
   overheadTokens: number,
@@ -177,11 +182,38 @@ export function computeCostCompiled(
   const T = Math.max(0, Math.floor(Number.isFinite(overheadTokens) ? overheadTokens : 0));
   const R = Math.min(T, Math.max(0, Math.floor(Number.isFinite(redundantTokens) ? redundantTokens : 0)));
   const pEff = effectiveInputPrice(pricing, o.cacheHitRate);
-  const { num, denom } = effectiveInputPicoFromCompiled(compiled, o.cacheHitRate);
+  const h = o.cacheHitRate;
+  const req = o.requestsPerDay;
+  const days = o.daysPerMonth;
+  const reqDaysNum = req * days;
+
+  if (h <= 0 || h >= 1) {
+    const rateNum = h <= 0 ? compiled.inPicoNum : compiled.crPicoNum;
+    const maxFactor = Math.max(1, req, reqDaysNum);
+    if (T * rateNum <= Number.MAX_SAFE_INTEGER / maxFactor && T * reqDaysNum <= Number.MAX_SAFE_INTEGER) {
+      const perReqNum = T * rateNum;
+      return {
+        modelKey: pricing.key,
+        model: pricing.model,
+        provider: pricing.provider,
+        overheadTokens: T,
+        effectiveInputPricePer1M: pEff,
+        perRequestUsd: safeIntPicoToUsd(perReqNum),
+        dailyUsd: safeIntPicoToUsd(perReqNum * req),
+        monthlyUsd: safeIntPicoToUsd(perReqNum * reqDaysNum),
+        monthlyRedundantUsd: safeIntPicoToUsd(R * rateNum * reqDaysNum),
+        monthlyTokens: T * reqDaysNum,
+        source_url: pricing.source_url,
+        fetched_at: pricing.fetched_at,
+      };
+    }
+  }
+
+  const { num, denom } = effectiveInputPicoFromCompiled(compiled, h);
   const bigT = BigInt(T);
   const bigR = BigInt(R);
-  const bigReq = BigInt(o.requestsPerDay);
-  const bigDays = BigInt(o.daysPerMonth);
+  const bigReq = BigInt(req);
+  const bigDays = BigInt(days);
   const reqDays = bigReq * bigDays;
 
   let perReqPico: bigint;
@@ -394,21 +426,12 @@ export function computeTokenUsageCost(
   };
 }
 
-/** Fast internal total-only pico-USD evaluator used by McpBudgetGuard (avoids per-channel BigInt allocations). */
-export function computeTokenUsageTotalPico(
+/** Fast internal total-only pico-USD evaluator using an already compiled pricing table. */
+export function computeTokenUsageTotalPicoCompiled(
   usage: TokenUsage,
   modelKey: string,
-  pricingTable: PricingTable,
-  options?: PricingEvalOptions,
+  compiled: ReturnType<typeof compilePricingTable>,
 ): { ok: true; totalPicoUsd: bigint } | { ok: false; reason: TokenUsageErrorReason; detail: string } {
-  if (options !== undefined && (typeof options !== 'object' || options === null || Array.isArray(options))) {
-    return {
-      ok: false,
-      reason: 'corrupted_pricing',
-      detail: 'options must be an object',
-    };
-  }
-  const compiled = compilePricingTable(pricingTable, options?.effectiveDate);
   if (!compiled.valid) {
     const first = compiled.issues[0];
     return {
@@ -441,6 +464,23 @@ export function computeTokenUsageTotalPico(
     ok: true,
     totalPicoUsd: BigInt(tIn) * c.inPico + BigInt(tOut) * c.outPico + BigInt(tCr) * c.crPico + BigInt(tCw) * c.cwPico,
   };
+}
+
+/** Fast internal total-only pico-USD evaluator used by McpBudgetGuard (avoids per-channel BigInt allocations). */
+export function computeTokenUsageTotalPico(
+  usage: TokenUsage,
+  modelKey: string,
+  pricingTable: PricingTable,
+  options?: PricingEvalOptions,
+): { ok: true; totalPicoUsd: bigint } | { ok: false; reason: TokenUsageErrorReason; detail: string } {
+  if (options !== undefined && (typeof options !== 'object' || options === null || Array.isArray(options))) {
+    return {
+      ok: false,
+      reason: 'corrupted_pricing',
+      detail: 'options must be an object',
+    };
+  }
+  return computeTokenUsageTotalPicoCompiled(usage, modelKey, compilePricingTable(pricingTable, options?.effectiveDate));
 }
 
 /** Round half away from zero to `digits` decimals, robust to binary float noise. */

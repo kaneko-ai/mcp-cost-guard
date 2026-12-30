@@ -1,3 +1,4 @@
+import { getCachedSchemaJson } from './tokens';
 import type { Finding, ServerEntry, ServerSize } from './types';
 
 /**
@@ -186,13 +187,30 @@ function findKnownSecret(value: string): string | null {
 // ---------------------------------------------------------------- unicode
 
 // Zero-width, bidi-control, invisible separators, word joiners, BOM, and Unicode TAG characters.
-const NON_ASCII_RE = /[^\x20-\x7E\t\r\n]/;
 const HIDDEN_RE = /[\u00AD\u061C\u180E\u200B-\u200F\u202A-\u202E\u2060-\u2064\u2066-\u206F\uFE00-\uFE0E\uFEFF]|[\u{E0000}-\u{E007F}\u{E0100}-\u{E01EF}]/u;
 const HIDDEN_RE_G = new RegExp(HIDDEN_RE.source, 'gu');
 const EMPTY_CODES: string[] = [];
 
+function hasNonPrintableAscii(s: string): boolean {
+  const n = s.length;
+  for (let i = 0; i < n; i++) {
+    const ch = s.charCodeAt(i);
+    if (ch > 0x7e || (ch < 0x20 && ch !== 9 && ch !== 10 && ch !== 13)) return true;
+  }
+  return false;
+}
+
+function hasNonExecAscii(s: string): boolean {
+  const n = s.length;
+  for (let i = 0; i < n; i++) {
+    const ch = s.charCodeAt(i);
+    if (ch < 0x20 || ch > 0x7e) return true;
+  }
+  return false;
+}
+
 export function hiddenCharCodes(s: string): string[] {
-  if (!NON_ASCII_RE.test(s) || !HIDDEN_RE.test(s)) return EMPTY_CODES;
+  if (!hasNonPrintableAscii(s) || !HIDDEN_RE.test(s)) return EMPTY_CODES;
   const out = new Set<string>();
   for (const m of s.matchAll(HIDDEN_RE_G)) {
     out.add(`U+${(m[0].codePointAt(0) ?? 0).toString(16).toUpperCase().padStart(4, '0')}`);
@@ -271,23 +289,7 @@ export function fsBreadth(raw: string): 'root' | 'home' | 'system' | null {
 
 // ---------------------------------------------------------------- main
 
-function strings(s: ServerEntry): { where: string; value: string }[] {
-  const out: { where: string; value: string }[] = [];
-  out.push({ where: 'server name', value: s.name });
-  if (s.command) out.push({ where: 'command', value: s.command });
-  s.args.forEach((a, i) => out.push({ where: `args[${i}]`, value: a }));
-  if (s.url) out.push({ where: 'url', value: s.url });
-  for (const [k, v] of Object.entries(s.env)) out.push({ where: `env.${k}`, value: v });
-  for (const [k, v] of Object.entries(s.headers)) out.push({ where: `headers.${k}`, value: v });
-  for (const t of s.tools ?? []) {
-    out.push({ where: `tool ${t.name} name`, value: t.name });
-    if (t.description) out.push({ where: `tool ${t.name} description`, value: t.description });
-    if (t.inputSchema !== undefined) out.push({ where: `tool ${t.name} schema`, value: JSON.stringify(t.inputSchema) });
-  }
-  return out;
-}
-
-export function scanServer(s: ServerEntry): Finding[] {
+function scanServerCached(s: ServerEntry, schemaCache?: WeakMap<object, string>): Finding[] {
   const f: Finding[] = [];
   const cmd = baseCommand(s.command);
 
@@ -435,14 +437,14 @@ export function scanServer(s: ServerEntry): Finding[] {
   });
 
   // MCG004 hidden characters / MCG005 injection phrases --------------------
-  for (const { where, value } of strings(s)) {
+  const scanField = (value: string, isExec: boolean, whereFn: () => string) => {
     const codes = hiddenCharCodes(value);
     if (codes.length) {
       f.push({
         ruleId: RULES.HIDDEN_CHARS,
         severity: 'high',
         server: s.name,
-        title: `Invisible Unicode in ${where}`,
+        title: `Invisible Unicode in ${whereFn()}`,
         detail: `Found ${codes.join(', ')}. Zero-width, bidi-override and TAG characters can hide instructions from humans while the model still reads them.`,
         evidence: codes.join(' '),
         fix: 'Remove the characters; if they came from a third-party server, stop using it until explained.',
@@ -454,23 +456,44 @@ export function scanServer(s: ServerEntry): Finding[] {
         ruleId: RULES.INJECTION_PHRASE,
         severity: 'high',
         server: s.name,
-        title: `Instruction-injection phrase in ${where}`,
+        title: `Instruction-injection phrase in ${whereFn()}`,
         detail: 'Tool metadata is inserted verbatim into the model context. Phrases that address the model directly are a known tool-poisoning pattern.',
         evidence: inj.slice(0, 80),
         fix: 'Review the server source; remove or replace it.',
       });
     }
     // Non-ASCII in executable positions (homoglyph risk)
-    if ((where === 'command' || where.startsWith('args[')) && /[^\x20-\x7E]/.test(value) && !codes.length) {
+    if (isExec && !codes.length && hasNonExecAscii(value)) {
       f.push({
         ruleId: RULES.HIDDEN_CHARS,
         severity: 'medium',
         server: s.name,
-        title: `Non-ASCII characters in ${where}`,
+        title: `Non-ASCII characters in ${whereFn()}`,
         detail: 'Look-alike characters in a command or package name can point to a different (typo-squatted) package.',
         evidence: value.slice(0, 80),
         fix: 'Retype the command using plain ASCII and verify the package name.',
       });
+    }
+  };
+  scanField(s.name, false, () => 'server name');
+  if (s.command) scanField(s.command, true, () => 'command');
+  for (let i = 0; i < s.args.length; i++) scanField(s.args[i], true, () => `args[${i}]`);
+  if (s.url) scanField(s.url, false, () => 'url');
+  for (const k in s.env) {
+    if (Object.hasOwn(s.env, k)) scanField(s.env[k], false, () => `env.${k}`);
+  }
+  for (const k in s.headers) {
+    if (Object.hasOwn(s.headers, k)) scanField(s.headers[k], false, () => `headers.${k}`);
+  }
+  const toolList = s.tools;
+  if (toolList) {
+    for (let i = 0; i < toolList.length; i++) {
+      const t = toolList[i];
+      scanField(t.name, false, () => `tool ${t.name} name`);
+      if (t.description) scanField(t.description, false, () => `tool ${t.name} description`);
+      if (t.inputSchema !== undefined) {
+        scanField(getCachedSchemaJson(t.inputSchema, schemaCache), false, () => `tool ${t.name} schema`);
+      }
     }
   }
 
@@ -524,9 +547,16 @@ export function scanServer(s: ServerEntry): Finding[] {
   return f;
 }
 
-export function scanAll(servers: ServerEntry[], sizes: ServerSize[]): Finding[] {
+export function scanServer(s: ServerEntry): Finding[] {
+  return scanServerCached(s);
+}
+
+export function scanAll(servers: ServerEntry[], sizes: ServerSize[], schemaCache?: WeakMap<object, string>): Finding[] {
   const findings: Finding[] = [];
-  for (const s of servers) findings.push(...scanServer(s));
+  for (let i = 0; i < servers.length; i++) {
+    const serverFindings = scanServerCached(servers[i], schemaCache);
+    for (let j = 0; j < serverFindings.length; j++) findings.push(serverFindings[j]);
+  }
   const activeTools = sizes.filter((z) => !z.disabled).reduce((a, z) => a + z.tools, 0);
   if (activeTools > TOOL_BUDGET_THRESHOLD) {
     findings.push({

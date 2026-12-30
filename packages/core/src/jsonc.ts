@@ -34,6 +34,50 @@ function needsJsoncStrip(input: string): boolean {
   return false;
 }
 
+/**
+ * Single-pass scan returning whether JSONC stripping is needed and the observed
+ * maximum bracket nesting depth outside strings. When `needsStrip` is false,
+ * `maxDepth` is exact for the input; when true, re-measure depth after stripping.
+ */
+export function scanJsoncAndDepth(input: string): { needsStrip: boolean; maxDepth: number } {
+  const n = input.length;
+  let inString = false;
+  let needsStrip = false;
+  let depth = 0;
+  let maxDepth = 0;
+  for (let i = 0; i < n; i++) {
+    const ch = input.charCodeAt(i);
+    if (inString) {
+      if (ch === 92 /* \\ */) i++;
+      else if (ch === 34 /* " */) inString = false;
+      continue;
+    }
+    if (ch === 34 /* " */) {
+      inString = true;
+    } else if (ch === 123 /* { */ || ch === 91 /* [ */) {
+      depth++;
+      if (depth > maxDepth) maxDepth = depth;
+    } else if (ch === 125 /* } */ || ch === 93 /* ] */) {
+      if (depth > 0) depth--;
+    } else if (!needsStrip && ch === 47 /* / */) {
+      const next = i + 1 < n ? input.charCodeAt(i + 1) : 0;
+      if (next === 47 /* / */ || next === 42 /* * */) needsStrip = true;
+    } else if (!needsStrip && ch === 44 /* , */) {
+      let j = i + 1;
+      while (j < n) {
+        const ws = input.charCodeAt(j);
+        if (ws === 32 || ws === 9 || ws === 10 || ws === 13 || ws === 12 || ws === 11) j++;
+        else break;
+      }
+      if (j < n) {
+        const next = input.charCodeAt(j);
+        if (next === 125 /* } */ || next === 93 /* ] */) needsStrip = true;
+      }
+    }
+  }
+  return { needsStrip, maxDepth };
+}
+
 export function stripJsonc(input: string): string {
   if (!needsJsoncStrip(input)) return input;
   const parts: string[] = [];

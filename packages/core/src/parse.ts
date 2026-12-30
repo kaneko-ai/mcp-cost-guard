@@ -31,6 +31,24 @@ export function nestingDepth(text: string): number {
   return max;
 }
 
+/** Check whether a parsed JSON value exceeds `maxDepth` container levels (stack bounded to `maxDepth + 1`). */
+export function parsedExceedsDepth(v: unknown, maxDepth: number, currentDepth = 0): boolean {
+  if (v === null || typeof v !== 'object') return false;
+  const nextDepth = currentDepth + 1;
+  if (nextDepth > maxDepth) return true;
+  if (Array.isArray(v)) {
+    for (let i = 0; i < v.length; i++) {
+      if (parsedExceedsDepth(v[i], maxDepth, nextDepth)) return true;
+    }
+    return false;
+  }
+  const obj = v as Record<string, unknown>;
+  for (const k in obj) {
+    if (Object.hasOwn(obj, k) && parsedExceedsDepth(obj[k], maxDepth, nextDepth)) return true;
+  }
+  return false;
+}
+
 type Json = null | boolean | number | string | Json[] | { [k: string]: Json };
 
 function isObject(v: unknown): v is Record<string, Json> {
@@ -73,6 +91,23 @@ export function utf8ByteLength(s: string): number {
     } else bytes += 3;
   }
   return bytes;
+}
+
+function schemaNeedsSanitize(v: unknown, depth: number): boolean {
+  if (depth > MAX_DEPTH) return true;
+  if (typeof v === 'number') return !Number.isFinite(v);
+  if (v === null || typeof v !== 'object') return false;
+  if (Array.isArray(v)) {
+    for (let i = 0; i < v.length; i++) {
+      if (schemaNeedsSanitize(v[i], depth + 1)) return true;
+    }
+    return false;
+  }
+  const obj = v as Record<string, unknown>;
+  for (const k in obj) {
+    if (Object.hasOwn(obj, k) && schemaNeedsSanitize(obj[k], depth + 1)) return true;
+  }
+  return false;
 }
 
 function sanitizeSchemaNonFinite(v: unknown, depth: number, server: string, warnings: ParseIssue[], seenWarn: { done: boolean }): unknown {
@@ -151,7 +186,9 @@ function toTools(v: unknown, server: string, warnings: ParseIssue[]): ToolDef[] 
   }
   const seenWarn = { done: false };
   const tools: ToolDef[] = [];
-  for (const t of arr.slice(0, MAX_TOOLS_PER_SERVER)) {
+  const limit = Math.min(arr.length, MAX_TOOLS_PER_SERVER);
+  for (let i = 0; i < limit; i++) {
+    const t = arr[i];
     if (!isObject(t) || typeof t.name !== 'string') {
       warnings.push({ message: `Server "${server}": skipped a tool without a string "name".` });
       continue;
@@ -160,7 +197,9 @@ function toTools(v: unknown, server: string, warnings: ParseIssue[]): ToolDef[] 
     tools.push({
       name: t.name,
       description: typeof t.description === 'string' ? t.description : undefined,
-      inputSchema: sanitizeSchemaNonFinite(rawSchema, 0, server, warnings, seenWarn),
+      inputSchema: schemaNeedsSanitize(rawSchema, 0)
+        ? sanitizeSchemaNonFinite(rawSchema, 0, server, warnings, seenWarn)
+        : rawSchema,
     });
   }
   if (arr.length > MAX_TOOLS_PER_SERVER) {
@@ -226,24 +265,37 @@ export function parseConfig(input: string): ParseResult {
       warnings,
     };
   }
-  const text = input.replace(/^\uFEFF/, '');
-  if (text.trim() === '') {
+  const text = input.charCodeAt(0) === 0xfeff ? input.slice(1) : input;
+  if (!/\S/.test(text)) {
     return { ok: true, format: 'empty', servers: [], errors, warnings };
   }
   let data: unknown;
-  const cleaned = stripJsonc(text);
-  if (nestingDepth(cleaned) > MAX_DEPTH) {
+  try {
+    data = JSON.parse(text);
+  } catch (firstErr) {
+    void firstErr;
+    const cleaned = stripJsonc(text);
+    if (nestingDepth(cleaned) > MAX_DEPTH) {
+      return {
+        ok: false,
+        servers: [],
+        errors: [{ message: `JSON is nested deeper than ${MAX_DEPTH} levels; refusing to analyse.` }],
+        warnings,
+      };
+    }
+    try {
+      data = JSON.parse(cleaned);
+    } catch (err) {
+      return { ok: false, servers: [], errors: [jsonErrorIssue(err, cleaned)], warnings };
+    }
+  }
+  if (parsedExceedsDepth(data, MAX_DEPTH)) {
     return {
       ok: false,
       servers: [],
       errors: [{ message: `JSON is nested deeper than ${MAX_DEPTH} levels; refusing to analyse.` }],
       warnings,
     };
-  }
-  try {
-    data = JSON.parse(cleaned);
-  } catch (err) {
-    return { ok: false, servers: [], errors: [jsonErrorIssue(err, cleaned)], warnings };
   }
   if (!isObject(data)) {
     return {
@@ -321,7 +373,9 @@ export function parseConfig(input: string): ParseResult {
   if (entries.length > MAX_SERVERS) {
     warnings.push({ message: `Only the first ${MAX_SERVERS} servers were analysed.` });
   }
-  for (const [name, raw] of entries.slice(0, MAX_SERVERS)) {
+  const serverLimit = Math.min(entries.length, MAX_SERVERS);
+  for (let i = 0; i < serverLimit; i++) {
+    const [name, raw] = entries[i];
     if (!isObject(raw)) {
       warnings.push({ message: `Server "${name}" is not an object; skipped.` });
       continue;

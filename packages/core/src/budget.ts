@@ -1,5 +1,5 @@
-import { computeMonthlyPicoUsdFromRates, computeTokenUsageTotalPico, usdToPico } from './cost';
-import { MAX_DEPTH, nestingDepth, utf8ByteLength } from './parse';
+import { computeMonthlyPicoUsdFromRates, computeTokenUsageTotalPicoCompiled, usdToPico } from './cost';
+import { MAX_DEPTH, nestingDepth, parsedExceedsDepth, utf8ByteLength } from './parse';
 import { compilePricingTable } from './pricing';
 import type { AuditReport, PricingEvalOptions, PricingTable, TokenUsage } from './types';
 
@@ -228,9 +228,8 @@ export class McpBudgetGuard {
     if (this.budgetPicoUsd === null) {
       return this.deny('invalid_budget', 'guard configured with invalid budget');
     }
-    const cost = computeTokenUsageTotalPico(usage, modelKey, this.pricingTable, {
-      effectiveDate: evalOptions?.effectiveDate ?? this.effectiveDate,
-    });
+    const compiled = compilePricingTable(this.pricingTable, evalOptions?.effectiveDate ?? this.effectiveDate);
+    const cost = computeTokenUsageTotalPicoCompiled(usage, modelKey, compiled);
     if (!cost.ok) {
       return this.deny(cost.reason, cost.detail);
     }
@@ -264,17 +263,20 @@ export class McpBudgetGuard {
     if (rawPayload.length > this.maxPayloadBytes || (rawPayload.length * 3 > this.maxPayloadBytes && utf8ByteLength(rawPayload) > this.maxPayloadBytes)) {
       return this.deny('payload_too_large', `payload exceeds ${this.maxPayloadBytes} bytes`);
     }
-    if (nestingDepth(rawPayload) > MAX_DEPTH) {
-      return this.deny('nesting_too_deep', `JSON nesting depth exceeds ${MAX_DEPTH}`);
-    }
     let parsed: unknown;
     try {
       parsed = JSON.parse(rawPayload);
     } catch (err) {
       if (err instanceof SyntaxError) {
+        if (nestingDepth(rawPayload) > MAX_DEPTH) {
+          return this.deny('nesting_too_deep', `JSON nesting depth exceeds ${MAX_DEPTH}`);
+        }
         return this.deny('invalid_payload', `invalid JSON: ${err.message}`);
       }
       throw err;
+    }
+    if (parsedExceedsDepth(parsed, MAX_DEPTH)) {
+      return this.deny('nesting_too_deep', `JSON nesting depth exceeds ${MAX_DEPTH}`);
     }
 
     const items = Array.isArray(parsed) ? parsed : [parsed];
@@ -285,8 +287,10 @@ export class McpBudgetGuard {
       return this.deny('batch_too_large', `batch size ${items.length} exceeds ${this.maxBatchSize}`);
     }
 
+    const compiled = compilePricingTable(this.pricingTable, this.effectiveDate);
     let batchCostPico = 0n;
-    for (const item of items) {
+    for (let i = 0; i < items.length; i++) {
+      const item = items[i];
       if (!isPlainRecord(item)) {
         return this.deny('invalid_payload', 'JSON-RPC message must be an object');
       }
@@ -294,9 +298,7 @@ export class McpBudgetGuard {
       if (!extracted.ok) {
         return this.deny(extracted.reason, extracted.detail);
       }
-      const cost = computeTokenUsageTotalPico(extracted.usage, extracted.modelKey, this.pricingTable, {
-        effectiveDate: this.effectiveDate,
-      });
+      const cost = computeTokenUsageTotalPicoCompiled(extracted.usage, extracted.modelKey, compiled);
       if (!cost.ok) {
         return this.deny(cost.reason, cost.detail);
       }

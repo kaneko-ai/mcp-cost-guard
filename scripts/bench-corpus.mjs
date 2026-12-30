@@ -145,7 +145,15 @@ function evaluateFiles(core, files, opts) {
   const entries = [];
   for (const absPath of files) {
     const rawText = readFileSync(absPath, 'utf8');
-    const cleaned = core.stripJsonc(rawText.replace(/^\uFEFF/, ''));
+    const textNoBom = rawText.charCodeAt(0) === 0xfeff ? rawText.slice(1) : rawText;
+    let cleaned = textNoBom;
+    let parsedRaw = null;
+    try {
+      parsedRaw = JSON.parse(textNoBom);
+    } catch (firstErr) {
+      void firstErr;
+      cleaned = core.stripJsonc(textNoBom);
+    }
     const report = core.audit(
       rawText,
       { modelKey: opts.model, requestsPerDay: opts.requests, daysPerMonth: opts.days, cacheHitRate: 0 },
@@ -159,7 +167,7 @@ function evaluateFiles(core, files, opts) {
 
     let compactJson = '';
     if (report.parse.ok) {
-      compactJson = JSON.stringify(JSON.parse(cleaned));
+      compactJson = JSON.stringify(parsedRaw !== null ? parsedRaw : JSON.parse(cleaned));
     }
 
     let maxDescriptionChars = 0;

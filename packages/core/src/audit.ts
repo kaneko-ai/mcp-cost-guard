@@ -54,7 +54,19 @@ export function audit(input: string, options: Partial<AuditOptions>, data: Audit
   const opts: AuditOptions = { ...costOpts, modelKey };
 
   const parse = parseConfig(input);
-  const sizes = parse.servers.map((s) => sizeServer(s, data.catalog));
+  let hasExactTools = false;
+  for (let i = 0; i < parse.servers.length; i++) {
+    const t = parse.servers[i].tools;
+    if (t && t.length > 0) {
+      hasExactTools = true;
+      break;
+    }
+  }
+  const schemaCache = hasExactTools ? new WeakMap<object, string>() : undefined;
+  const sizes = new Array(parse.servers.length);
+  for (let i = 0; i < parse.servers.length; i++) {
+    sizes[i] = sizeServer(parse.servers[i], data.catalog, schemaCache);
+  }
   const active = sizes.filter((z) => !z.disabled);
   let schemaTokens = 0;
   let tools = 0;
@@ -63,7 +75,7 @@ export function audit(input: string, options: Partial<AuditOptions>, data: Audit
     tools += active[i].tools;
   }
   const redundancy = analyzeRedundancy(parse.servers, sizes, data.catalog);
-  const findings = sortFindings(scanAll(parse.servers, sizes));
+  const findings = sortFindings(scanAll(parse.servers, sizes, schemaCache));
 
   const models = data.pricing.models;
   const costByModel: CostBreakdown[] = new Array(models.length);
