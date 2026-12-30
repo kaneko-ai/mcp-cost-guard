@@ -1,0 +1,26 @@
+{
+  "schema_version": 1,
+  "video_path": "artifacts/marathon/demo_approval.webm",
+  "duration_sec": 16.96,
+  "viewports": [
+    {
+      "viewport": "390x844",
+      "horizontal_overflow_px": 0,
+      "interactive_count": 31,
+      "interactive_overlaps": [],
+      "copy_status": "Copied CLI command",
+      "console_errors": [],
+      "page_errors": []
+    },
+    {
+      "viewport": "1280x800",
+      "horizontal_overflow_px": 0,
+      "interactive_count": 31,
+      "interactive_overlaps": [],
+      "copy_status": "Copied CLI command",
+      "console_errors": [],
+      "page_errors": []
+    }
+  ],
+  "recording_console_errors": 0
+}

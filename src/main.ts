@@ -1,5 +1,5 @@
 import './styles.css';
-import { audit, computeCost, defaultData, formatInt, formatUsd } from '../packages/core/src/index';
+import { audit, computeCost, computeTokenUsageCost, defaultData, formatInt, formatUsd, resolvePricingEntry } from '../packages/core/src/index';
 import type { AuditReport, Finding } from '../packages/core/src/index';
 import { ctaHref, trunc } from './config';
 import { MEASURED_PRESET_IDS, PRESETS, type Preset } from './data/presets';
@@ -45,6 +45,10 @@ const els = {
   findings: $('findings'),
   redundancy: $('redundancy'),
   compare: $('compare-table'),
+  cutover: $('cutover-table'),
+  cliLive: $('cli-live-cmd'),
+  copyCliBtn: $<HTMLButtonElement>('copy-cli-btn'),
+  copyCliStatus: $('copy-cli-status'),
   formula: $('formula'),
   pricing: $('pricing-table'),
   cta: $('cta-body'),
@@ -324,6 +328,79 @@ function renderPresetCompare(r: AuditReport) {
     '</tbody>';
 }
 
+const CUTOVER_MODEL_KEYS = ['gemini-4-carbon', 'gemini-4-neon', 'gemini-helium'] as const;
+
+function renderCutover(r: AuditReport) {
+  const tokens = Math.min(1_000_000_000, Math.max(0, Math.floor(r.totals.overheadTokens)));
+  const rows = CUTOVER_MODEL_KEYS.map((key) => {
+    const raw = defaultData.pricing.models.find((m) => m.key === key);
+    if (!raw) return '';
+    const preEntry = resolvePricingEntry(raw, '2027-01-11');
+    const postEntry = resolvePricingEntry(raw, '2027-01-12');
+    const preWriteRate = preEntry.cache_write_per_1m_usd ?? preEntry.input_per_1m_usd;
+    const postWriteRate = postEntry.cache_write_per_1m_usd ?? postEntry.input_per_1m_usd;
+    const preCost = computeTokenUsageCost({ cacheWriteTokens: tokens }, key, defaultData.pricing, { effectiveDate: '2027-01-11' });
+    const postCost = computeTokenUsageCost({ cacheWriteTokens: tokens }, key, defaultData.pricing, { effectiveDate: '2027-01-12' });
+    const pre1k = preCost.ok ? preCost.totalUsd * 1000 : 0;
+    const post1k = postCost.ok ? postCost.totalUsd * 1000 : 0;
+    const delta = post1k - pre1k;
+    const isQuarantined = Array.isArray(raw.pending_approvals) && raw.pending_approvals.some((p) => p.approved === false);
+    const deltaLabel = isQuarantined
+      ? '$0.00 (quarantined [approved=false])'
+      : delta > 0
+        ? `+${formatUsd(delta)} (+25.0%)`
+        : '$0.00 (0.0%)';
+    return `<tr><td class="font-mono text-xs">${esc(key)}</td><td class="n">$${preWriteRate.toFixed(2)}</td><td class="n">$${postWriteRate.toFixed(2)}</td><td class="n">${formatUsd(pre1k)}</td><td class="n">${formatUsd(post1k)}</td><td class="n">${esc(deltaLabel)}</td></tr>`;
+  }).join('');
+  els.cutover.innerHTML =
+    '<thead><tr><th>Model</th><th class="n">Write/1M &lt;= 2027-01-11</th><th class="n">Write/1M &gt;= 2027-01-12</th><th class="n">1,000 writes pre</th><th class="n">1,000 writes post</th><th class="n">Delta</th></tr></thead><tbody>' +
+    rows +
+    '</tbody>';
+}
+
+function renderCliCmd(r: AuditReport) {
+  const cacheStr = Number(r.options.cacheHitRate.toFixed(2));
+  els.cliLive.textContent =
+    `npx mcp-cost-guard audit mcp.json --model ${r.options.modelKey} --requests ${r.options.requestsPerDay} --days ${r.options.daysPerMonth} --cache ${cacheStr} --fail-on high`;
+}
+
+function fallbackCopyText(text: string): boolean {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.top = '-9999px';
+  document.body.appendChild(ta);
+  ta.select();
+  let ok = false;
+  try {
+    ok = document.execCommand('copy');
+  } catch (err) {
+    void err;
+    ok = false;
+  } finally {
+    document.body.removeChild(ta);
+  }
+  return ok;
+}
+
+async function copyCliCommand() {
+  const cmd = els.cliLive.textContent ?? '';
+  let ok = false;
+  if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+    try {
+      await navigator.clipboard.writeText(cmd);
+      ok = true;
+    } catch (err) {
+      void err;
+      ok = fallbackCopyText(cmd);
+    }
+  } else {
+    ok = fallbackCopyText(cmd);
+  }
+  els.copyCliStatus.textContent = ok ? 'Copied CLI command' : 'Copy unavailable';
+}
+
 function run() {
   window.clearTimeout(timer);
   const r = audit(els.config.value, options(), defaultData);
@@ -334,6 +411,8 @@ function run() {
   renderFindings(r);
   renderRedundancy(r);
   renderCompare(r);
+  renderCutover(r);
+  renderCliCmd(r);
   renderFormula(r);
 }
 
@@ -348,6 +427,10 @@ function scheduleRun() {
 function bind() {
   els.config.addEventListener('input', () => {
     markPreset(null);
+    if (els.config.value.length > 2_000_000) {
+      run();
+      return;
+    }
     scheduleRun();
   });
   els.model.addEventListener('change', run);
@@ -364,6 +447,9 @@ function bind() {
     run();
   });
   els.days.addEventListener('input', scheduleRun);
+  els.copyCliBtn.addEventListener('click', () => {
+    void copyCliCommand();
+  });
 }
 
 setupModels();

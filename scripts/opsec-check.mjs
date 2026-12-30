@@ -54,7 +54,7 @@ const RULES = [
 const EMAIL_ALLOW = [/@example\.(com|org|net|internal|dev)\b/i];
 
 const SKIP_FILES = new Set(['package-lock.json']);
-const BINARY = /\.(png|jpe?g|gif|webp|ico|woff2?|ttf|zip|gz|bundle|pdf)$/i;
+const BINARY = /\.(png|jpe?g|gif|webp|webm|ico|woff2?|ttf|zip|gz|bundle|pdf)$/i;
 const SYNTHETIC_PR_MERGE_RE = /^Merge [0-9a-f]{40} into [0-9a-f]{40}$/;
 const GITHUB_WEB_PR_MERGE_RE = /^Merge pull request #\d+ from \S+$/;
 

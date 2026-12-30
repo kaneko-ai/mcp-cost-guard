@@ -155,6 +155,12 @@
         <div class="table-scroll"><table class="data" id="compare-table"></table></div>
       </section>
 
+      <section id="cutover" class="section" aria-labelledby="cutover-h">
+        <h2 id="cutover-h" class="h2">2027-01-12 cache-write cutover delta</h2>
+        <p class="lede">Scheduled Google 1.25x cache-write surcharge effective <code>2027-01-12</code> UTC, evaluated on the active tool-schema overhead across 1,000 cold cache writes. Unapproved <code>gemini-helium</code> rates remain quarantined.</p>
+        <div class="table-scroll"><table class="data" id="cutover-table"></table></div>
+      </section>
+
       <section id="method" class="section" aria-labelledby="method-h">
         <h2 id="method-h" class="h2">How this is calculated</h2>
         <ol id="formula" class="formula"></ol>
@@ -173,10 +179,15 @@
 
       <section id="cli" class="section" aria-labelledby="cli-h">
         <h2 id="cli-h" class="h2">Same engine on the command line</h2>
+        <pre class="code"><code id="cli-live-cmd">npx mcp-cost-guard audit mcp.json --model claude-sonnet-5.6 --requests 200 --days 30 --cache 0 --fail-on high</code></pre>
+        <div class="mt-3 flex flex-wrap items-center gap-3">
+          <button type="button" id="copy-cli-btn" class="preset"><span>Copy CLI command</span></button>
+          <span id="copy-cli-status" class="font-mono text-xs text-muted" role="status" aria-live="polite"></span>
+        </div>
         <pre class="code"><code>npx mcp-cost-guard audit ~/.cursor/mcp.json --model claude-sonnet-5.6 --requests 400
 npx mcp-cost-guard audit claude_desktop_config.json --json --fail-on high
-npx mcp-cost-guard docs find caching
-npx mcp-cost-guard docs cat method</code></pre>
+npx mcp-cost-guard docs --list
+npx mcp-cost-guard docs pricing</code></pre>
         <p class="lede">Exit code 1 when a finding at or above <code>--fail-on</code> is present, so it can gate a pre-commit hook.</p>
       </section>
 
