@@ -102,7 +102,13 @@ The browser tool enforces CSP `connect-src 'none'`, has no backend, and redacts 
 MCP configs are scattered across Claude Desktop, Cursor, VS Code, and custom agent loops. Keeping a pure zero-dependency TypeScript core lets both the static web page and CLI share identical deterministic math.
 
 **10. "What is the business model?"**
-The web tool and CLI are MIT licensed with no accounts, analytics, or telemetry. There is a plain note below the results about future multi-repo CI automation; right now it renders without any link.
+The web tool and CLI are MIT licensed with no accounts, analytics, or telemetry. There is a plain note below the results about future multi-repo CI automation; right now it renders without any link. Full boundary policy: `docs/PRICING_BOUNDARY.md`.
+
+### Measured Benchmark & Visual Evidence
+
+- In-process 20-fixture corpus (`fixtures/mcp-corpus-20/`, Node.js v22.23.5, 10 iterations x 25 passes): p50 latency dropped from `86.88 ms` to `29.90 ms` (`2.91x` faster, single-raw p50 `90.63 ms -> 27.95 ms` / `3.24x`), parser stage dropped from `34.34 ms` to `7.81 ms` (`4.40x`), and peak RSS dropped from `80.03 MB` to `69.36 MB` with `100%` bit-identical parity (digest `d171faef`).
+- Subtractive comparison chart: `docs/assets/costguard_before_after.svg` and 2x raster `docs/assets/costguard_before_after.png` (`2400x1260`), generated deterministically from `artifacts/marathon/bench_before_after.csv`.
+- Full methodology, free/paid boundary, and raw artifacts: `docs/PRICING_BOUNDARY.md`, `artifacts/marathon/HYPOTHESIS_LOG.md`, and `artifacts/marathon/bench_before_after.csv`.
 
 ---
 
